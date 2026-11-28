@@ -5750,7 +5750,7 @@ function renderActiveView() {
       },
       renderDesktopFallback: () => renderDesktopView(container, account)
     };
-    mobileAppPromise ||= import('./mobile-app.js?v=20261128m1');
+    mobileAppPromise ||= import('./mobile-app.js?v=20261128m2');
     mobileAppPromise
       .then((mod) => {
         if (state.activeTab !== targetTab) return;

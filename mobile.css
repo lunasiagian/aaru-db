@@ -27,8 +27,10 @@ html[data-aaru-mode="mobile"] .proto-command-bar {
   border-radius: 0 !important;
   border: none !important;
   border-bottom: 1px solid rgba(212, 175, 55, 0.34) !important;
-  background: rgba(6, 8, 18, 0.98) !important;
-  backdrop-filter: blur(12px) !important;
+  background: #060812 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transform: none !important;
   display: flex !important;
   flex-wrap: nowrap !important;
   align-items: center !important;
@@ -614,14 +616,27 @@ html[data-aaru-mode="mobile"] .p-rom-specimen-col {
   padding: 14px;
 }
 
+html[data-aaru-mode="mobile"] .icon-lg,
+.m-dossier-head img.icon-lg {
+  width: 72px !important;
+  height: 72px !important;
+  min-width: 72px !important;
+  flex-shrink: 0 !important;
+  border-radius: 6px !important;
+  object-fit: cover !important;
+  border: 1px solid rgba(212, 175, 55, 0.34) !important;
+  background: #080D1B !important;
+}
+
 .m-dossier-title {
   margin: 0;
   font-family: var(--p-font-display);
-  font-size: clamp(1.75rem, 7vw, 2.5rem);
+  font-size: clamp(1.35rem, 6.2vw, 2rem);
   font-weight: 700;
-  letter-spacing: 0.06em;
-  line-height: 1.05;
+  letter-spacing: 0.05em;
+  line-height: 1.08;
   color: #F4F7FD;
+  overflow-wrap: anywhere;
 }
 
 .m-stat-grid-2 {

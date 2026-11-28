@@ -3,9 +3,11 @@ import {
   getAllCharacterKeys,
   getAllWeaponKeys,
   getArtifactIcon,
+  getCharacterKit,
   getCharacterMeta,
   getDomainScheduleForDay,
   getWeaponMeta,
+  getWeaponStats,
   getWeaponsIndex,
   normalizeAssetKey
 } from './catalog.js?v=20261127p113';
@@ -497,10 +499,13 @@ function renderMobileRoster(container, account, ctx) {
     const owned = ownedMap.get(key) || null;
     const meta = getCharacterMeta(key);
     const elAttr = String(meta.element || '').toLowerCase();
-    const eqWep = owned ? (account.weapons || []).find((w) => w.location === key) : null;
-    const eqArts = owned ? (account.artifacts || []).filter((a) => a.location === key) : [];
+    const eqWep = owned ? (account.weapons || []).find((w) => w.location === key) || owned.equippedWeapon || null : null;
+    const acctArts = owned ? (account.artifacts || []).filter((a) => a.location === key) : [];
+    const eqArts = acctArts.length ? acctArts : (owned?.equippedArtifacts || []);
     const wepMeta = eqWep ? getWeaponMeta(eqWep.key) : null;
-    const combat = owned ? computeCharacterCombatStats({ ...owned, equippedWeapon: eqWep, equippedArtifacts: eqArts }) : null;
+    const kitData = getCharacterKit(key);
+    const wepStats = eqWep ? getWeaponStats(eqWep.key) : null;
+    const combat = owned ? computeCharacterCombatStats(owned, eqWep, eqArts, kitData, wepStats) : null;
     const setCounts = {};
     eqArts.forEach((a) => {
       if (a.setKey) setCounts[a.setKey] = (setCounts[a.setKey] || 0) + 1;
@@ -523,7 +528,7 @@ function renderMobileRoster(container, account, ctx) {
             <div style="min-width:0;flex:1;">
               <h1 class="m-dossier-title">${esc(meta.name).toUpperCase()}</h1>
               <div class="mono muted" style="font-size:11.5px;margin-top:2px;">${esc(meta.element || '')} · ${esc(meta.weaponType || '')} · ${meta.rarity || 5}★</div>
-              ${activeSets ? `<div style="font-size:11.5px;color:#D2DDF0;margin-top:4px;">${esc(activeSets)}</div>` : ''}
+              ${activeSets ? `<div style="font-size:11.5px;color:#D2DDF0;margin-top:4px;line-height:1.3;">${esc(activeSets)}</div>` : ''}
             </div>
           </div>
           <div class="p-const-strip" style="margin-top:10px;">
@@ -536,10 +541,12 @@ function renderMobileRoster(container, account, ctx) {
         ${
           combat
             ? `<section class="m-stat-grid-2 mono">
-                 <div class="m-stat-box"><span class="muted">HP</span><strong>${Math.round(combat.hp || 0).toLocaleString()}</strong></div>
-                 <div class="m-stat-box"><span class="muted">ATK</span><strong>${Math.round(combat.atk || 0).toLocaleString()}</strong></div>
-                 <div class="m-stat-box"><span class="muted">CRIT</span><strong>${(combat.critRate || 0).toFixed(1)}% / ${(combat.critDmg || 0).toFixed(1)}%</strong></div>
+                 <div class="m-stat-box"><span class="muted">HP</span><strong>${Math.round(combat.maxHp || 0).toLocaleString()}</strong></div>
+                 <div class="m-stat-box"><span class="muted">ATK</span><strong>${Math.round(combat.totalAtk || 0).toLocaleString()}</strong></div>
+                 <div class="m-stat-box"><span class="muted">EM</span><strong>${Math.round(combat.em || 0).toLocaleString()}</strong></div>
                  <div class="m-stat-box"><span class="muted">ER%</span><strong>${(combat.er || 100).toFixed(1)}%</strong></div>
+                 <div class="m-stat-box"><span class="muted">CRIT</span><strong>${(combat.critRate || 5).toFixed(1)}% / ${(combat.critDmg || 50).toFixed(1)}%</strong></div>
+                 <div class="m-stat-box"><span class="muted">${esc(meta.element || 'DMG')}</span><strong>${(combat.dmgBonus || 0).toFixed(1)}%</strong></div>
                </section>`
             : ''
         }
@@ -858,7 +865,16 @@ function renderMobileTeams(container, account, ctx) {
 }
 
 /* ---------- Entrypoint ---------- */
+function ensureMobileBottomDockMounted() {
+  const nav = document.querySelector('.proto-nav');
+  const shell = document.getElementById('proto-shell');
+  if (nav && shell && nav.parentElement !== shell) {
+    shell.appendChild(nav);
+  }
+}
+
 export function renderMobileView(tab, container, account, ctx) {
+  ensureMobileBottomDockMounted();
   if (tab === 'hud') return renderMobileToday(container, account, ctx);
   if (tab === 'prefarm') return renderMobilePrefarm(container, account, ctx);
   if (tab === 'roster') return renderMobileRoster(container, account, ctx);
