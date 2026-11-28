@@ -245,9 +245,9 @@ function addWeaponRequirements(addReq, weaponKey, curLvlRaw, tgtLvlRaw) {
   const rarity = Number(wm.rarity) || 5;
   const is5Star = rarity >= 5;
 
-  // Total 1->90 EXP & ores: 5-star ~907 Mystic Ores / 906,400 Mora; 4-star ~605 Ores / 604,300 Mora
+  // Total 1->90 EXP & ores: 5-star 907 Mystic Ores / 1,131,445 Mora total (906,445 EXP + 225,000 Asc); 4-star 605 Ores / 754,265 Mora
   const maxOres = is5Star ? 907 : rarity === 4 ? 605 : 403;
-  const maxExpMora = is5Star ? 906400 : rarity === 4 ? 604300 : 402800;
+  const maxExpMora = is5Star ? 906445 : rarity === 4 ? 604265 : 402800;
   const ratio = (tgtLvl - curLvl) / 89;
   addReq('MysticEnhancementOre', Math.ceil(maxOres * ratio));
   addReq('Mora', Math.round(maxExpMora * ratio));
@@ -418,16 +418,24 @@ export function calcTalentUpgradeCost(charKey, currentLvl, targetLvl) {
 function computeRawTargetRequirements(target) {
   const catalog = getCatalog();
   const curves = catalog?.costCurves || {};
-  const charMeta = getCharacterMeta(target.characterKey);
-
-  const curLvl = Math.max(1, Math.min(95, Number(target.currentLevel) || 1));
-  const tgtLvl = Math.max(curLvl, Math.min(95, Number(target.targetLevel) || 90));
-
   const req = {};
   const addReq = (matKey, amount) => {
     if (!matKey || !amount || amount <= 0) return;
     req[matKey] = (req[matKey] || 0) + amount;
   };
+
+  // Standalone weapon prefarm target
+  if (target.isWeaponOnly) {
+    if (target.weaponKey) {
+      addWeaponRequirements(addReq, target.weaponKey, target.weaponCurrentLevel || 1, target.weaponTargetLevel || 90);
+    }
+    return req;
+  }
+
+  const charMeta = getCharacterMeta(target.characterKey);
+
+  const curLvl = Math.max(1, Math.min(95, Number(target.currentLevel) || 1));
+  const tgtLvl = Math.max(curLvl, Math.min(95, Number(target.targetLevel) || 90));
 
   // 1. Character EXP + EXP Mora
   const curExp = expWitsForLevel(curLvl, curves);
@@ -477,7 +485,10 @@ function computeRawTargetRequirements(target) {
         const prefix = step.bookTier === 'Teachings' ? 'TeachingsOf' : step.bookTier === 'Guide' ? 'GuideTo' : 'PhilosophiesOf';
         addReq(`${prefix}${bookBase}`, step.bookCount || 0);
       }
-      if (step.weekly && charMeta.weeklyMat) addReq(charMeta.weeklyMat, step.weekly);
+      if (step.weekly) {
+        const weeklyKey = charMeta.weeklyMat || (charMeta.unreleased ? 'UnreleasedWeeklyBoss73' : '');
+        if (weeklyKey) addReq(weeklyKey, step.weekly);
+      }
       if (step.crown) addReq('CrownOfInsight', step.crown);
       const tCommon = TALENT_COMMON_CURVE[lvl];
       if (commonTiers && tCommon) addReq(commonTiers[tCommon.tier], tCommon.count);
@@ -910,7 +921,7 @@ export function calculatePrioritySharedPool(prefarmQueue = [], inventory = {}, w
         else if (matKey === 'CrownOfInsight') kind = 'crown';
         else if (matKey === 'MysticEnhancementOre') kind = 'ore';
         else if (weaponMeta?.domainMatExactKey && matKey === weaponMeta.domainMatExactKey) kind = 'weaponSeries';
-        else if (charMeta?.weeklyMat && matKey === charMeta.weeklyMat) kind = 'weeklyBoss';
+        else if (matKey === 'UnreleasedWeeklyBoss73' || (charMeta?.weeklyMat && matKey === charMeta.weeklyMat)) kind = 'weeklyBoss';
         else if (charMeta?.bossMat && matKey === charMeta.bossMat) kind = 'worldBoss';
         else if (charMeta?.localSpecialty && matKey === charMeta.localSpecialty) kind = 'localSpecialty';
         else kind = 'other';
@@ -1118,11 +1129,53 @@ export function calculatePrioritySharedPool(prefarmQueue = [], inventory = {}, w
         farmingCost = { runs, resin, text: `~${runs} Runs · ${resin.toLocaleString()} Resin` };
       }
     } else if (item.kind === 'weeklyBoss') {
-      sourceLabel = 'Weekly Boss';
+      const isUnreleasedWeekly = item.key === 'UnreleasedWeeklyBoss73' || Boolean(meta.bossUnreleased);
+      if (isUnreleasedWeekly) {
+        name = '7.3 Weekly Boss (TBD)';
+        sourceLabel = '7.3 Weekly Boss · 7.3 LOCK';
+      } else {
+        sourceLabel = 'Weekly Boss';
+      }
       urgency = 1;
       if (deficit > 0) {
-        const weeks = Math.max(1, Math.ceil(deficit / 2.4));
-        farmingCost = { weeks, text: `~${weeks} ${weeks === 1 ? 'Week' : 'Weeks'}` };
+        if (isUnreleasedWeekly) {
+          // Week-1 yield = 3 (First-Clear Bonus) + 2 (Week-1 Claim) = 5 mats
+          const extraAfterW1 = Math.max(0, deficit - 5);
+          const weeks = 1 + (extraAfterW1 > 0 ? Math.ceil(extraAfterW1 / 2.4) : 0);
+          farmingCost = {
+            weeks,
+            week1Yield: 5,
+            solventWarning: dreamSolventCount < 5,
+            text: `7.3 LOCK · W1 max 5 mats (~${weeks}w)`
+          };
+        } else {
+          // Check sibling Trounce Boss drops convertible via Dream Solvent
+          const bossGroup = meta.bossName || meta.trounceBossId || '';
+          let siblingOwned = 0;
+          if (bossGroup) {
+            for (const [invKey, invVal] of Object.entries(inventory || {})) {
+              if (invKey === item.key) continue;
+              const im = getMaterialMeta(invKey);
+              if ((im?.bossName && im.bossName === bossGroup) || (im?.trounceBossId && im.trounceBossId === bossGroup)) {
+                siblingOwned += Number(invVal?.count ?? 0);
+              }
+            }
+          }
+          const convertible = Math.min(dreamSolventCount, siblingOwned);
+          const netAfterSolvent = Math.max(0, deficit - convertible);
+          const weeks = netAfterSolvent > 0 ? Math.max(1, Math.ceil(netAfterSolvent / 2.4)) : 0;
+          farmingCost = {
+            weeks,
+            convertible,
+            siblingOwned,
+            text:
+              convertible > 0 && netAfterSolvent === 0
+                ? `Convertible (${convertible} Solvent)`
+                : convertible > 0
+                  ? `~${weeks}w (${convertible} via Solvent)`
+                  : `~${weeks} ${weeks === 1 ? 'Week' : 'Weeks'}`
+          };
+        }
       }
     } else if (item.kind === 'worldBoss') {
       sourceLabel = meta.bossName ? `Boss · ${meta.bossName}` : 'Overworld Boss';
@@ -1171,7 +1224,8 @@ export function calculatePrioritySharedPool(prefarmQueue = [], inventory = {}, w
       sourceLabel,
       scheduleDays,
       isToday,
-      bossUnreleased: Boolean(meta.bossUnreleased),
+      bossUnreleased: Boolean(meta.bossUnreleased) || item.key === 'UnreleasedWeeklyBoss73',
+      weeklyUnreleased: item.key === 'UnreleasedWeeklyBoss73',
       dreamSolventCount: item.kind === 'weeklyBoss' ? dreamSolventCount : 0,
       farmingCost,
       urgency,
@@ -1563,15 +1617,18 @@ export function calculateTwoPassMilestonePlan(prefarmQueue = [], inventory = {},
     const bossDeficit = bossRow?.deficit || 0;
     const bossResin = bossDeficit > 0 ? Math.ceil(bossDeficit / 2.5) * 40 : 0;
     const bossUnreleased = Boolean(bossMeta?.bossUnreleased);
+    const weeklyUnreleasedRow = mRows.find((r) => r.key === 'UnreleasedWeeklyBoss73');
+    const weeklyUnreleased = Boolean(weeklyUnreleasedRow) || Boolean(cm?.unreleased && !cm?.weeklyMat);
+    const weeklyUnreleasedDeficit = weeklyUnreleasedRow?.deficit || 0;
 
     const ft = fTarget.targetTalent;
     const summary = {
       id: t.id,
       characterKey: t.characterKey,
-      name: cm?.name || t.characterKey,
+      name: t.isWeaponOnly ? (getWeaponMeta(t.weaponKey)?.name || t.weaponKey) : (cm?.name || t.characterKey),
       tier: t.tier,
       tierLabel: t.tierLabel,
-      funcLabel: `Lv.${fTarget.targetLevel} · ${ft.auto}/${ft.skill}/${ft.burst}`,
+      funcLabel: t.isWeaponOnly ? `Weapon Lv.${t.weaponTargetLevel || 90}` : `Lv.${fTarget.targetLevel} · ${ft.auto}/${ft.skill}/${ft.burst}`,
       funcPct,
       maxPct,
       funcReady: funcPct >= 100,
@@ -1583,7 +1640,9 @@ export function calculateTwoPassMilestonePlan(prefarmQueue = [], inventory = {},
       bossName: bossMeta?.bossName || '',
       bossUnreleased,
       bossDeficit,
-      bossResin
+      bossResin,
+      weeklyUnreleased,
+      weeklyUnreleasedDeficit
     };
     byId.set(t.id, summary);
     return summary;
@@ -1627,13 +1686,27 @@ export function calculateTwoPassMilestonePlan(prefarmQueue = [], inventory = {},
       : 'Finish guaranteed Ascension & Talent mats before spending Resin on Artifacts.';
   }
 
+  const dreamSolventBag = Number(inventory?.DreamSolvent?.count ?? 0);
   const lockedBossTargets = targetSummaries.filter((x) => x.tier <= 2 && x.bossUnreleased && x.bossResin > 0);
+  const lockedWeeklyTargets = targetSummaries.filter((x) => x.tier <= 2 && x.weeklyUnreleased && x.weeklyUnreleasedDeficit > 0);
   let surgeWarning = '';
-  if (lockedBossTargets.length) {
-    const names = lockedBossTargets.map((x) => `${x.name} (${x.bossName || 'New Boss'}: ~${x.bossResin} Resin)`).join(' + ');
-    const totalLockedResin = lockedBossTargets.reduce((s, x) => s + x.bossResin, 0);
+  if (lockedBossTargets.length || lockedWeeklyTargets.length) {
+    const parts = [];
+    let totalLockedResin = 0;
+    for (const x of lockedBossTargets) {
+      parts.push(`${x.name} (${x.bossName || 'New Boss'}: ~${x.bossResin} Resin)`);
+      totalLockedResin += x.bossResin;
+    }
+    for (const x of lockedWeeklyTargets) {
+      parts.push(`${x.name} (7.3 Weekly Boss TBD: 30–60 Resin · W1 max 5 mats)`);
+      totalLockedResin += 30;
+    }
     const lockedDays = (totalLockedResin / 180).toFixed(1);
-    surgeWarning = `New Boss Week-1 Lock: ${names} unlocks in ${patchCal.nextLabel} (~${lockedDays} of the 7 All Domains Open days). Finish Talent & Weapon domains before ${patchCal.nextPhaseDateShort} so Week-1 Resin goes straight to the new boss.`;
+    const solventNote =
+      lockedWeeklyTargets.length && dreamSolventBag < 5
+        ? ` Reserve ≥5 Dream Solvents (have ${dreamSolventBag}) for Week-1 conversion.`
+        : '';
+    surgeWarning = `Launch Week-1 Lock (~${totalLockedResin}–${totalLockedResin + (lockedWeeklyTargets.length ? 30 : 0)} Resin): ${parts.join(' + ')} unlocks in ${patchCal.nextLabel} (~${lockedDays}d of natural Resin — save Fragile/Transient Resin). Finish all farmable Talent, Weapon & existing Boss mats before ${patchCal.nextPhaseDateShort}.${solventNote}`;
   }
 
   return {

@@ -51,7 +51,7 @@ import {
   getServerResetInfo,
   SERVER_REGIONS,
   sortAndLabelPrefarmQueue
-} from './calculations.js?v=20261127p114';
+} from './calculations.js?v=20261128p127';
 import {
   fetchPartnerAccount,
   getCachedAccountSession,
@@ -165,7 +165,33 @@ function formatStatKey(key) {
 }
 
 function splitPascalSet(setKey) {
-  return String(setKey || '').replace(/([a-z])([A-Z])/g, '$1 $2');
+  return String(setKey || '')
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replace(/([A-Z])([A-Z][a-z])/g, '$1 $2');
+}
+
+function formatShortStatKey(statKey) {
+  const full = formatStatKey(statKey);
+  const map = {
+    'CRIT DMG%': 'CDMG',
+    'CRIT DMG': 'CDMG',
+    'CRIT Rate%': 'CR',
+    'CRIT Rate': 'CR',
+    'Energy Recharge%': 'ER%',
+    'Energy Recharge': 'ER%',
+    'Elemental Mastery': 'EM',
+    'Healing Bonus%': 'HB%',
+    'Healing Bonus': 'HB%',
+    'Anemo DMG%': 'Anemo',
+    'Pyro DMG%': 'Pyro',
+    'Hydro DMG%': 'Hydro',
+    'Electro DMG%': 'Electro',
+    'Cryo DMG%': 'Cryo',
+    'Geo DMG%': 'Geo',
+    'Dendro DMG%': 'Dendro',
+    'Physical DMG%': 'Phys'
+  };
+  return map[full] || full;
 }
 
 function extractThresholdTarget(kitAnalysis, kitData, erReport) {
@@ -1584,12 +1610,11 @@ function renderTodayView(container, account) {
           }</span>
         </div>
         <div class="p-mat-list">
-          ${
-            enrichedDomains.length
-              ? enrichedDomains
-                  .slice(0, 8)
-                  .map(
-                    (dom) => `
+          ${(() => {
+            if (!enrichedDomains.length) {
+              return '<div class="muted" style="font-size:13px;padding:10px 0;">No open domains match the focused target today.</div>';
+            }
+            const renderDomRow = (dom) => `
               <div class="p-row p-dom-row ${dom.matches.length ? 'is-priority-dom' : ''}">
                 <div class="p-dom-main">
                   <div class="p-row-title">${esc(dom.name)}</div>
@@ -1608,11 +1633,22 @@ function renderTodayView(container, account) {
                   }
                 </div>
                 <span class="p-badge">${esc(dom.domainType)}</span>
-              </div>`
-                  )
-                  .join('')
-              : '<div class="muted" style="font-size:13px;padding:10px 0;">No open domains match the focused target today.</div>'
-          }
+              </div>`;
+            const priorityDoms = enrichedDomains.filter((d) => d.matches.length > 0);
+            const otherDoms = enrichedDomains.filter((d) => d.matches.length === 0).slice(0, 8);
+            if (!priorityDoms.length) {
+              return otherDoms.map(renderDomRow).join('');
+            }
+            return (
+              priorityDoms.map(renderDomRow).join('') +
+              (otherDoms.length
+                ? `<details class="p-dom-collapse">
+                     <summary class="p-dom-toggle mono">Show all ${otherDoms.length} other open domain${otherDoms.length === 1 ? '' : 's'} ▾</summary>
+                     <div class="p-dom-collapse-body">${otherDoms.map(renderDomRow).join('')}</div>
+                   </details>`
+                : '')
+            );
+          })()}
         </div>
       </section>
     </div>
@@ -1814,7 +1850,7 @@ function renderPrefarmView(container, account) {
           ${
             !readOnly && activeTab === 'queue'
               ? `<button type="button" class="p-btn p-btn-primary p-btn-sm" data-pf-toggle-add aria-expanded="${Boolean(state.prefarmAddOpen)}">${
-                  state.prefarmAddOpen ? 'Close' : '+ Add Character'
+                  state.prefarmAddOpen ? 'Close' : '+ Add Character / Weapon'
                 }</button>`
               : ''
           }
@@ -1850,10 +1886,20 @@ function renderPrefarmView(container, account) {
                </div>
                <div class="p-pf-flags">
                  <span class="p-badge mono ${moraStrategy.statusTone === 'coral' ? 'p-badge-coral' : moraStrategy.statusTone === 'gold' ? 'p-badge-amber' : 'p-badge-mint'}">${renderAssetIcon('materials', 'Mora', 'Mora', 'icon-xs')} ${esc(moraStrategy.badgeText)}</span>
+                 ${(() => {
+                   const orePool = sharedPool.find((i) => i.key === 'MysticEnhancementOre');
+                   const oreBag = Number(account.inventory?.MysticEnhancementOre?.count ?? 0);
+                   const solventBag = Number(account.inventory?.DreamSolvent?.count ?? 0);
+                   const oreHtml = orePool
+                     ? `<span class="p-badge mono ${orePool.deficit > 0 ? 'p-badge-coral' : 'p-badge-mint'}">${renderAssetIcon('materials', 'MysticEnhancementOre', 'Mystic Enhancement Ore', 'icon-xs')} ${orePool.deficit > 0 ? `-${orePool.deficit.toLocaleString()} Ore` : `${oreBag.toLocaleString()} Ore ✓`}</span>`
+                     : '';
+                   const solvHtml = `<span class="p-badge mono ${solventBag < 5 ? 'p-badge-amber' : ''}">${renderAssetIcon('materials', 'DreamSolvent', 'Dream Solvent', 'icon-xs')} ${solventBag} Solvent</span>`;
+                   return oreHtml + solvHtml;
+                 })()}
                  ${weeklyGates
                    .map(
                      (t) =>
-                       `<span class="p-badge mono p-cond-warn">${esc(getCharacterMeta(t.characterKey).name)} · ~${t.tel.weeklyWeeks}w Weekly</span>`
+                       `<span class="p-badge mono p-cond-warn">${esc(t.isWeaponOnly ? (getWeaponMeta(t.weaponKey)?.name || t.weaponKey) : getCharacterMeta(t.characterKey).name)} · ~${t.tel.weeklyWeeks}w Weekly</span>`
                    )
                    .join('')}
                </div>
@@ -1867,8 +1913,19 @@ function renderPrefarmView(container, account) {
                <span class="p-pf-acc-tag mono">ACCESSION № ${String(targetsWithTel.length + 1).padStart(2, '0')}</span>
                <label class="proto-field p-pf-field-char">
                  <span>Character</span>
-                 <select name="characterKey" class="proto-select" required>
+                 <select name="characterKey" class="proto-select">
+                   <option value="__WEAPON_ONLY__">— Standalone Weapon Only —</option>
                    ${allCharKeys.map((k) => `<option value="${esc(k)}">${esc(getCharacterMeta(k).name)}</option>`).join('')}
+                 </select>
+               </label>
+               <label class="proto-field p-pf-field-char">
+                 <span>Paired / Target Weapon (1→90)</span>
+                 <select name="weaponKey" class="proto-select">
+                   <option value="">— None / Equipped —</option>
+                   ${getAllWeaponKeys()
+                     .sort((a, b) => getWeaponMeta(a).name.localeCompare(getWeaponMeta(b).name))
+                     .map((wk) => `<option value="${esc(wk)}">${esc(getWeaponMeta(wk).name)} (${getWeaponMeta(wk).rarity || 4}★)</option>`)
+                     .join('')}
                  </select>
                </label>
                <label class="proto-field p-pf-field-sm">
@@ -1936,7 +1993,18 @@ function renderPrefarmView(container, account) {
                                    : ''
                                }
                              </div>
-                             <span class="p-ink-stamp-sm ${slipStamp.cls}">${esc(slipStamp.text)}</span>
+                             <div class="p-pf-slip-head-right">
+                               <span class="p-ink-stamp-sm ${slipStamp.cls}">${esc(slipStamp.text)}</span>
+                               ${
+                                 !readOnly
+                                   ? `<div class="p-pf-actions">
+                                        <button type="button" class="p-btn p-btn-outline p-btn-xs" data-p-pf-move="up" data-p-pf-id="${esc(t.id)}" ${idx === 0 ? 'disabled' : ''} aria-label="Move ${esc(cm.name)} up">↑</button>
+                                        <button type="button" class="p-btn p-btn-outline p-btn-xs" data-p-pf-move="down" data-p-pf-id="${esc(t.id)}" ${idx === queue.length - 1 ? 'disabled' : ''} aria-label="Move ${esc(cm.name)} down">↓</button>
+                                        <button type="button" class="p-btn p-btn-outline p-btn-xs text-coral" data-p-pf-del="${esc(t.id)}" aria-label="Remove ${esc(cm.name)}">×</button>
+                                      </div>`
+                                   : ''
+                               }
+                             </div>
                            </div>
                            <div class="p-pf-card-main">
                              <div class="p-pf-id">
@@ -1949,7 +2017,23 @@ function renderPrefarmView(container, account) {
                                  </div>
                                  <div class="p-pf-sub-pills">
                                    <span class="p-pf-eta mono">${esc(t.tel.etaLabel)}</span>
-                                   <button type="button" class="p-xref-link" data-p-open-char="${esc(t.characterKey)}">→ Dossier</button>
+                                   ${!t.isWeaponOnly ? `<button type="button" class="p-xref-link" data-p-open-char="${esc(t.characterKey)}">→ Dossier</button>` : ''}
+                                   ${
+                                     !readOnly
+                                       ? `<select class="proto-select p-pf-wep-select" data-pf-wep="${esc(t.id)}" aria-label="Paired Target Weapon (Lv.1 to 90)">
+                                            <option value="">+ Pair Weapon (1→90)</option>
+                                            ${getAllWeaponKeys()
+                                              .sort((a, b) => getWeaponMeta(a).name.localeCompare(getWeaponMeta(b).name))
+                                              .map(
+                                                (wk) =>
+                                                  `<option value="${esc(wk)}" ${t.weaponKey === wk ? 'selected' : ''}>⚔ ${esc(getWeaponMeta(wk).name)} (${getWeaponMeta(wk).rarity || 4}★)</option>`
+                                              )
+                                              .join('')}
+                                          </select>`
+                                       : t.weaponKey
+                                         ? `<span class="p-badge mono">⚔ ${esc(getWeaponMeta(t.weaponKey).name)}</span>`
+                                         : ''
+                                   }
                                  </div>
                                </div>
                              </div>
@@ -2014,16 +2098,6 @@ function renderPrefarmView(container, account) {
                                  <span class="p-pf-station is-end ${t.pct >= 100 ? 'is-done' : ''}"><i></i><em class="mono">MAX</em></span>
                                </div>
                              </div>
-
-                             ${
-                               !readOnly
-                                 ? `<div class="p-pf-actions">
-                                      <button type="button" class="p-btn p-btn-outline p-btn-xs" data-p-pf-move="up" data-p-pf-id="${esc(t.id)}" ${idx === 0 ? 'disabled' : ''} aria-label="Move ${esc(cm.name)} up">↑</button>
-                                      <button type="button" class="p-btn p-btn-outline p-btn-xs" data-p-pf-move="down" data-p-pf-id="${esc(t.id)}" ${idx === queue.length - 1 ? 'disabled' : ''} aria-label="Move ${esc(cm.name)} down">↓</button>
-                                      <button type="button" class="p-btn p-btn-outline p-btn-xs text-coral" data-p-pf-del="${esc(t.id)}" aria-label="Remove ${esc(cm.name)}">×</button>
-                                    </div>`
-                                 : ''
-                             }
                            </div>
 
                            <div class="p-pf-mat-strip">
@@ -2204,26 +2278,48 @@ function renderPrefarmView(container, account) {
     if (readOnly) return;
     const fd = new FormData(e.target);
     const characterKey = fd.get('characterKey');
-    const existingChar = (account.characters || []).find((c) => c.key === characterKey);
+    const selectedWeaponKey = String(fd.get('weaponKey') || '').trim();
+    const isWeaponOnly = characterKey === '__WEAPON_ONLY__';
+    if (isWeaponOnly && !selectedWeaponKey) {
+      showToast('Select a Target Weapon for a standalone weapon entry.');
+      return;
+    }
+    const existingChar = !isWeaponOnly ? (account.characters || []).find((c) => c.key === characterKey) : null;
     const newItem = {
-      id: `pf_${characterKey}_${Date.now()}`,
-      characterKey,
+      id: `pf_${isWeaponOnly ? selectedWeaponKey : characterKey}_${Date.now()}`,
+      isWeaponOnly,
+      characterKey: isWeaponOnly ? '' : characterKey,
       tier: Number(fd.get('tier')) || 1,
-      currentLevel: existingChar?.level || 1,
-      targetLevel: Number(fd.get('targetLevel')) || 90,
+      currentLevel: isWeaponOnly ? 1 : existingChar?.level || 1,
+      targetLevel: isWeaponOnly ? 1 : Number(fd.get('targetLevel')) || 90,
       currentTalent: existingChar?.talent || { auto: 1, skill: 1, burst: 1 },
-      targetTalent: {
-        auto: Number(fd.get('tAuto')) || 6,
-        skill: Number(fd.get('tSkill')) || 9,
-        burst: Number(fd.get('tBurst')) || 9
-      },
-      weaponKey: existingChar?.equippedWeapon?.key || '',
-      weaponCurrentLevel: existingChar?.equippedWeapon?.level || 1,
+      targetTalent: isWeaponOnly
+        ? { auto: 1, skill: 1, burst: 1 }
+        : {
+            auto: Number(fd.get('tAuto')) || 6,
+            skill: Number(fd.get('tSkill')) || 9,
+            burst: Number(fd.get('tBurst')) || 9
+          },
+      weaponKey: selectedWeaponKey || existingChar?.equippedWeapon?.key || '',
+      weaponCurrentLevel: selectedWeaponKey ? 1 : existingChar?.equippedWeapon?.level || 1,
       weaponTargetLevel: 90
     };
     state.prefarmAddOpen = false;
     commitQueue([...(account.prefarmQueue || []), newItem], { animate: true });
-    showToast(`Added ${getCharacterMeta(characterKey).name} to Prefarm`);
+    showToast(`Added ${isWeaponOnly ? getWeaponMeta(selectedWeaponKey).name : getCharacterMeta(characterKey).name} to Prefarm`);
+  });
+
+  container.querySelectorAll('[data-pf-wep]').forEach((sel) => {
+    sel.addEventListener('change', () => {
+      if (readOnly) return;
+      const id = sel.dataset.pfWep;
+      const wk = sel.value || '';
+      const nextQueue = (account.prefarmQueue || []).map((item) =>
+        item.id === id ? { ...item, weaponKey: wk, weaponCurrentLevel: 1, weaponTargetLevel: 90 } : item
+      );
+      commitQueue(nextQueue, { animate: false });
+      showToast(wk ? `Paired ${getWeaponMeta(wk).name} (Lv.1→90)` : 'Cleared paired weapon');
+    });
   });
 
   container.querySelectorAll('[data-p-pf-move]').forEach((btn) => {
@@ -2550,10 +2646,10 @@ function renderRosterView(container, account) {
                 if (!art) return `<div class="p-art-slot muted">${slot}</div>`;
                 const icon = getArtifactIcon(art.setKey, art.slotKey);
                 return `
-                  <div class="p-art-slot">
+                  <div class="p-art-slot" title="${esc(formatStatKey(art.mainStatKey))}">
                     ${icon ? `<img src="${icon}" alt="${esc(slot)}" />` : ''}
                     <span class="mono text-gold">+${art.level ?? 20}</span>
-                    <span>${esc(formatStatKey(art.mainStatKey))}</span>
+                    <span class="p-art-main-lbl">${esc(formatShortStatKey(art.mainStatKey))}</span>
                   </div>`;
               })
               .join('')}
@@ -4867,13 +4963,13 @@ function renderTeamsView(container, account) {
                                 ${audit.duplicateWarnings.map((dw) => `<span class="p-stamp p-stamp-coral mono">${esc(dw)}</span>`).join('')}
                               </div>
                             </div>
-                            <div class="p-reel-audit-cell">
-                              <span class="p-filter-lbl mono">SHOWCASE REALITY CHECK</span>
-                              <div class="p-row-sub" style="font-size:12px;">
+                            <details class="p-reel-audit-cell p-reel-diag-details" ${window.innerWidth > 768 ? 'open' : ''}>
+                              <summary class="p-filter-lbl mono p-reel-diag-summary">▾ TEAM DIAGNOSTICS</summary>
+                              <div class="p-row-sub" style="font-size:12px;margin-top:4px;">
                                 Your Carry: <strong class="mono text-gold">${esc(audit.leadBadge)}</strong> · ${audit.buffTags.length} buff set${audit.buffTags.length === 1 ? '' : 's'}
                                 ${audit.bottlenecks.length ? ' — support levels, buff talents &amp; shred explain most 2–3× showcase gaps.' : ' — full team foundation is ready for endgame clears.'}
                               </div>
-                            </div>
+                            </details>
                           </div>
 
                           ${
@@ -4887,9 +4983,20 @@ function renderTeamsView(container, account) {
 
                           ${
                             t.testLab?.rotationFeel || !readOnly
-                              ? `<div class="p-reel-rot-row">
-                                   <span class="p-filter-lbl mono">ROTATION</span>
-                                   <input type="text" class="p-input p-reel-rot-input" placeholder="e.g. Support EQ → Shred E → Buffer EQ → Carry Combo..." value="${esc(t.testLab?.rotationFeel || '')}" data-p-team-note="${esc(t.id)}" ${readOnly ? 'disabled' : ''} />
+                              ? `<div class="p-reel-rot-wrap">
+                                   ${
+                                     !readOnly && audit.frames.length
+                                       ? `<div class="p-rot-chips" aria-label="Quick rotation step chips">
+                                            ${audit.frames
+                                              .map((f) => `<button type="button" class="p-rot-chip mono" data-p-rot-add="${esc(f.cm.name)} ${f.role === 'CARRY' ? 'E' : 'EQ'}" data-p-rot-team="${esc(t.id)}">+ ${esc(f.cm.name)} ${f.role === 'CARRY' ? 'E' : 'EQ'}</button>`)
+                                              .join('')}
+                                          </div>`
+                                       : ''
+                                   }
+                                   <div class="p-reel-rot-row">
+                                     <span class="p-filter-lbl mono">ROTATION</span>
+                                     <input type="text" class="p-input p-reel-rot-input" placeholder="e.g. Support EQ → Shred E → Buffer EQ → Carry Combo..." value="${esc(t.testLab?.rotationFeel || '')}" data-p-team-note="${esc(t.id)}" ${readOnly ? 'disabled' : ''} />
+                                   </div>
                                  </div>`
                               : ''
                           }
@@ -4901,6 +5008,19 @@ function renderTeamsView(container, account) {
           </div>`
     }
   `;
+
+  container.querySelectorAll('[data-p-rot-add]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (readOnly) return;
+      const step = btn.dataset.pRotAdd;
+      const teamId = btn.dataset.pRotTeam;
+      const input = container.querySelector(`[data-p-team-note="${CSS.escape(teamId)}"]`);
+      if (!input || !step) return;
+      const prev = input.value.trim();
+      input.value = prev ? `${prev} → ${step}` : step;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  });
 
   container.querySelectorAll('[data-tm-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {
