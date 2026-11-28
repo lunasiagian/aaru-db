@@ -1,0 +1,761 @@
+/* ==========================================================================
+   AaruDB Dedicated Mobile Web-App Stylesheet (mobile.css)
+   Scoped strictly to html[data-aaru-mode="mobile"] — zero desktop leakage.
+   Preserves Obsidian Slate (#060812 / #0C1120 / #121A2F), Antique Gold (#D4AF37),
+   Ley-Line Cyan (#5EEAD4), Nanum Myeongjo, Albert Sans, Barlow Condensed & Special Elite.
+   ========================================================================== */
+
+html[data-aaru-mode="mobile"] body::after {
+  display: none !important;
+}
+
+html[data-aaru-mode="mobile"] .proto-shell {
+  padding: 0 12px calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+  max-width: 100vw !important;
+  overflow-x: clip;
+}
+
+/* ---------- 1. Fixed Opaque Top App Bar ---------- */
+html[data-aaru-mode="mobile"] .proto-command-bar {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 40 !important;
+  height: 52px !important;
+  min-height: 52px !important;
+  margin: 0 -12px 12px !important;
+  padding: 0 12px !important;
+  border-radius: 0 !important;
+  border: none !important;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.34) !important;
+  background: rgba(6, 8, 18, 0.98) !important;
+  backdrop-filter: blur(12px) !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+
+html[data-aaru-mode="mobile"] .proto-cmd-left {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+}
+
+html[data-aaru-mode="mobile"] .proto-cmd-right {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex-shrink: 0 !important;
+}
+
+html[data-aaru-mode="mobile"] .proto-hide-mobile,
+html[data-aaru-mode="mobile"] .proto-acct-pill,
+html[data-aaru-mode="mobile"] .proto-search-wrap,
+html[data-aaru-mode="mobile"] #proto-open-system,
+html[data-aaru-mode="mobile"] #proto-logout {
+  display: none !important;
+}
+
+html[data-aaru-mode="mobile"] .p-mobile-menu-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 36px;
+}
+
+html[data-aaru-mode="mobile"] .proto-stage-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  margin: 4px 0 10px !important;
+  padding: 0 !important;
+}
+
+html[data-aaru-mode="mobile"] #proto-view-title {
+  font-size: 20px !important;
+  letter-spacing: 0.08em !important;
+}
+
+/* ---------- 2. Fixed 6-Tab Bottom Navigation Dock ---------- */
+html[data-aaru-mode="mobile"] .proto-nav {
+  position: fixed !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 45 !important;
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  gap: 0 !important;
+  min-height: 62px !important;
+  padding: 4px 4px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+  background: rgba(8, 12, 24, 0.98) !important;
+  backdrop-filter: blur(14px) !important;
+  border: none !important;
+  border-top: 1px solid rgba(212, 175, 55, 0.36) !important;
+}
+
+html[data-aaru-mode="mobile"] .proto-nav-item {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  min-height: 48px !important;
+  min-width: 44px !important;
+  padding: 4px 2px !important;
+  border-radius: 2px !important;
+  font-size: 10px !important;
+  line-height: 1.1 !important;
+  color: #9BAAC6 !important;
+  background: transparent !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+html[data-aaru-mode="mobile"] .proto-nav-item svg {
+  display: block !important;
+  width: 18px !important;
+  height: 18px !important;
+  flex-shrink: 0 !important;
+}
+
+html[data-aaru-mode="mobile"] .proto-nav-item.active {
+  color: var(--p-gold) !important;
+  background: rgba(212, 175, 55, 0.10) !important;
+  box-shadow: inset 0 2px 0 var(--p-gold) !important;
+}
+
+/* ---------- 3. Native-Feel Slide-Up Bottom Sheets ---------- */
+html[data-aaru-mode="mobile"] .p-modal-backdrop {
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  background: rgba(6, 8, 18, 0.65) !important;
+  backdrop-filter: blur(4px) !important;
+}
+
+html[data-aaru-mode="mobile"] .p-modal-backdrop[hidden] {
+  display: none !important;
+}
+
+html[data-aaru-mode="mobile"] .p-modal,
+html[data-aaru-mode="mobile"] .p-modal-lg,
+html[data-aaru-mode="mobile"] #proto-weapon-modal .p-modal,
+html[data-aaru-mode="mobile"] #proto-weapon-modal.is-file-drawer .p-modal,
+html[data-aaru-mode="mobile"] #proto-artifact-modal .p-modal,
+html[data-aaru-mode="mobile"] #proto-vault-modal .p-modal {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100vw !important;
+  max-width: 100vw !important;
+  height: auto !important;
+  max-height: 84dvh !important;
+  border-radius: 18px 18px 0 0 !important;
+  border: none !important;
+  border-top: 2px solid var(--p-gold) !important;
+  background: #0E1529 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  box-shadow: 0 -16px 48px rgba(4, 6, 14, 0.85) !important;
+}
+
+html[data-aaru-mode="mobile"] .p-modal::before {
+  content: '' !important;
+  position: absolute !important;
+  top: 8px !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translateX(-50%) !important;
+  width: 42px !important;
+  height: 4px !important;
+  border-radius: 999px !important;
+  background: rgba(212, 175, 55, 0.48) !important;
+  opacity: 1 !important;
+  mix-blend-mode: normal !important;
+  background-image: none !important;
+  z-index: 6 !important;
+}
+
+html[data-aaru-mode="mobile"] .p-modal::after {
+  display: none !important;
+}
+
+html[data-aaru-mode="mobile"] .p-modal .p-modal-head {
+  flex: 0 0 auto !important;
+  padding: 20px 16px 12px !important;
+  margin: 0 !important;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.24) !important;
+  background: rgba(10, 15, 29, 0.98) !important;
+}
+
+html[data-aaru-mode="mobile"] .p-modal .p-modal-head button {
+  min-width: 38px !important;
+  min-height: 38px !important;
+}
+
+html[data-aaru-mode="mobile"] .p-modal .p-modal-body {
+  flex: 1 1 auto !important;
+  overflow-y: auto !important;
+  padding: 12px 16px calc(24px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+html[data-aaru-mode="mobile"] .p-rom-split {
+  grid-template-columns: 1fr !important;
+}
+
+html[data-aaru-mode="mobile"] .p-rom-specimen-col {
+  border-left: 0 !important;
+  border-top: 1px solid var(--p-border) !important;
+  padding: 12px 0 0 !important;
+}
+
+/* ---------- 4. Dedicated Mobile View Primitives (.m-*) ---------- */
+.m-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.m-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 4px 0 2px;
+}
+
+.m-section-title {
+  margin: 0;
+  font-family: var(--p-font-display);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #F0F3FA;
+}
+
+.m-card {
+  background: #0E1528;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: 3px;
+  padding: 12px;
+}
+
+.m-chip-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 2px 4px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.m-chip-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.m-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 4px 10px;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: 2px;
+  background: #0C1120;
+  color: #B8C5DF;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.m-chip.active {
+  background: var(--p-gold);
+  border-color: var(--p-gold);
+  color: #060812;
+}
+
+/* ---------- 5. Mobile Today — Compact Cinematic Ticket (~145px) ---------- */
+.m-hero-ticket {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(212, 175, 55, 0.36);
+  border-top: 2px solid var(--el-ink, var(--p-gold));
+  border-radius: 3px;
+  background: #0C1120;
+}
+
+.m-hero-art-band {
+  position: relative;
+  min-height: 142px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px 14px;
+  overflow: hidden;
+}
+
+.m-hero-art-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.m-hero-art-bg .ed-gacha-splash-wrap {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.m-hero-art-bg .ed-gacha-splash-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 54% 18%;
+  opacity: 0.78;
+}
+
+.m-hero-art-band::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(6, 8, 18, 0.35) 0%, rgba(12, 17, 32, 0.86) 68%, rgba(12, 17, 32, 0.98) 100%);
+  pointer-events: none;
+}
+
+.m-hero-ticket::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.36;
+  mix-blend-mode: soft-light;
+  background-image: url('./assets/textures/crumpled-paper.webp');
+  background-size: 480px 480px;
+}
+
+.m-hero-top-row,
+.m-hero-lockup {
+  position: relative;
+  z-index: 3;
+}
+
+.m-hero-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.m-hero-title {
+  margin: 0;
+  font-family: var(--p-font-display);
+  font-size: clamp(26px, 7.5vw, 34px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.02;
+  color: #F4F7FD;
+}
+
+.m-hero-cast {
+  margin-top: 3px;
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  color: var(--el-ink, var(--p-gold));
+}
+
+.m-hero-stub {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: rgba(6, 8, 18, 0.94);
+  border-top: 1px dashed rgba(212, 175, 55, 0.52);
+}
+
+.m-hero-stub::before,
+.m-hero-stub::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #060812;
+  border: 1px solid rgba(212, 175, 55, 0.42);
+}
+
+.m-hero-stub::before {
+  left: -6px;
+}
+
+.m-hero-stub::after {
+  right: -6px;
+}
+
+.m-hero-countdown {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--p-gold);
+  letter-spacing: 0.03em;
+}
+
+.m-hero-resin {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: #D2DDF0;
+}
+
+/* 3-Column Mobile Currency Glance Strip */
+.m-res-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: 3px;
+  background: #0E1528;
+  overflow: hidden;
+}
+
+.m-res-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 8px;
+  border-right: 1px solid rgba(212, 175, 55, 0.20);
+  min-width: 0;
+}
+
+.m-res-cell:last-child {
+  border-right: none;
+}
+
+.m-res-lbl {
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  color: #9BAAC6;
+  text-transform: uppercase;
+}
+
+.m-res-val {
+  font-size: 16px;
+  font-weight: 700;
+  color: #F4F7FD;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.m-res-sub {
+  font-size: 10px;
+  color: #B2BED6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.m-queue-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.m-queue-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.m-queue-pill {
+  flex: 0 0 184px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: 3px;
+  background: #0E1528;
+  color: #F0F3FA;
+  text-align: left;
+  cursor: pointer;
+}
+
+.m-queue-pill.is-focused {
+  border-color: var(--p-gold);
+  background: #16203A;
+}
+
+/* ---------- 6. Mobile Prefarm ---------- */
+.m-pf-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.m-pf-bar {
+  position: relative;
+  height: 10px;
+  border-radius: 2px;
+  background: rgba(6, 8, 18, 0.72);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  overflow: hidden;
+}
+
+.m-pf-bar-fill {
+  height: 100%;
+  background: var(--p-mint);
+}
+
+.m-pf-bar.is-short .m-pf-bar-fill {
+  background: var(--p-coral);
+}
+
+.m-pf-cats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+  margin-top: 8px;
+  font-size: 11.5px;
+}
+
+.m-step-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.m-step-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 4px 6px;
+  border: 1px solid rgba(212, 175, 55, 0.26);
+  border-radius: 2px;
+  background: rgba(6, 8, 18, 0.55);
+}
+
+.m-step-btn {
+  min-width: 36px;
+  min-height: 36px;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: 2px;
+  background: #121A2F;
+  color: #F4F7FD;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.m-mat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+
+/* ---------- 7. Mobile Characters & Vertical Dossier ---------- */
+.m-char-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.m-char-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 6px;
+  border: 1px solid rgba(212, 175, 55, 0.26);
+  border-top: 2px solid var(--el-ink, var(--p-gold));
+  border-radius: 2px;
+  background: #0E1528;
+  color: #F4F7FD;
+  text-align: center;
+  cursor: pointer;
+}
+
+.m-char-card.is-storage {
+  opacity: 0.62;
+  border-style: dashed;
+}
+
+.m-dossier-head {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(212, 175, 55, 0.34);
+  border-top: 2px solid var(--el-ink, var(--p-gold));
+  border-radius: 3px;
+  background: #0E1528;
+  padding: 14px;
+}
+
+.m-dossier-title {
+  margin: 0;
+  font-family: var(--p-font-display);
+  font-size: clamp(1.75rem, 7vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.05;
+  color: #F4F7FD;
+}
+
+.m-stat-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.m-stat-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 8px 10px;
+  border: 1px solid rgba(212, 175, 55, 0.22);
+  border-radius: 2px;
+  background: rgba(6, 8, 18, 0.55);
+  font-size: 13px;
+}
+
+.m-art-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.m-art-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 2px;
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  border-radius: 2px;
+  background: #121A2F;
+  font-size: 10px;
+  text-align: center;
+  min-width: 0;
+}
+
+.m-art-tile img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+/* ---------- 8. Mobile Armory (1-Col Touch List + 2-Col Grid) ---------- */
+.m-armory-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 2px solid var(--p-gold);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.30);
+  background: #0E1528;
+}
+
+.m-wep-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: 0;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+  background: transparent;
+  color: #F4F7FD;
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+}
+
+.m-wep-row.is-unowned {
+  opacity: 0.74;
+}
+
+.m-wep-row:active {
+  background: #16203A;
+}
+
+.m-armory-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.m-wep-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: 2px;
+  background: #10172B;
+  color: #F4F7FD;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* ---------- 9. Mobile Teams Lab & Vault ---------- */
+.m-party-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.m-party-slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  border-top: 2px solid var(--el-ink, var(--p-gold));
+  border-radius: 2px;
+  background: #121A2F;
+  color: #F4F7FD;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.m-vault-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.m-vault-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 6px;
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  border-top: 2px solid var(--nat-ink, var(--p-gold));
+  border-radius: 2px;
+  background: #0E1528;
+  color: #F4F7FD;
+  text-align: center;
+  cursor: pointer;
+}

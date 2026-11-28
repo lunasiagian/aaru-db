@@ -5684,31 +5684,90 @@ function renderVaultView(container, account) {
   });
 }
 
+let mobileAppPromise = null;
+function isMobileAppMode() {
+  return document.documentElement.dataset.aaruMode === 'mobile';
+}
+
+function renderDesktopView(container, account) {
+  if (state.activeTab === 'hud') {
+    renderTodayView(container, account);
+    animateTodayEntrance(container);
+  } else if (state.activeTab === 'prefarm') {
+    renderPrefarmView(container, account);
+    animatePrefarmEntrance(container);
+  } else if (state.activeTab === 'roster') {
+    renderRosterView(container, account);
+    if (state.inspectedCharKey) animateDossierHero(container);
+  } else if (state.activeTab === 'armory') {
+    renderArmoryView(container, account);
+  } else if (state.activeTab === 'teams') {
+    renderTeamsView(container, account);
+    animateTeamsEntrance(container);
+  } else if (state.activeTab === 'vault') {
+    renderVaultView(container, account);
+  }
+}
+
 function renderActiveView() {
   const container = document.getElementById('proto-main');
   const account = getActiveAccount();
   if (!container || !account) return;
 
+  if (isMobileAppMode()) {
+    const targetTab = state.activeTab;
+    const ctx = {
+      state,
+      esc,
+      formatCompact,
+      formatShortStatKey,
+      splitPascalSet,
+      renderRefinementPips,
+      openWeaponInspector,
+      debounce,
+      setActiveTab,
+      showToast,
+      renderActiveView,
+      readOnly: isReadOnly(),
+      commitQueue: (nextQueue, { debounceMs = 0 } = {}) => {
+        account.prefarmQueue = nextQueue;
+        renderActiveView();
+        if (state.isPreviewDemo) return;
+        const persist = async () => {
+          try {
+            await saveAccountSection(state.sessionUser, 'prefarmQueue', account.prefarmQueue);
+          } catch (err) {
+            showToast(`Prefarm save failed: ${err.message}`);
+          }
+        };
+        if (debounceMs > 0) {
+          clearTimeout(state.prefarmSaveTimer);
+          state.prefarmSaveTimer = setTimeout(persist, debounceMs);
+        } else {
+          clearTimeout(state.prefarmSaveTimer);
+          persist();
+        }
+      },
+      renderDesktopFallback: () => renderDesktopView(container, account)
+    };
+    mobileAppPromise ||= import('./mobile-app.js?v=20261128m1');
+    mobileAppPromise
+      .then((mod) => {
+        if (state.activeTab !== targetTab) return;
+        mod.renderMobileView(targetTab, container, account, ctx);
+      })
+      .catch((err) => {
+        console.error('Mobile Web-App render failed, falling back to desktop view:', err);
+        renderDesktopView(container, account);
+      });
+    return;
+  }
+
   try {
-    if (state.activeTab === 'hud') {
-      renderTodayView(container, account);
-      animateTodayEntrance(container);
-    } else if (state.activeTab === 'prefarm') {
-      renderPrefarmView(container, account);
-      animatePrefarmEntrance(container);
-    } else if (state.activeTab === 'roster') {
-      renderRosterView(container, account);
-      if (state.inspectedCharKey) animateDossierHero(container);
-    }
-    else if (state.activeTab === 'armory') renderArmoryView(container, account);
-    else if (state.activeTab === 'teams') {
-      renderTeamsView(container, account);
-      animateTeamsEntrance(container);
-    }
-    else if (state.activeTab === 'vault') renderVaultView(container, account);
+    renderDesktopView(container, account);
   } catch (err) {
     console.error('Prototype view render failed:', err);
-  container.innerHTML = `<div class="p-panel text-coral">Render error in ${esc(state.activeTab)}: ${esc(err.message)}</div>`;
+    container.innerHTML = `<div class="p-panel text-coral">Render error in ${esc(state.activeTab)}: ${esc(err.message)}</div>`;
   }
 }
 
@@ -5884,6 +5943,14 @@ function setupModals() {
       <button type="button" id="p-refresh-cat" class="p-btn p-btn-outline">Refresh Live Catalog</button>
       <div style="border-top:1px solid var(--p-border);padding-top:12px;display:flex;flex-direction:column;gap:8px;">
         <label class="proto-field">
+          <span>Interface Mode</span>
+          <select id="p-modal-view-mode" class="proto-select">
+            <option value="auto" ${(localStorage.getItem('aaru_view_mode') || 'auto') === 'auto' ? 'selected' : ''}>Auto (&lt; 768px)</option>
+            <option value="mobile" ${localStorage.getItem('aaru_view_mode') === 'mobile' ? 'selected' : ''}>Mobile App</option>
+            <option value="desktop" ${localStorage.getItem('aaru_view_mode') === 'desktop' ? 'selected' : ''}>Desktop Observatory</option>
+          </select>
+        </label>
+        <label class="proto-field">
           <span>Account View</span>
           <select id="p-modal-acct-select" class="proto-select">${acctOpts}</select>
         </label>
@@ -5894,6 +5961,17 @@ function setupModals() {
         </div>
       </div>
   `;
+    document.getElementById('p-modal-view-mode')?.addEventListener('change', (e) => {
+      const nextMode = e.target.value;
+      try {
+        localStorage.setItem('aaru_view_mode', nextMode);
+      } catch {
+        // ignore storage errors
+      }
+      const url = new URL(window.location.href);
+      url.searchParams.delete('view');
+      window.location.href = url.toString();
+    });
     document.getElementById('p-refresh-cat')?.addEventListener('click', async (e) => {
       const btn = e.currentTarget;
       btn.disabled = true;
