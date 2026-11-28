@@ -1,4 +1,4 @@
-import { getCharacterMeta, getKqmEntry, getStaticSetVectors, getWeaponsIndex } from '../catalog.js?v=20261121p64';
+import { getCharacterMeta, getKqmEntry, getStaticKitProfile, getStaticSetVectors, getWeaponsIndex } from '../catalog.js?v=20261127p113';
 import {
   analyzeCharacterKit,
   classifyBurstCadence,
@@ -78,8 +78,12 @@ export function getArtifactMainStatValue(mainStatKey, level = 20, rarity = 5) {
 function pickCharBaseStats(char, kitData) {
   const lv = Number(char?.level) || 90;
   const asc = Number(char?.ascension) || 0;
-  const bs = kitData?.baseStats;
-  const valid = (s) => s && Number(s.hp) >= 4000 && Number(s.atk) >= 100 && Number(s.def) >= 300;
+  const staticBs = getStaticKitProfile?.(char?.key)?.baseStats || null;
+  const isPlaceholder = (bsObj) =>
+    bsObj?.lv90 && Number(bsObj.lv90.hp) === 12500 && Number(bsObj.lv90.atk) === 295 && Number(bsObj.lv90.def) === 750;
+  const rawBs = kitData?.baseStats && !isPlaceholder(kitData.baseStats) ? kitData.baseStats : staticBs || kitData?.baseStats;
+  const bs = rawBs || staticBs;
+  const valid = (s) => s && Number(s.hp) >= 4000 && Number(s.atk) >= 50 && Number(s.def) >= 300;
   if (!bs || (!valid(bs.lv90) && !valid(bs.lv80))) {
     const scale = lv <= 80 ? 0.89 : lv >= 95 ? 1.07 : 1;
     return { hp: Math.round(12200 * scale), atk: Math.round(280 * scale), def: Math.round(730 * scale) };
@@ -98,6 +102,24 @@ function pickCharBaseStats(char, kitData) {
   }
   return s90;
 }
+
+const UNCONDITIONAL_WEAPON_PASSIVES = {
+  nocturnescurtaincall: { key: 'hp_', values: [10, 12, 14, 16, 18] },
+  staffofhoma: { key: 'hp_', values: [20, 25, 30, 35, 40] },
+  keyofkhajnisut: { key: 'hp_', values: [20, 25, 30, 35, 40] },
+  primordialjadecutter: { key: 'hp_', values: [20, 25, 30, 35, 40] },
+  aquasimulacra: { key: 'hp_', values: [16, 20, 24, 28, 32] },
+  surfsup: { key: 'hp_', values: [20, 25, 30, 35, 40] },
+  tomeoftheeternalflow: { key: 'hp_', values: [16, 20, 24, 28, 32] },
+  redhornstonethresher: { key: 'def_', values: [28, 35, 42, 49, 56] },
+  wolfsgravestone: { key: 'atk_', values: [20, 25, 30, 35, 40] },
+  thunderingpulse: { key: 'atk_', values: [20, 25, 30, 35, 40] },
+  elegyfortheend: { key: 'eleMas', values: [60, 75, 90, 105, 120] },
+  skywardharp: { key: 'critDMG_', values: [20, 25, 30, 35, 40] },
+  skywardblade: { key: 'critRate_', values: [4, 5, 6, 7, 8] },
+  skywardspine: { key: 'critRate_', values: [8, 10, 12, 14, 16] },
+  lightoffoliarincision: { key: 'critRate_', values: [4, 5, 6, 7, 8] }
+};
 
 const ASCENSION_STAT_SCALE = [0, 0, 0.25, 0.5, 0.5, 0.75, 1.0];
 
@@ -430,16 +452,25 @@ export function computeCharacterCombatStats(char, weapon, artifacts = [], kitDat
     else if (key.endsWith('_dmg_')) dmgBonuses[key] = (dmgBonuses[key] || 0) + val;
   };
 
-  if (kitData?.ascensionStat) {
+  const resolvedAscStat = kitData?.ascensionStat || getStaticKitProfile?.(char?.key)?.ascensionStat || null;
+  if (resolvedAscStat) {
     const lv = Number(char?.level) || 90;
     const asc = char?.ascension !== undefined && char?.ascension !== null
       ? Math.max(0, Math.min(6, Number(char.ascension) || 0))
       : lv >= 80 ? 6 : lv >= 70 ? 5 : lv >= 60 ? 4 : lv >= 50 ? 3 : lv >= 40 ? 2 : 0;
     const ascScale = ASCENSION_STAT_SCALE[asc] ?? 1.0;
-    applyStat(kitData.ascensionStat.key, (Number(kitData.ascensionStat.value) || 0) * ascScale);
+    applyStat(resolvedAscStat.key, (Number(resolvedAscStat.value) || 0) * ascScale);
   }
   if (wepBase.subKey) {
     applyStat(wepBase.subKey, Number(wepBase.subVal) || 0);
+  }
+  if (weapon?.key) {
+    const normWepKey = String(weapon.key).replace(/[^a-z0-9]/gi, '').toLowerCase();
+    const passiveBonus = UNCONDITIONAL_WEAPON_PASSIVES[normWepKey];
+    if (passiveBonus) {
+      const refIdx = Math.max(0, Math.min(4, (Number(weapon.refinement) || 1) - 1));
+      applyStat(passiveBonus.key, passiveBonus.values[refIdx]);
+    }
   }
 
   const setCounts = new Map();

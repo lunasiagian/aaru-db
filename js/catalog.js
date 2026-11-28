@@ -1432,7 +1432,7 @@ function resolveLunarisText(rawDesc, linkMap, params = []) {
   return cleanYattaText(combined);
 }
 
-function parseLunarisCharKit(detail) {
+function parseLunarisCharKit(detail, pascalKey = '') {
   const skills = detail?.skills || {};
   const talents = [];
   const linkMap = new Map(
@@ -1510,13 +1510,14 @@ function parseLunarisCharKit(detail) {
     })
     .filter((c) => c.level >= 1 && c.level <= 6 && c.name);
 
+  const staticProf = pascalKey ? getStaticKitProfile(pascalKey) : null;
   return {
-    baseStats: {
+    baseStats: staticProf?.baseStats || {
       lv80: { hp: 11200, atk: 260, def: 680 },
       lv90: { hp: 12500, atk: 295, def: 750 },
       lv95: { hp: 13375, atk: 315, def: 800 }
     },
-    ascensionStat: null,
+    ascensionStat: staticProf?.ascensionStat || null,
     burstCost,
     region: detail?.region || detail?.info?.region || '',
     affiliation: detail?.affiliation || detail?.info?.affiliation || detail?.fetter?.native || '',
@@ -1635,7 +1636,7 @@ export async function ensureCharacterKitAndStats(pascalKey) {
         const res = await fetch(url);
         if (res.ok) {
           const detail = await res.json();
-          const parsed = parseLunarisCharKit(detail);
+          const parsed = parseLunarisCharKit(detail, pascalKey);
           cache.chars[norm] = parsed;
           saveKitCache();
           return parsed;
