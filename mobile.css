@@ -5,12 +5,35 @@
    Ley-Line Cyan (#5EEAD4), Nanum Myeongjo, Albert Sans, Barlow Condensed & Special Elite.
    ========================================================================== */
 
+html[data-aaru-mode="mobile"],
+html[data-aaru-mode="mobile"] body {
+  background: #060812 !important;
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html[data-aaru-mode="mobile"] button,
+html[data-aaru-mode="mobile"] a,
+html[data-aaru-mode="mobile"] .proto-nav-item,
+html[data-aaru-mode="mobile"] .m-chip,
+html[data-aaru-mode="mobile"] .m-step-btn {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+html[data-aaru-mode="mobile"] input,
+html[data-aaru-mode="mobile"] select,
+html[data-aaru-mode="mobile"] textarea {
+  font-size: 16px !important;
+}
+
 html[data-aaru-mode="mobile"] body::after {
   display: none !important;
 }
 
 html[data-aaru-mode="mobile"] .proto-shell {
-  padding: 0 12px calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+  padding: 0 12px calc(86px + env(safe-area-inset-bottom, 0px)) !important;
   max-width: 100vw !important;
   overflow-x: clip;
 }
@@ -20,10 +43,10 @@ html[data-aaru-mode="mobile"] .proto-command-bar {
   position: sticky !important;
   top: 0 !important;
   z-index: 40 !important;
-  height: 52px !important;
-  min-height: 52px !important;
+  height: calc(52px + env(safe-area-inset-top, 0px)) !important;
+  min-height: calc(52px + env(safe-area-inset-top, 0px)) !important;
   margin: 0 -12px 12px !important;
-  padding: 0 12px !important;
+  padding: env(safe-area-inset-top, 0px) 12px 0 !important;
   border-radius: 0 !important;
   border: none !important;
   border-bottom: 1px solid rgba(212, 175, 55, 0.34) !important;

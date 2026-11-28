@@ -6183,6 +6183,7 @@ async function bootstrap() {
     state.partnerUser = null;
     state.inspectedCharKey = null;
     logoutAccount();
+    localStorage.removeItem(SESSION_KEY);
     sessionStorage.removeItem(SESSION_KEY);
     document.getElementById('proto-shell').hidden = true;
     document.getElementById('proto-login').hidden = false;
@@ -6225,6 +6226,7 @@ async function bootstrap() {
       state.isPreviewDemo = false;
       const res = await loginAccount(user, pass);
       const userKey = res.account?.user || res.user || user;
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ user: userKey }));
       sessionStorage.setItem(SESSION_KEY, JSON.stringify({ user: userKey }));
       await applySession(res);
     } catch (err) {
@@ -6243,7 +6245,7 @@ async function bootstrap() {
   // Restore real session first; only fall back to ?preview=1 demo if not signed in
   const params = new URLSearchParams(window.location.search);
   try {
-    const saved = sessionStorage.getItem(SESSION_KEY);
+    const saved = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
     if (saved) {
       const { user } = JSON.parse(saved);
       if (user) {
@@ -6265,6 +6267,7 @@ async function bootstrap() {
       }
     }
   } catch {
+    localStorage.removeItem(SESSION_KEY);
     sessionStorage.removeItem(SESSION_KEY);
   }
 
