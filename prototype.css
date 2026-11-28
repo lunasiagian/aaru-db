@@ -6294,10 +6294,28 @@ body::after {
 }
 
 .p-rom-ref-strip .p-pill-btn {
+  position: relative;
   flex: 1;
   padding: 5px 4px !important;
   text-align: center;
   border-radius: 0 !important;
+}
+
+/* Visible owned-rank indicator dot on R1-R5 strip */
+.p-rom-ref-strip .p-pill-btn.is-owned-rank::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  transform: translateX(-50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--p-gold);
+}
+
+.p-rom-ref-strip .p-pill-btn.is-owned-rank.active::after {
+  background: #060812;
 }
 
 /* ROM Middle Band: PASSIVE Anchor */
@@ -6480,23 +6498,26 @@ body::after {
 }
 
 .p-overprint-stamp.is-fishing {
-  top: -7px;
-  right: 42px;
+  top: -9px;
+  left: 56px;
+  right: auto;
   color: #38BDF8;
-  background: rgba(12, 17, 32, 0.92);
-  transform: rotate(-7.5deg);
+  background: rgba(12, 17, 32, 0.94);
+  transform: rotate(-6.5deg);
 }
 
 .p-overprint-stamp.is-r5 {
-  top: -7px;
-  right: 42px;
+  top: -9px;
+  left: 56px;
+  right: auto;
   color: #34D399;
-  background: rgba(12, 17, 32, 0.92);
-  transform: rotate(-6.5deg);
+  background: rgba(12, 17, 32, 0.94);
+  transform: rotate(-5.5deg);
 }
 
 .p-overprint-stamp.is-modal-stamp {
   top: auto;
+  left: auto;
   bottom: 24px;
   right: 10px;
   font-size: 11.5px;
@@ -6818,11 +6839,15 @@ body::after {
   --rar-ink: #38BDF8;
 }
 
-.p-wep-specimen:hover,
-.p-wep-specimen:focus-visible {
+.p-wep-specimen:hover {
   border-color: rgba(212, 175, 55, 0.72) !important;
-  outline: none;
   box-shadow: 0 10px 24px rgba(4, 6, 14, 0.52);
+}
+
+.p-wep-specimen:has(.p-wep-open-btn:focus-visible) {
+  border-color: var(--p-accent) !important;
+  outline: 2px solid var(--p-accent);
+  outline-offset: 2px;
 }
 
 .p-wep-specimen.is-active-file {
@@ -6830,15 +6855,44 @@ body::after {
   box-shadow: 0 0 0 1px var(--p-gold), 0 12px 28px rgba(4, 6, 14, 0.65);
 }
 
-.p-wep-slip.is-stacked {
-  box-shadow: 3px 3px 0 #080D1B, 4px 4px 0 rgba(212, 175, 55, 0.40);
+/* Stretched native button hit target (no nested interactive ARIA violations) */
+.p-wep-open-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
 }
 
-.p-wep-slip.is-stacked.is-active-file {
-  box-shadow: 0 0 0 1px var(--p-gold), 3px 3px 0 #080D1B, 4px 4px 0 var(--p-gold);
+.p-wep-open-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
 }
 
-/* Classification Header Band (Cosmos 00:06 / NASA Spec Sheet) */
+.p-wep-open-btn:focus-visible {
+  outline: none;
+}
+
+.p-wep-spec-foot .p-holder-chip,
+.p-ledger-custody .p-holder-chip {
+  position: relative;
+  z-index: 3;
+}
+
+.p-armory-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Classification Header Band — Quiet Hairline Serial + Sole Solid-Ink Rarity Slab */
 .p-wep-spec-top {
   display: flex;
   align-items: stretch;
@@ -6870,8 +6924,9 @@ body::after {
   display: inline-flex;
   align-items: center;
   padding: 5px 8px;
-  background: var(--rar-ink, var(--p-gold));
-  color: #060812;
+  background: transparent;
+  border-right: 1px solid rgba(212, 175, 55, 0.24);
+  color: #C5D1E8;
   font-weight: 700;
   font-size: 11px;
   line-height: 1;
@@ -7000,18 +7055,24 @@ body::after {
 }
 
 .p-vault-tag.is-archive {
-  border: 1px dashed rgba(178, 190, 214, 0.38);
-  color: #9BAAC6;
+  border: 1px dashed rgba(178, 190, 214, 0.44);
+  color: #B2BED6;
   background: transparent;
 }
 
 /* Ruled Accession Ledger Mode */
 .p-armory-ledger-wrap {
   width: 100%;
-  overflow-x: auto;
+  overflow-x: clip;
   border-top: 2px solid var(--p-gold);
   border-bottom: 1px solid rgba(212, 175, 55, 0.34);
   background: #0E1528;
+}
+
+@media (max-width: 859px) {
+  .p-armory-ledger-wrap {
+    overflow-x: auto;
+  }
 }
 
 .p-armory-ledger {
@@ -7023,8 +7084,8 @@ body::after {
 
 .p-armory-ledger thead th {
   position: sticky;
-  top: 0;
-  z-index: 2;
+  top: 56px;
+  z-index: 4;
   padding: 9px 12px;
   background: #080D1B;
   color: #B8C5DF;
@@ -7035,25 +7096,35 @@ body::after {
   border-bottom: 1px solid rgba(212, 175, 55, 0.38);
 }
 
+@media (max-width: 859px) {
+  .p-armory-ledger thead th {
+    top: 0;
+  }
+}
+
 .p-ledger-row {
   border-bottom: 1px solid rgba(212, 175, 55, 0.18);
   cursor: pointer;
   transition: background-color 120ms ease;
 }
 
-.p-ledger-row:hover,
-.p-ledger-row:focus-visible {
+.p-ledger-row:hover {
   background: #16203A;
-  outline: none;
+}
+
+.p-ledger-row:has(.p-ledger-open-btn:focus-visible) {
+  background: #16203A;
+  outline: 2px solid var(--p-accent);
+  outline-offset: -2px;
 }
 
 .p-ledger-row.is-active-file {
   background: #1B2848;
-  box-shadow: inset 3px 0 0 var(--p-gold);
+  box-shadow: inset 1px 0 0 var(--p-gold);
 }
 
 .p-ledger-row.is-unowned {
-  opacity: 0.64;
+  opacity: 0.78;
 }
 
 .p-ledger-row td {
@@ -7072,6 +7143,21 @@ body::after {
   align-items: center;
   gap: 9px;
   min-width: 0;
+}
+
+.p-ledger-open-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.p-ledger-open-btn:focus-visible {
+  outline: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .p-ledger-name {
@@ -7124,7 +7210,7 @@ body::after {
 
 .p-ledger-region {
   font-size: 10.5px;
-  color: #9BAAC6;
+  color: #B2BED6;
   letter-spacing: 0.05em;
 }
 
@@ -7143,18 +7229,34 @@ body::after {
 }
 
 #proto-weapon-modal.is-file-drawer .p-modal {
+  display: flex;
+  flex-direction: column;
   max-width: 620px;
   width: min(620px, 100vw);
-  height: 100vh;
-  max-height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
   border-radius: 0;
   border: none;
   border-left: 2px solid var(--p-gold);
   background: #0E1529;
-  overflow-y: auto;
-  padding: 22px 26px 36px 46px;
+  overflow: hidden;
+  padding: 0;
   box-shadow: -20px 0 60px rgba(4, 6, 14, 0.78);
   transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+}
+
+#proto-weapon-modal.is-file-drawer .p-modal-head {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 20px 26px 14px 46px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.28);
+  background: rgba(10, 15, 29, 0.96);
+}
+
+#proto-weapon-modal.is-file-drawer .p-modal-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 14px 26px 36px 46px;
 }
 
 @starting-style {
@@ -7164,7 +7266,7 @@ body::after {
   }
 }
 
-/* 3-Hole Archival Binder Spine Gutter along Drawer Left Edge */
+/* 3-Hole Archival Binder Spine Gutter along Drawer Left Edge (Full-Height on Non-Scrolling Shell) */
 #proto-weapon-modal.is-file-drawer .p-modal::after {
   content: '';
   position: absolute;
@@ -7182,8 +7284,8 @@ body::after {
     radial-gradient(circle 6px at 14px 18%, #060812 88%, rgba(212, 175, 55, 0.45) 95%, transparent 100%),
     radial-gradient(circle 6px at 14px 50%, #060812 88%, rgba(212, 175, 55, 0.45) 95%, transparent 100%),
     radial-gradient(circle 6px at 14px 82%, #060812 88%, rgba(212, 175, 55, 0.45) 95%, transparent 100%),
-    rgba(6, 8, 18, 0.35);
-  z-index: 2;
+    rgba(6, 8, 18, 0.38);
+  z-index: 3;
 }
 
 #proto-weapon-modal.is-file-drawer .p-rom-row {
@@ -7195,12 +7297,16 @@ body::after {
 }
 
 .p-drawer-nav {
+  position: sticky;
+  top: -14px;
+  z-index: 4;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding-bottom: 12px;
-  margin-bottom: 10px;
+  padding: 10px 0 12px;
+  margin: -10px 0 10px;
+  background: #0E1529;
   border-bottom: 1px dashed rgba(212, 175, 55, 0.30);
 }
 
@@ -7232,10 +7338,58 @@ body::after {
   border-color: #5EEAD4;
 }
 
+.p-drawer-siblings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.p-sibling-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border: 1px solid rgba(212, 175, 55, 0.32);
+  border-radius: 2px;
+  background: rgba(6, 8, 18, 0.55);
+  color: #D2DDF0;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+button.p-sibling-chip {
+  cursor: pointer;
+  transition: border-color 120ms ease, color 120ms ease;
+}
+
+button.p-sibling-chip:hover {
+  border-color: var(--p-gold);
+  color: var(--p-gold);
+}
+
 @media (max-width: 640px) {
   #proto-weapon-modal.is-file-drawer .p-modal {
     width: 100vw;
-    padding: 18px 16px 32px 38px;
+  }
+
+  #proto-weapon-modal.is-file-drawer .p-modal::after {
+    display: none;
+  }
+
+  #proto-weapon-modal.is-file-drawer .p-modal-head {
+    padding: 16px 16px 12px;
+  }
+
+  #proto-weapon-modal.is-file-drawer .p-modal-body {
+    padding: 12px 16px 28px;
+  }
+}
+
+@media (pointer: coarse) {
+  .p-holder-chip,
+  .p-drawer-holder-link,
+  .p-sibling-chip,
+  .p-pill-btn {
+    min-height: 36px;
   }
 }
 

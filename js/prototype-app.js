@@ -121,6 +121,7 @@ const state = {
   synergyTeamSlots: ['', '', ''],
   selectedEnemyId: '',
   armoryOwnership: 'owned',
+  armoryCustody: 'all',
   armoryFilter: 'All',
   armorySearch: '',
   armoryView: localStorage.getItem('aaru_armory_view') || 'sheet',
@@ -3482,13 +3483,14 @@ async function openWeaponInspector(w, triggerEl = null, onBack = null, opts = nu
   const ownedRef = Math.max(1, Math.min(5, Number(w.refinement) || 1));
   let activeRef = ownedRef;
 
-  const stepDrawerFile = (delta) => {
+  const stepDrawerFile = (delta, focusSelector = '') => {
     if (!drawerList || drawerList.length <= 1) return;
     const nextIdx = (drawerIdx + delta + drawerList.length) % drawerList.length;
     opts?.onSelectIndex?.(nextIdx);
     openWeaponInspector(drawerList[nextIdx], triggerEl, null, {
       ...opts,
-      index: nextIdx
+      index: nextIdx,
+      focusSelector
     });
   };
 
@@ -3499,38 +3501,42 @@ async function openWeaponInspector(w, triggerEl = null, onBack = null, opts = nu
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.key === 'ArrowLeft') {
         e.preventDefault();
-        stepDrawerFile(-1);
+        stepDrawerFile(-1, '#p-drawer-prev');
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
-        stepDrawerFile(1);
+        stepDrawerFile(1, '#p-drawer-next');
       }
     };
     document.addEventListener('keydown', modal._drawerKeyHandler);
   }
 
-  const renderWeaponModalBody = (stats, loading = false) => {
+  const renderWeaponModalBody = (stats, loading = false, restoreFocusSel = '') => {
     if (loading) {
       bodyEl.innerHTML = '<div class="muted">Loading weapon provenance &amp; stats...</div>';
       return;
     }
-    if (!stats) {
-      bodyEl.innerHTML = '<div class="muted">Weapon stats unavailable offline.</div>';
-      return;
-    }
-    const lv80 = stats.lv80;
-    const lv90 = stats.lv90;
+    const lv80 = stats?.lv80 || null;
+    const lv90 = stats?.lv90 || null;
     const ownedLv = Number(w.level || 0);
     const showUpgradeSplit = isOwned && ownedLv > 0 && ownedLv < 90;
-    const upgrades = stats.passiveUpgrades || [];
-    const passiveText = upgrades[activeRef - 1] || stats.passiveDesc || '';
+    const upgrades = stats?.passiveUpgrades || [];
+    const passiveText = upgrades[activeRef - 1] || stats?.passiveDesc || '';
     const hasReactionBuff = /(?:Vaporize|Melt|Overloaded|Burgeon|Burning|Electro-Charged|Superconduct|Aggravate|Quicken|Hyperbloom|Bloom|Spread|Swirl|Crystallize|Frozen|Shatter|Lunar-|Stellar|Hexerei|Witch's\s*Homework|Moonsign|Nightsoul|Elemental\s+Reaction)/i.test(
       passiveText
     );
-    const lv90Line = lv90?.atk ? `${lv90.atk} ATK · ${formatWeaponSubstat(lv90.subKey, lv90.subVal)}` : '';
+    const fallbackAtk = idxEntry?.baseAtk90 ? Math.round(idxEntry.baseAtk90) : null;
+    const fallbackSub = idxEntry?.substatKey
+      ? formatWeaponSubstat(idxEntry.substatKey, idxEntry.substatVal90)
+      : idxEntry?.subStat
+        ? formatWeaponSubstat(idxEntry.subStat, idxEntry.subVal90)
+        : '';
+    const lv90Line = lv90?.atk
+      ? `${lv90.atk} ATK · ${formatWeaponSubstat(lv90.subKey, lv90.subVal)}`
+      : fallbackAtk
+        ? `${fallbackAtk} ATK${fallbackSub ? ` · ${fallbackSub}` : ''}`
+        : '';
     const lv80Line = lv80?.atk ? `${lv80.atk} ATK · ${formatWeaponSubstat(lv80.subKey, lv80.subVal)}` : '';
-    const statsVal = lv90Line
-      ? `${isOwned ? `Lv.${ownedLv || 1} · R${ownedRef} · ` : 'Lv.90 · '}${lv90Line}`
-      : '';
+    const investVal = isOwned ? `Lv.${ownedLv || 1} · R${ownedRef}` : '';
 
     const custodyHtml = isOwned
       ? w.location
@@ -3543,14 +3549,35 @@ async function openWeaponInspector(w, triggerEl = null, onBack = null, opts = nu
     const classVal = `${meta.weaponType || idxEntry?.weaponType || ''} · ${meta.rarity || idxEntry?.rarity || 4}★`;
     const catalogId = idxEntry?.id || meta?.id || '';
 
+    // Sibling owned copies in account (for duplicate weapons like Favonius/Sacrificial)
+    const allOwnedPool = Array.isArray(opts?.allOwned) ? opts.allOwned : getActiveAccount()?.weapons || [];
+    const siblings = isOwned
+      ? allOwnedPool
+          .map((ow) => ({ ow, listIdx: drawerList ? drawerList.indexOf(ow) : -1 }))
+          .filter(({ ow }) => ow.key === w.key && ow !== w)
+      : [];
+    const siblingsHtml = siblings.length
+      ? `<div class="p-drawer-siblings">${siblings
+          .map(({ ow, listIdx }) => {
+            const locTxt = ow.location ? getCharacterMeta(ow.location).name : 'In Vault';
+            const label = `Lv.${ow.level || 1} · R${ow.refinement || 1} · ${locTxt}`;
+            return listIdx >= 0
+              ? `<button type="button" class="p-sibling-chip mono" data-p-sib-idx="${listIdx}">${esc(label)} →</button>`
+              : `<span class="p-sibling-chip mono">${esc(label)}</span>`;
+          })
+          .join('')}</div>`
+      : '';
+
     const ledgerRows = [
-      custodyHtml ? ['Custody', custodyHtml, false, true] : null,
-      originVal ? ['Origin', esc(originVal), false, false] : null,
-      acqVal ? ['Acquisition', esc(acqVal), false, false] : null,
-      classVal ? ['Class', esc(classVal), true, false] : null,
-      statsVal ? ['Stats', esc(statsVal), true, false] : null,
-      showUpgradeSplit && lv80Line ? ['Lv.80 Cap', esc(lv80Line), true, false] : null,
-      catalogId ? ['Catalog №', esc(String(catalogId)), true, false] : null
+      custodyHtml ? ['Custody', custodyHtml, false] : null,
+      investVal ? ['Investment', esc(investVal), true] : null,
+      lv90Line ? ['Lv.90 Stats', esc(lv90Line), true] : null,
+      showUpgradeSplit && lv80Line ? ['Lv.80 Cap', esc(lv80Line), true] : null,
+      siblingsHtml ? ['Other Copies', siblingsHtml, false] : null,
+      originVal ? ['Origin', esc(originVal), false] : null,
+      acqVal ? ['Acquisition', esc(acqVal), false] : null,
+      classVal ? ['Class', esc(classVal), true] : null,
+      catalogId ? ['Catalog №', esc(String(catalogId)), true] : null
     ].filter(Boolean);
 
     const marginNote = w.note
@@ -3562,13 +3589,15 @@ async function openWeaponInspector(w, triggerEl = null, onBack = null, opts = nu
     const drawerNavHtml =
       isDrawer && drawerList && drawerList.length > 1
         ? `<div class="p-drawer-nav mono">
-             <span class="p-drawer-file-id">FILE ${String(drawerIdx + 1).padStart(2, '0')} / ${String(drawerList.length).padStart(2, '0')}</span>
+             <span class="p-drawer-file-id" aria-live="polite">FILE ${String(drawerIdx + 1).padStart(2, '0')} / ${String(drawerList.length).padStart(2, '0')} · ← / →</span>
              <div class="p-filter-pills" role="group" aria-label="Step through Armory files">
                <button type="button" class="p-pill-btn mono" id="p-drawer-prev" title="Previous file (Left Arrow)">← PREV</button>
                <button type="button" class="p-pill-btn mono" id="p-drawer-next" title="Next file (Right Arrow)">NEXT →</button>
              </div>
            </div>`
         : '';
+
+    const isOwnedR5 = isOwned && ownedRef >= 5;
 
     bodyEl.innerHTML = `
       ${drawerNavHtml}
@@ -3607,7 +3636,7 @@ async function openWeaponInspector(w, triggerEl = null, onBack = null, opts = nu
               ${renderWeaponSplash(w.key, meta.name, 'p-rom-specimen-splash', meta.type || '')}
               <span class="p-rom-contact-shadow" aria-hidden="true"></span>
             </div>
-            ${FISHING_WEAPON_KEYS.has(w.key) ? '<span class="p-overprint-stamp is-fishing is-modal-stamp mono" aria-hidden="true">FISHING</span>' : activeRef >= 5 ? '<span class="p-overprint-stamp is-r5 is-modal-stamp mono" aria-hidden="true">R5 MAX</span>' : ''}
+            ${FISHING_WEAPON_KEYS.has(w.key) ? '<span class="p-overprint-stamp is-fishing is-modal-stamp mono" aria-hidden="true">FISHING</span>' : isOwnedR5 ? '<span class="p-overprint-stamp is-r5 is-modal-stamp mono" aria-hidden="true">R5 MAX</span>' : ''}
             <div class="p-rom-ruler mono" aria-hidden="true">
               <span>0</span><span>10</span><span>20</span><span>30mm</span>
             </div>
@@ -3620,7 +3649,7 @@ async function openWeaponInspector(w, triggerEl = null, onBack = null, opts = nu
                        const r = idx + 1;
                        const isActive = activeRef === r;
                        const isOwnedRank = isOwned && ownedRef === r;
-                       return `<button type="button" class="p-pill-btn mono ${isActive ? 'active' : ''}" data-p-wref="${r}" aria-pressed="${isActive}" title="${isOwnedRank ? 'Equipped Refinement' : `Preview R${r}`}">R${r}</button>`;
+                       return `<button type="button" class="p-pill-btn mono ${isActive ? 'active' : ''} ${isOwnedRank ? 'is-owned-rank' : ''}" data-p-wref="${r}" aria-pressed="${isActive}" title="${isOwnedRank ? 'Owned Refinement Rank' : `Preview R${r}`}">R${r}</button>`;
                      })
                      .join('')}
                  </div>`
@@ -3630,7 +3659,7 @@ async function openWeaponInspector(w, triggerEl = null, onBack = null, opts = nu
       </div>
 
       ${
-        stats.passiveName || passiveText
+        stats && (stats.passiveName || passiveText)
           ? `<section class="p-rom-passive-band">
                <div class="p-rom-band-lbl mono">PASSIVE</div>
                <div class="p-rom-band-body">
@@ -3641,11 +3670,16 @@ async function openWeaponInspector(w, triggerEl = null, onBack = null, opts = nu
                  <p class="p-kit-desc">${formatGenshinRichText(passiveText)}</p>
                </div>
              </section>`
-          : ''
+          : !stats
+            ? `<section class="p-rom-passive-band">
+                 <div class="p-rom-band-lbl mono">PASSIVE</div>
+                 <div class="p-rom-band-body muted" style="font-size:13px;">Live passive &amp; lore unavailable offline — showing local provenance &amp; Lv.90 stats from catalog index.</div>
+               </section>`
+            : ''
       }
 
       ${
-        stats.description
+        stats?.description
           ? `<div class="p-wep-lore p-rom-lore-band"><p>${formatGenshinRichText(stats.description)}</p></div>`
           : ''
       }
@@ -3687,7 +3721,7 @@ async function openWeaponInspector(w, triggerEl = null, onBack = null, opts = nu
     bodyEl.querySelectorAll('[data-p-wref]').forEach((btn) => {
       btn.addEventListener('click', () => {
         activeRef = Number(btn.dataset.pWref) || 1;
-        renderWeaponModalBody(stats, false);
+        renderWeaponModalBody(stats, false, `[data-p-wref="${activeRef}"]`);
         const nextPlate = bodyEl.querySelector('.p-rom-specimen-plate');
         if (nextPlate) {
           nextPlate.classList.add('is-ref-pulse');
@@ -3698,14 +3732,32 @@ async function openWeaponInspector(w, triggerEl = null, onBack = null, opts = nu
     if (onBack) {
       document.getElementById('p-wep-back-rank')?.addEventListener('click', () => onBack());
     }
-    document.getElementById('p-drawer-prev')?.addEventListener('click', () => stepDrawerFile(-1));
-    document.getElementById('p-drawer-next')?.addEventListener('click', () => stepDrawerFile(1));
+    document.getElementById('p-drawer-prev')?.addEventListener('click', () => stepDrawerFile(-1, '#p-drawer-prev'));
+    document.getElementById('p-drawer-next')?.addEventListener('click', () => stepDrawerFile(1, '#p-drawer-next'));
+    bodyEl.querySelectorAll('[data-p-sib-idx]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const nextIdx = Number(btn.dataset.pSibIdx);
+        if (!drawerList || Number.isNaN(nextIdx) || nextIdx < 0 || nextIdx >= drawerList.length) return;
+        opts?.onSelectIndex?.(nextIdx);
+        openWeaponInspector(drawerList[nextIdx], triggerEl, null, {
+          ...opts,
+          index: nextIdx,
+          focusSelector: '#proto-close-weapon'
+        });
+      });
+    });
     bodyEl.querySelector('[data-p-drawer-char]')?.addEventListener('click', (e) => {
       const charKey = e.currentTarget.dataset.pDrawerChar;
       modal._closeModal?.();
       state.inspectedCharKey = charKey;
       setActiveTab('roster');
     });
+
+    const targetFocusSel = restoreFocusSel || opts?.focusSelector || '';
+    if (targetFocusSel && !modal.hidden) {
+      const targetEl = modal.querySelector(targetFocusSel);
+      targetEl?.focus?.();
+    }
   };
 
   let stats = getWeaponStats(w.key);
@@ -3734,9 +3786,15 @@ function renderArmoryView(container, account) {
     { id: 'owned', label: 'Owned' },
     { id: 'unowned', label: 'Unowned' }
   ];
+  const custodyTabs = [
+    { id: 'all', label: 'All' },
+    { id: 'issued', label: 'Issued' },
+    { id: 'vault', label: 'In Vault' }
+  ];
   const rarityTabs = ['All', '5★', '4★'];
   const classTabs = ['All', 'Sword', 'Claymore', 'Polearm', 'Bow', 'Catalyst'];
   if (!state.armoryRarity) state.armoryRarity = 'All';
+  if (!state.armoryCustody) state.armoryCustody = 'all';
   if (!classTabs.includes(state.armoryFilter)) state.armoryFilter = 'All';
   if (state.armoryView !== 'ledger' && state.armoryView !== 'sheet') state.armoryView = 'sheet';
 
@@ -3750,6 +3808,17 @@ function renderArmoryView(container, account) {
               .map(
                 (o) =>
                   `<button type="button" class="p-pill-btn ${state.armoryOwnership === o.id ? 'active' : ''}" data-p-aown="${o.id}" aria-pressed="${state.armoryOwnership === o.id}">${o.label}</button>`
+              )
+              .join('')}
+          </div>
+        </div>
+        <div class="p-filter-cluster">
+          <span class="p-filter-lbl mono">CUSTODY</span>
+          <div class="p-filter-pills" role="group" aria-label="Weapon custody filter">
+            ${custodyTabs
+              .map(
+                (c) =>
+                  `<button type="button" class="p-pill-btn ${state.armoryCustody === c.id ? 'active' : ''}" data-p-acust="${c.id}" aria-pressed="${state.armoryCustody === c.id}">${c.label}</button>`
               )
               .join('')}
           </div>
@@ -3778,7 +3847,7 @@ function renderArmoryView(container, account) {
         </div>
       </div>
       <div class="p-armory-toolbar-right">
-        <span id="p-armory-count" class="p-armory-count mono"></span>
+        <span id="p-armory-count" class="p-armory-count mono" aria-live="polite"></span>
         <div class="p-filter-pills" role="group" aria-label="Armory display mode">
           <button type="button" class="p-pill-btn mono ${state.armoryView === 'sheet' ? 'active' : ''}" data-p-aview="sheet" aria-pressed="${state.armoryView === 'sheet'}" title="Grouped Specimen Sheet">SHEET</button>
           <button type="button" class="p-pill-btn mono ${state.armoryView === 'ledger' ? 'active' : ''}" data-p-aview="ledger" aria-pressed="${state.armoryView === 'ledger'}" title="Ruled Accession Ledger">LEDGER</button>
@@ -3801,6 +3870,11 @@ function renderArmoryView(container, account) {
         return true;
       })
       .filter((w) => {
+        if (state.armoryCustody === 'issued') return w.owned && Boolean(w.location);
+        if (state.armoryCustody === 'vault') return w.owned && !w.location;
+        return true;
+      })
+      .filter((w) => {
         const meta = getWeaponMeta(w.key);
         if (state.armoryRarity === '5★' && Number(meta.rarity) !== 5) return false;
         if (state.armoryRarity === '4★' && Number(meta.rarity) !== 4) return false;
@@ -3819,7 +3893,19 @@ function renderArmoryView(container, account) {
     }
 
     if (!filtered.length) {
-      stage.innerHTML = '<div class="p-panel muted">No weapons match your filter.</div>';
+      stage.innerHTML = `
+        <div class="p-panel p-armory-empty">
+          <span class="muted">No weapons match your current filter combination.</span>
+          <button type="button" id="p-armory-reset" class="p-btn p-btn-ghost p-btn-sm mono">Reset Filters</button>
+        </div>`;
+      document.getElementById('p-armory-reset')?.addEventListener('click', () => {
+        state.armoryOwnership = 'owned';
+        state.armoryCustody = 'all';
+        state.armoryRarity = 'All';
+        state.armoryFilter = 'All';
+        state.armorySearch = '';
+        renderArmoryView(container, account);
+      });
       return;
     }
 
@@ -3831,9 +3917,30 @@ function renderArmoryView(container, account) {
     for (const ow of ownedWeapons) {
       copyTotalMap.set(ow.key, (copyTotalMap.get(ow.key) || 0) + 1);
     }
-    const copyOrdMap = new Map();
 
-    const enriched = filtered.map((w, idx) => {
+    // Build visual display order FIRST so № serials and Drawer Prev/Next match visible layout
+    let sheetGroups = null;
+    let displayWeapons = filtered;
+    if (state.armoryView === 'sheet') {
+      sheetGroups = [];
+      if (state.armoryFilter === 'All') {
+        CLASS_ORDER.forEach((cls) => {
+          const items = filtered.filter((w) => getWeaponMeta(w.key).weaponType === cls);
+          if (items.length) sheetGroups.push({ title: CLASS_PLURAL[cls] || cls.toUpperCase(), weapons: items });
+        });
+        const leftovers = filtered.filter((w) => !CLASS_ORDER.includes(getWeaponMeta(w.key).weaponType));
+        if (leftovers.length) sheetGroups.push({ title: 'OTHER WEAPONS', weapons: leftovers });
+      } else {
+        [5, 4, 3].forEach((rar) => {
+          const items = filtered.filter((w) => Number(getWeaponMeta(w.key).rarity || 4) === rar);
+          if (items.length) sheetGroups.push({ title: `${rar}★ RARITY`, weapons: items });
+        });
+      }
+      displayWeapons = sheetGroups.flatMap((g) => g.weapons);
+    }
+
+    const copyOrdMap = new Map();
+    const enriched = displayWeapons.map((w, idx) => {
       const meta = getWeaponMeta(w.key);
       const holderMeta = w.owned && w.location ? getCharacterMeta(w.location) : null;
       const wStats = wepIdxMap.get(normalizeAssetKey(w.key)) || null;
@@ -3871,8 +3978,7 @@ function renderArmoryView(container, account) {
       const regionShort = (wStats?.originRegion || '').toUpperCase();
       const rarity = Number(meta.rarity) || 4;
       return `
-        <article class="p-weapon-card p-wep-specimen p-wep-slip ${w.owned ? '' : 'is-unowned'} ${copyTotal > 1 ? 'is-stacked' : ''}" data-rarity="${rarity}" data-p-winspect="${flatIdx}" tabindex="0" role="button" aria-label="Inspect ${esc(meta.name)}">
-          <span class="p-wep-scale-ghost mono" aria-hidden="true">${serial}</span>
+        <article class="p-weapon-card p-wep-specimen p-wep-slip ${w.owned ? '' : 'is-unowned'}" data-rarity="${rarity}" data-p-card-idx="${flatIdx}">
           ${
             isFishing
               ? '<span class="p-overprint-stamp is-fishing mono" aria-hidden="true">FISHING</span>'
@@ -3893,7 +3999,7 @@ function renderArmoryView(container, account) {
           <div class="p-weapon-head p-wep-spec-body">
             <div class="p-wep-spec-icon">${renderAssetIcon('weapons', w.key, meta.name, 'icon-md')}</div>
             <div style="min-width:0;flex:1;">
-              <div class="p-wep-spec-name">${esc(meta.name)}</div>
+              <button type="button" class="p-wep-open-btn p-wep-spec-name" data-p-winspect="${flatIdx}" aria-label="Inspect ${esc(meta.name)}">${esc(meta.name)}</button>
               ${
                 baseAtk || subText
                   ? `<div class="p-wep-spec-stats mono">${baseAtk ? `ATK ${baseAtk}` : ''}${baseAtk && subText ? ' · ' : ''}${esc(subText)}</div>`
@@ -3913,7 +4019,7 @@ function renderArmoryView(container, account) {
             ${
               holderMeta
                 ? `<span class="p-foot-lbl mono">ISSUED TO</span>
-                   <button type="button" class="p-holder-chip" data-p-jump-char="${esc(w.location)}">
+                   <button type="button" class="p-holder-chip" data-p-jump-char="${esc(w.location)}" aria-label="Inspect ${esc(holderMeta.name)} in Characters">
                      ${renderAssetIcon('characters', w.location, holderMeta.name, 'icon-xs')}
                      <span>${esc(holderMeta.name)}</span>
                    </button>`
@@ -3945,12 +4051,12 @@ function renderArmoryView(container, account) {
                   const rarity = Number(meta.rarity) || 4;
                   const shortCode = CLASS_SHORT_CODES[meta.weaponType] || 'WEP';
                   return `
-                    <tr class="p-ledger-row ${w.owned ? '' : 'is-unowned'}" data-rarity="${rarity}" data-p-winspect="${flatIdx}" tabindex="0" role="button" aria-label="Inspect ${esc(meta.name)}">
-                      <td class="mono p-ledger-serial">№ ${serial}${copyTotal > 1 ? ` <span class="p-dup-pill mono">×${copyTotal}</span>` : ''}</td>
+                    <tr class="p-ledger-row ${w.owned ? '' : 'is-unowned'}" data-rarity="${rarity}" data-p-card-idx="${flatIdx}">
+                      <td class="mono p-ledger-serial">№ ${serial}</td>
                       <td>
                         <div class="p-ledger-spec-cell">
                           ${renderAssetIcon('weapons', w.key, meta.name, 'icon-xs')}
-                          <span class="p-ledger-name">${esc(meta.name)}</span>
+                          <button type="button" class="p-ledger-open-btn p-ledger-name" data-p-winspect="${flatIdx}" aria-label="Inspect ${esc(meta.name)}">${esc(meta.name)}</button>
                           ${isFishing ? '<span class="p-fish-stamp-sm mono">FISHING</span>' : isR5 ? '<span class="p-ledger-r5-tag mono">R5 MAX</span>' : ''}
                           ${copyTotal > 1 ? `<span class="p-dup-pill mono">${copyOrd}/${copyTotal}</span>` : ''}
                         </div>
@@ -3967,7 +4073,7 @@ function renderArmoryView(container, account) {
                         <div class="p-ledger-custody">
                           ${
                             holderMeta
-                              ? `<button type="button" class="p-holder-chip" data-p-jump-char="${esc(w.location)}">
+                              ? `<button type="button" class="p-holder-chip" data-p-jump-char="${esc(w.location)}" aria-label="Inspect ${esc(holderMeta.name)} in Characters">
                                    ${renderAssetIcon('characters', w.location, holderMeta.name, 'icon-xs')}
                                    <span>${esc(holderMeta.name)}</span>
                                  </button>`
@@ -3984,72 +4090,68 @@ function renderArmoryView(container, account) {
         </div>
       `;
     } else {
-      const groups = [];
-      if (state.armoryFilter === 'All') {
-        CLASS_ORDER.forEach((cls) => {
-          const items = enriched.filter((it) => it.meta.weaponType === cls);
-          if (items.length) groups.push({ title: CLASS_PLURAL[cls] || cls.toUpperCase(), items });
-        });
-        const leftovers = enriched.filter((it) => !CLASS_ORDER.includes(it.meta.weaponType));
-        if (leftovers.length) groups.push({ title: 'OTHER WEAPONS', items: leftovers });
-      } else {
-        [5, 4, 3].forEach((rar) => {
-          const items = enriched.filter((it) => Number(it.meta.rarity || 4) === rar);
-          if (items.length) groups.push({ title: `${rar}★ RARITY`, items });
-        });
-      }
-
-      stage.innerHTML = groups
+      let cursor = 0;
+      stage.innerHTML = sheetGroups
         .map((grp, gIdx) => {
           const secNum = String(gIdx + 1).padStart(2, '0');
-          const issuedCnt = grp.items.filter((it) => Boolean(it.holderMeta)).length;
+          const grpItems = enriched.slice(cursor, cursor + grp.weapons.length);
+          cursor += grp.weapons.length;
+          const issuedCnt = grpItems.filter((it) => Boolean(it.holderMeta)).length;
           return `
             <section class="p-armory-section">
               <header class="p-armory-sec-head">
                 <h3 class="p-armory-sec-title"><span class="mono p-sec-idx">${secNum} //</span> ${esc(grp.title)}</h3>
                 <span class="p-armory-sec-rule" aria-hidden="true"></span>
-                <span class="p-armory-sec-meta mono">${grp.items.length} ${grp.items.length === 1 ? 'ITEM' : 'ITEMS'}${issuedCnt ? ` · ${issuedCnt} ISSUED` : ''}</span>
+                <span class="p-armory-sec-meta mono">${grpItems.length} ${grpItems.length === 1 ? 'ITEM' : 'ITEMS'}${issuedCnt ? ` · ${issuedCnt} ISSUED` : ''}</span>
               </header>
               <div class="p-armory-grid">
-                ${grp.items.map(renderSlipCard).join('')}
+                ${grpItems.map(renderSlipCard).join('')}
               </div>
             </section>`;
         })
         .join('');
     }
 
-    stage.querySelectorAll('[data-p-winspect]').forEach((el) => {
-      const open = () => {
-        const idx = Number(el.dataset.pWinspect);
-        stage.querySelectorAll('.is-active-file').forEach((n) => n.classList.remove('is-active-file'));
-        el.classList.add('is-active-file');
-        openWeaponInspector(filtered[idx], el, null, {
-          drawer: true,
-          list: filtered,
-          index: idx,
-          onSelectIndex: (nextIdx) => {
-            stage.querySelectorAll('.is-active-file').forEach((n) => n.classList.remove('is-active-file'));
-            const nextEl = stage.querySelector(`[data-p-winspect="${nextIdx}"]`);
-            if (nextEl) {
-              nextEl.classList.add('is-active-file');
-              nextEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-            }
-          },
-          onClose: () => {
-            stage.querySelectorAll('.is-active-file').forEach((n) => n.classList.remove('is-active-file'));
+    const openAtIdx = (idx, triggerBtn) => {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      stage.querySelectorAll('.is-active-file').forEach((n) => n.classList.remove('is-active-file'));
+      const activeCard = stage.querySelector(`[data-p-card-idx="${idx}"]`);
+      activeCard?.classList.add('is-active-file');
+      openWeaponInspector(displayWeapons[idx], triggerBtn, null, {
+        drawer: true,
+        list: displayWeapons,
+        allOwned: ownedWeapons,
+        index: idx,
+        onSelectIndex: (nextIdx) => {
+          stage.querySelectorAll('.is-active-file').forEach((n) => n.classList.remove('is-active-file'));
+          const nextCard = stage.querySelector(`[data-p-card-idx="${nextIdx}"]`);
+          const nextBtn = stage.querySelector(`[data-p-winspect="${nextIdx}"]`);
+          if (nextCard) {
+            nextCard.classList.add('is-active-file');
+            nextCard.scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' });
           }
-        });
-      };
-      el.addEventListener('click', (e) => {
-        if (e.target.closest('[data-p-jump-char]')) return;
-        open();
-      });
-      el.addEventListener('keydown', (e) => {
-        if (e.target.closest('[data-p-jump-char]')) return;
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          open();
+          const modalEl = document.getElementById('proto-weapon-modal');
+          if (nextBtn) modalEl?._setLastTrigger?.(nextBtn);
+        },
+        onClose: () => {
+          stage.querySelectorAll('.is-active-file').forEach((n) => n.classList.remove('is-active-file'));
         }
+      });
+    };
+
+    stage.querySelectorAll('[data-p-winspect]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openAtIdx(Number(btn.dataset.pWinspect), btn);
+      });
+    });
+    // Allow mouse click anywhere on a Ledger row (outside holder jump button) to open file
+    stage.querySelectorAll('.p-ledger-row[data-p-card-idx]').forEach((row) => {
+      row.addEventListener('click', (e) => {
+        if (e.target.closest('[data-p-jump-char], [data-p-winspect]')) return;
+        const idx = Number(row.dataset.pCardIdx);
+        const btn = row.querySelector('[data-p-winspect]');
+        openAtIdx(idx, btn || row);
       });
     });
     stage.querySelectorAll('[data-p-jump-char]').forEach((btn) => {
@@ -4065,6 +4167,18 @@ function renderArmoryView(container, account) {
   };
 
   renderWeaponCards();
+
+  container.querySelectorAll('[data-p-acust]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.armoryCustody = btn.dataset.pAcust;
+      container.querySelectorAll('[data-p-acust]').forEach((b) => {
+        const active = b.dataset.pAcust === state.armoryCustody;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      renderWeaponCards();
+    });
+  });
 
   container.querySelectorAll('[data-p-aview]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -5578,6 +5692,9 @@ function setupModals() {
     };
     modal._openModal = open;
     modal._closeModal = close;
+    modal._setLastTrigger = (el) => {
+      if (el) lastTrigger = el;
+    };
     ids.forEach((id) => {
       document.getElementById(id)?.addEventListener('click', (e) => open(e.currentTarget));
     });
