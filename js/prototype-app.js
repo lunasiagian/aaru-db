@@ -6,7 +6,7 @@ import {
   pulseReminderChip,
   pulseStepperValue
 } from './motion.js?v=20261127p105';
-import { renderAssetIcon, renderGachaSplash } from './assets.js?v=20261121p64';
+import { renderAssetIcon, renderGachaSplash } from './assets.js?v=20261128hotfix2';
 import {
   ensureCharacterKitAndStats,
   ensureCharacterMaterials,
@@ -32,7 +32,7 @@ import {
   loadCatalog,
   normalizeAssetKey,
   refreshLiveCatalog
-} from './catalog.js?v=20261121p64';
+} from './catalog.js?v=20261128hotfix2';
 import {
   calcCoinPurse,
   calcEffectiveHerosWit,
@@ -51,7 +51,7 @@ import {
   getServerResetInfo,
   SERVER_REGIONS,
   sortAndLabelPrefarmQueue
-} from './calculations.js?v=20261126p73';
+} from './calculations.js?v=20261128hotfix2';
 import {
   fetchPartnerAccount,
   getCachedAccountSession,
@@ -63,7 +63,7 @@ import {
   setReadOnlyViewState,
   upsertRosterRow
 } from './api.js?v=20261128hotfix1';
-import { computeCharacterCombatStats, evaluateErComfort } from './build-science.js?v=20261125p67';
+import { computeCharacterCombatStats, evaluateErComfort } from './build-science.js?v=20261128hotfix2';
 import { extractKitScaling } from './science/kit-taxonomy.js';
 import { computeSubstatWeights } from './science/stat-math.js';
 import {
@@ -78,7 +78,7 @@ import {
   rankPartnersAndSubstitutes,
   rankWeaponsByVector
 } from './science/context-engine.js?v=20261126p81';
-import { commitGoodImport, computeGoodImportDiff, validateGoodV3 } from './good-importer.js';
+import { commitGoodImport, computeGoodImportDiff, validateGoodV3 } from './good-importer.js?v=20261128hotfix2';
 import { cloneMockAccount, MOCK_ACCOUNTS } from './mock-data.js';
 
 const SESSION_KEY = 'genshin_sheet_session_v1';

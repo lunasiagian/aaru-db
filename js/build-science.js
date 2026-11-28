@@ -1,4 +1,4 @@
-import { getWeaponsIndex } from './catalog.js?v=20261127p113';
+import { getWeaponsIndex } from './catalog.js?v=20261128hotfix2';
 import {
   buildKitProfile,
   deriveTalentPriority,
@@ -8,7 +8,7 @@ import { getBuildStatGuidelines, rankWeaponsByArchetype, recommendWeapons } from
 
 export * from './science/kit-taxonomy.js';
 export * from './science/reaction-math.js';
-export * from './science/stat-math.js';
+export * from './science/stat-math.js?v=20261128hotfix2';
 export * from './science/weapon-engine.js';
 
 /**

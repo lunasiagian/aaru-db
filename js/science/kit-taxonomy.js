@@ -1,4 +1,4 @@
-import { getCharacterMeta, getKqmEntry, getStaticKitProfile } from '../catalog.js?v=20261127p113';
+import { getCharacterMeta, getKqmEntry, getStaticKitProfile } from '../catalog.js?v=20261128hotfix2';
 import { calcTalentUpgradeCost } from '../calculations.js?v=20261126p73';
 
 const STAT_BOUNDS = {
