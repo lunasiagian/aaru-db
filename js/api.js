@@ -69,7 +69,7 @@ function getConfig() {
 
 export function getSessionToken() {
   try {
-    return sessionStorage.getItem(SESSION_TOKEN_KEY) || '';
+    return localStorage.getItem(SESSION_TOKEN_KEY) || sessionStorage.getItem(SESSION_TOKEN_KEY) || '';
   } catch {
     return '';
   }
@@ -78,12 +78,14 @@ export function getSessionToken() {
 function setSessionToken(token) {
   try {
     if (token) {
+      localStorage.setItem(SESSION_TOKEN_KEY, token);
       sessionStorage.setItem(SESSION_TOKEN_KEY, token);
     } else {
+      localStorage.removeItem(SESSION_TOKEN_KEY);
       sessionStorage.removeItem(SESSION_TOKEN_KEY);
     }
   } catch (err) {
-    console.warn('sessionStorage token write failed:', err);
+    console.warn('session token storage write failed:', err);
   }
 }
 
