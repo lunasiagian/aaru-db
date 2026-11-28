@@ -3710,6 +3710,106 @@ async function openWeaponInspector(w, triggerEl = null, onBack = null, opts = nu
 
     const isOwnedR5 = isOwned && ownedRef >= 5;
 
+    if (isMobileAppMode()) {
+      const mobileProvRows = [
+        originVal ? ['Origin', esc(originVal)] : null,
+        acqVal ? ['Acquisition', esc(acqVal)] : null,
+        classVal ? ['Class', esc(classVal)] : null,
+        catalogId ? ['Catalog №', esc(String(catalogId))] : null
+      ].filter(Boolean);
+
+      bodyEl.innerHTML = `
+        ${
+          onBack
+            ? `<div style="margin-bottom:10px;">
+                 <button type="button" class="p-btn p-btn-ghost p-btn-sm" id="p-wep-back-rank">← Back to Weapon Rankings</button>
+               </div>`
+            : ''
+        }
+        <section class="m-wep-sheet-hero">
+          <div class="m-wep-sheet-icon" data-rarity="${meta.rarity || 4}">
+            ${renderAssetIcon('weapons', w.key, meta.name, 'icon-md')}
+          </div>
+          <div style="min-width:0;flex:1;display:flex;flex-direction:column;gap:4px;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="p-wep-star-slab mono" data-rarity="${meta.rarity || 4}">${meta.rarity || 4}★</span>
+              ${investVal ? `<span class="mono" style="font-size:12.5px;font-weight:700;color:var(--p-text);">${esc(investVal)}</span>` : `<span class="mono muted" style="font-size:11.5px;">ARCHIVE</span>`}
+              ${isOwnedR5 ? '<span class="p-badge mono" style="color:var(--p-gold);">R5 MAX</span>' : ''}
+            </div>
+            ${lv90Line ? `<div class="mono" style="font-size:13px;color:var(--p-accent);font-weight:600;">${esc(lv90Line)}</div>` : ''}
+            ${custodyHtml ? `<div style="margin-top:2px;">${custodyHtml}</div>` : ''}
+          </div>
+        </section>
+
+        ${
+          upgrades.length > 1
+            ? `<div class="m-segmented" role="group" aria-label="Refinement Rank" style="margin:12px 0 10px;">
+                 ${upgrades
+                   .map((_, idx) => {
+                     const r = idx + 1;
+                     const isActive = activeRef === r;
+                     return `<button type="button" class="m-seg-btn mono ${isActive ? 'active' : ''}" data-p-wref="${r}" aria-pressed="${isActive}">R${r}</button>`;
+                   })
+                   .join('')}
+               </div>`
+            : ''
+        }
+
+        ${
+          stats && (stats.passiveName || passiveText)
+            ? `<section class="m-card" style="margin-top:10px;">
+                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                   <strong class="text-gold" style="font-size:14px;">${esc(stats.passiveName || 'Weapon Passive')}</strong>
+                   ${hasReactionBuff ? '<span class="p-stamp p-stamp-mint mono">REACTION</span>' : ''}
+                 </div>
+                 <p class="p-kit-desc" style="margin:0;font-size:13px;line-height:1.5;">${formatGenshinRichText(passiveText)}</p>
+               </section>`
+            : ''
+        }
+
+        ${
+          siblingsHtml
+            ? `<section class="m-card" style="margin-top:10px;">
+                 <div class="mono muted" style="font-size:10.5px;margin-bottom:6px;">OTHER COPIES</div>
+                 ${siblingsHtml}
+               </section>`
+            : ''
+        }
+
+        ${
+          mobileProvRows.length
+            ? `<section class="m-wep-prov-grid" style="margin-top:10px;">
+                 ${mobileProvRows
+                   .map(
+                     ([lbl, val]) => `
+                     <div class="m-wep-prov-cell">
+                       <span class="mono muted" style="font-size:10px;text-transform:uppercase;">${lbl}</span>
+                       <strong style="font-size:12.5px;color:var(--p-text);">${val}</strong>
+                     </div>`
+                   )
+                   .join('')}
+               </section>`
+            : ''
+        }
+
+        ${
+          stats?.description
+            ? `<p class="muted" style="font-size:12px;line-height:1.48;margin:12px 2px 4px;font-style:italic;">${formatGenshinRichText(stats.description)}</p>`
+            : ''
+        }
+
+        ${
+          isDrawer && drawerList && drawerList.length > 1
+            ? `<div class="m-wep-pager mono" style="margin-top:12px;">
+                 <button type="button" class="p-btn p-btn-outline p-btn-sm mono" id="p-drawer-prev">← Prev</button>
+                 <span class="muted" aria-live="polite">${drawerIdx + 1} / ${drawerList.length}</span>
+                 <button type="button" class="p-btn p-btn-outline p-btn-sm mono" id="p-drawer-next">Next →</button>
+               </div>`
+            : ''
+        }
+      `;
+      bodyEl.scrollTop = 0;
+    } else {
     bodyEl.innerHTML = `
       ${drawerNavHtml}
       ${
@@ -3800,6 +3900,7 @@ async function openWeaponInspector(w, triggerEl = null, onBack = null, opts = nu
           : ''
       }
     `;
+    }
 
     // Interactive vitrine specimen tilt & museum-glass specular reflection
     const plateEl = bodyEl.querySelector('.p-rom-specimen-plate');
@@ -5766,7 +5867,7 @@ function renderActiveView() {
       },
       renderDesktopFallback: () => renderDesktopView(container, account)
     };
-    mobileAppPromise ||= import('./mobile-app.js?v=20261128m4');
+    mobileAppPromise ||= import('./mobile-app.js?v=20261128m5');
     mobileAppPromise
       .then((mod) => {
         if (state.activeTab !== targetTab) return;
@@ -5888,8 +5989,10 @@ function setupModals() {
       lastTrigger = trigger || document.activeElement;
       if (onOpen) onOpen();
       modal.hidden = false;
+      const body = modal.querySelector('.p-modal-body');
+      if (body) body.scrollTop = 0;
       const focusTarget = modal.querySelector('button, input, select, textarea, [href]');
-      focusTarget?.focus();
+      focusTarget?.focus({ preventScroll: true });
     };
     const close = () => {
       modal.hidden = true;

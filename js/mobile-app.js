@@ -515,15 +515,18 @@ function renderMobileRoster(container, account, ctx) {
       .map(([sk, cnt]) => `${cnt >= 4 ? '4pc' : '2pc'} ${splitPascalSet(sk)}`)
       .join(' · ');
 
-    syncIosDetailNav({
-      backLabel: 'Characters',
-      title: meta.name,
-      metaText: owned ? `LV.${owned.level || 1} · C${owned.constellation || 0}` : 'UNOWNED',
-      onBack: () => {
-        state.inspectedCharKey = null;
-        renderActiveView();
-      }
-    });
+    syncIosDetailNav(
+      {
+        backLabel: 'Characters',
+        title: meta.name,
+        metaText: owned ? `LV.${owned.level || 1} · C${owned.constellation || 0}` : 'UNOWNED',
+        onBack: () => {
+          state.inspectedCharKey = null;
+          renderActiveView();
+        }
+      },
+      esc
+    );
 
     container.innerHTML = `
       <div class="m-stack">
@@ -621,15 +624,19 @@ function renderMobileRoster(container, account, ctx) {
 
   container.innerHTML = `
     <div class="m-stack">
-      <div class="m-chip-strip">
+      <div class="m-segmented" role="group" aria-label="Character ownership">
         ${['owned', 'all', 'unowned']
-          .map((o) => `<button type="button" class="m-chip mono ${state.rosterOwnership === o ? 'active' : ''}" data-m-rown="${o}">${o.toUpperCase()}</button>`)
-          .join('')}
-        ${['All', '5★', '4★']
-          .map((r) => `<button type="button" class="m-chip mono ${state.rosterRarity === r ? 'active' : ''}" data-m-rrar="${r}">${r}</button>`)
+          .map((o) => `<button type="button" class="m-seg-btn mono ${state.rosterOwnership === o ? 'active' : ''}" data-m-rown="${o}" aria-pressed="${state.rosterOwnership === o}">${o === 'owned' ? 'Owned' : o === 'all' ? 'All' : 'Unowned'}</button>`)
           .join('')}
       </div>
-      <input type="search" id="m-roster-search" class="proto-search" style="width:100%;" placeholder="Search characters..." value="${esc(state.rosterSearch || '')}" />
+      <div style="display:flex;align-items:center;gap:8px;">
+        <input type="search" id="m-roster-search" class="m-ios-search" style="flex:1;min-width:0;" aria-label="Search characters" placeholder="Search characters..." value="${esc(state.rosterSearch || '')}" />
+        <div class="m-segmented" role="group" aria-label="Character rarity" style="flex-shrink:0;">
+          ${['All', '5★', '4★']
+            .map((r) => `<button type="button" class="m-seg-btn mono ${state.rosterRarity === r ? 'active' : ''}" data-m-rrar="${r}" aria-pressed="${state.rosterRarity === r}">${r}</button>`)
+            .join('')}
+        </div>
+      </div>
       <div class="m-char-grid">
         ${list
           .map((c) => {
@@ -706,18 +713,38 @@ function renderMobileArmory(container, account, ctx) {
 
   container.innerHTML = `
     <div class="m-stack">
-      <div class="m-chip-strip">
-        ${['owned', 'all', 'unowned'].map((o) => `<button type="button" class="m-chip mono ${state.armoryOwnership === o ? 'active' : ''}" data-m-aown="${o}">${o.toUpperCase()}</button>`).join('')}
-        ${['all', 'issued', 'vault'].map((c) => `<button type="button" class="m-chip mono ${state.armoryCustody === c ? 'active' : ''}" data-m-acust="${c}">${c === 'vault' ? 'IN VAULT' : c.toUpperCase()}</button>`).join('')}
-        ${['All', '5★', '4★'].map((r) => `<button type="button" class="m-chip mono ${state.armoryRarity === r ? 'active' : ''}" data-m-arar="${r}">${r}</button>`).join('')}
-        ${['All', 'Sword', 'Claymore', 'Polearm', 'Bow', 'Catalyst'].map((f) => `<button type="button" class="m-chip mono ${state.armoryFilter === f ? 'active' : ''}" data-m-afilt="${f}">${f}</button>`).join('')}
+      <div class="m-segmented" role="group" aria-label="Weapon ownership">
+        ${['owned', 'all', 'unowned']
+          .map(
+            (o) =>
+              `<button type="button" class="m-seg-btn mono ${state.armoryOwnership === o ? 'active' : ''}" data-m-aown="${o}" aria-pressed="${state.armoryOwnership === o}">${o === 'owned' ? 'Owned' : o === 'all' ? 'All' : 'Unowned'}</button>`
+          )
+          .join('')}
+      </div>
+
+      <div class="m-armory-selects">
+        <select id="m-armory-custody" class="m-ios-select mono" aria-label="Filter by custody">
+          <option value="all" ${state.armoryCustody === 'all' ? 'selected' : ''}>Custody: All</option>
+          <option value="issued" ${state.armoryCustody === 'issued' ? 'selected' : ''}>Equipped</option>
+          <option value="vault" ${state.armoryCustody === 'vault' ? 'selected' : ''}>In Vault</option>
+        </select>
+        <select id="m-armory-rarity" class="m-ios-select mono" aria-label="Filter by rarity">
+          <option value="All" ${state.armoryRarity === 'All' ? 'selected' : ''}>Rarity: All</option>
+          <option value="5★" ${state.armoryRarity === '5★' ? 'selected' : ''}>5★ Only</option>
+          <option value="4★" ${state.armoryRarity === '4★' ? 'selected' : ''}>4★ Only</option>
+        </select>
+        <select id="m-armory-type" class="m-ios-select mono" aria-label="Filter by weapon type">
+          ${['All', 'Sword', 'Claymore', 'Polearm', 'Bow', 'Catalyst']
+            .map((f) => `<option value="${f}" ${state.armoryFilter === f ? 'selected' : ''}>${f === 'All' ? 'Type: All' : f}</option>`)
+            .join('')}
+        </select>
       </div>
 
       <div style="display:flex;align-items:center;gap:8px;">
-        <input type="search" id="m-armory-search" class="m-ios-search" style="flex:1;min-width:0;" placeholder="Filter weapons or holder..." value="${esc(state.armorySearch || '')}" />
+        <input type="search" id="m-armory-search" class="m-ios-search" style="flex:1;min-width:0;" aria-label="Filter weapons or holder" placeholder="Filter weapons or holder..." value="${esc(state.armorySearch || '')}" />
         <div class="m-segmented" role="group" aria-label="Armory layout" style="flex-shrink:0;">
-          <button type="button" class="m-seg-btn mono ${mode === 'list' ? 'active' : ''}" data-m-amode="list">LIST</button>
-          <button type="button" class="m-seg-btn mono ${mode === 'grid' ? 'active' : ''}" data-m-amode="grid">GRID</button>
+          <button type="button" class="m-seg-btn mono ${mode === 'list' ? 'active' : ''}" data-m-amode="list" aria-pressed="${mode === 'list'}">LIST</button>
+          <button type="button" class="m-seg-btn mono ${mode === 'grid' ? 'active' : ''}" data-m-amode="grid" aria-pressed="${mode === 'grid'}">GRID</button>
         </div>
       </div>
 
@@ -771,9 +798,9 @@ function renderMobileArmory(container, account, ctx) {
   `;
 
   container.querySelectorAll('[data-m-aown]').forEach((b) => b.addEventListener('click', () => { state.armoryOwnership = b.dataset.mAown; renderActiveView(); }));
-  container.querySelectorAll('[data-m-acust]').forEach((b) => b.addEventListener('click', () => { state.armoryCustody = b.dataset.mAcust; renderActiveView(); }));
-  container.querySelectorAll('[data-m-arar]').forEach((b) => b.addEventListener('click', () => { state.armoryRarity = b.dataset.mArar; renderActiveView(); }));
-  container.querySelectorAll('[data-m-afilt]').forEach((b) => b.addEventListener('click', () => { state.armoryFilter = b.dataset.mAfilt; renderActiveView(); }));
+  document.getElementById('m-armory-custody')?.addEventListener('change', (e) => { state.armoryCustody = e.target.value; renderActiveView(); });
+  document.getElementById('m-armory-rarity')?.addEventListener('change', (e) => { state.armoryRarity = e.target.value; renderActiveView(); });
+  document.getElementById('m-armory-type')?.addEventListener('change', (e) => { state.armoryFilter = e.target.value; renderActiveView(); });
   container.querySelectorAll('[data-m-amode]').forEach((b) => b.addEventListener('click', () => { setMobileArmoryMode(b.dataset.mAmode); renderActiveView(); }));
 
   const deb = debounce(() => renderActiveView(), 120);
@@ -919,11 +946,11 @@ function renderMobileVault(container, account, ctx) {
 
   container.innerHTML = `
     <div class="m-stack">
-      <input type="search" id="m-vault-search" class="m-ios-search" placeholder="Search materials..." value="${esc(state.vaultSearch || '')}" />
+      <input type="search" id="m-vault-search" class="m-ios-search" aria-label="Search vault materials" placeholder="Search materials..." value="${esc(state.vaultSearch || '')}" />
 
-      <div class="m-chip-strip">
+      <div class="m-chip-strip" role="group" aria-label="Material category">
         ${cats
-          .map((c) => `<button type="button" class="m-chip mono ${activeCat === c ? 'active' : ''}" data-m-vcat="${esc(c)}">${esc(c)}</button>`)
+          .map((c) => `<button type="button" class="m-chip mono ${activeCat === c ? 'active' : ''}" data-m-vcat="${esc(c)}" aria-pressed="${activeCat === c}">${esc(c)}</button>`)
           .join('')}
       </div>
 
@@ -1057,7 +1084,7 @@ function renderMobileVault(container, account, ctx) {
 let mobileChromeInitialized = false;
 let activeBackHandler = null;
 
-function syncIosDetailNav(detailConfig) {
+function syncIosDetailNav(detailConfig, escFn = (s) => String(s ?? '')) {
   const bar = document.querySelector('.proto-command-bar');
   if (!bar) return;
   let detailEl = document.getElementById('m-ios-detail-bar');
@@ -1078,10 +1105,10 @@ function syncIosDetailNav(detailConfig) {
   detailEl.innerHTML = `
     <button type="button" class="m-ios-back-btn" id="m-ios-back-btn">
       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-      <span>${detailConfig.backLabel || 'Back'}</span>
+      <span>${escFn(detailConfig.backLabel || 'Back')}</span>
     </button>
-    <div class="m-ios-detail-title">${detailConfig.title || ''}</div>
-    <div class="m-ios-detail-meta mono">${detailConfig.metaText || ''}</div>
+    <div class="m-ios-detail-title">${escFn(detailConfig.title || '')}</div>
+    <div class="m-ios-detail-meta mono">${escFn(detailConfig.metaText || '')}</div>
   `;
   document.getElementById('m-ios-back-btn')?.addEventListener('click', () => {
     if (activeBackHandler) activeBackHandler();
@@ -1150,6 +1177,14 @@ function initMobileIosChrome(ctx) {
     { passive: true }
   );
 
+  document.addEventListener(
+    'touchcancel',
+    () => {
+      trackingEdge = false;
+    },
+    { passive: true }
+  );
+
   // Swipe-down to dismiss on all iOS bottom sheets
   document.querySelectorAll('.p-modal-backdrop').forEach((backdrop) => {
     const sheet = backdrop.querySelector('.p-modal');
@@ -1157,6 +1192,14 @@ function initMobileIosChrome(ctx) {
     let startY = 0;
     let dragging = false;
     let deltaY = 0;
+    const resetSheetDrag = (shouldClose = false) => {
+      if (!dragging) return;
+      dragging = false;
+      sheet.classList.remove('m-sheet-dragging');
+      sheet.style.transform = '';
+      if (shouldClose) backdrop._closeModal?.();
+      deltaY = 0;
+    };
     sheet.addEventListener(
       'touchstart',
       (e) => {
@@ -1184,22 +1227,8 @@ function initMobileIosChrome(ctx) {
       },
       { passive: true }
     );
-    sheet.addEventListener(
-      'touchend',
-      () => {
-        if (!dragging) return;
-        dragging = false;
-        sheet.classList.remove('m-sheet-dragging');
-        if (deltaY > 82) {
-          sheet.style.transform = '';
-          backdrop._closeModal?.();
-        } else {
-          sheet.style.transform = '';
-        }
-        deltaY = 0;
-      },
-      { passive: true }
-    );
+    sheet.addEventListener('touchend', () => resetSheetDrag(deltaY > 82), { passive: true });
+    sheet.addEventListener('touchcancel', () => resetSheetDrag(false), { passive: true });
   });
 }
 

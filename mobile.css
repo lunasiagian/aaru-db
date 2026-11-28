@@ -263,17 +263,17 @@ html[data-aaru-mode="mobile"] #proto-vault-modal .p-modal {
   border-radius: 20px 20px 0 0 !important;
   border: none !important;
   border-top: 0.5px solid rgba(212, 175, 55, 0.42) !important;
-  background: #0F162B !important;
+  background: var(--p-surface, #0C1120) !important;
   padding: 0 !important;
   overflow: hidden !important;
   box-shadow: 0 -18px 48px rgba(2, 4, 10, 0.85) !important;
   animation: mSheetSlideUp 0.34s cubic-bezier(0.32, 0.72, 0, 1) both;
-  will-change: transform;
 }
 
 html[data-aaru-mode="mobile"] .p-modal.m-sheet-dragging {
   animation: none !important;
   transition: none !important;
+  will-change: transform;
 }
 
 html[data-aaru-mode="mobile"] .p-modal::before {
@@ -353,10 +353,79 @@ html[data-aaru-mode="mobile"] .p-rom-specimen-col {
 }
 
 .m-card {
-  background: #0E1528;
+  background: var(--p-surface, #0C1120);
   border: 0.5px solid rgba(212, 175, 55, 0.24);
   border-radius: 14px;
   padding: 13px 14px;
+}
+
+/* Non-scrolling 3-column Armory Filter Dropdowns */
+.m-armory-selects {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.m-ios-select {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 0.5px solid rgba(255, 255, 255, 0.12);
+  background: var(--p-surface-2, #121A2F);
+  color: var(--p-text, #F0F3FA);
+  font-size: 13px !important;
+  font-weight: 600;
+}
+
+/* Mobile-First Weapon Inspector Sheet */
+.m-wep-sheet-hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 0.5px solid rgba(212, 175, 55, 0.28);
+  background: var(--p-surface-2, #121A2F);
+}
+
+.m-wep-sheet-icon {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  border: 1px solid rgba(212, 175, 55, 0.36);
+  background: var(--p-bg, #060812);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.m-wep-prov-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.m-wep-prov-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 0.5px solid rgba(255, 255, 255, 0.10);
+  background: var(--p-surface-2, #121A2F);
+}
+
+.m-wep-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 0.5px solid rgba(255, 255, 255, 0.10);
+  font-size: 12px;
 }
 
 /* Native iOS Segmented Control */
@@ -445,15 +514,17 @@ html[data-aaru-mode="mobile"] .p-rom-specimen-col {
   border-radius: 12px;
   border: 0.5px solid rgba(255, 255, 255, 0.10);
   border-top: 2px solid rgba(212, 175, 55, 0.32);
-  background: #0E1528;
-  color: #F4F7FD;
+  background: var(--p-surface, #0C1120);
+  color: var(--p-text, #F0F3FA);
   text-align: left;
   cursor: pointer;
+  content-visibility: auto;
+  contain-intrinsic-size: 98px;
 }
 
 .m-vault-tile.is-deficit {
-  border-top-color: #F87171;
-  background: linear-gradient(180deg, rgba(248, 113, 113, 0.08), #0E1528 45%);
+  border-top-color: var(--p-coral, #F87171);
+  background: linear-gradient(180deg, rgba(248, 113, 113, 0.08), var(--p-surface, #0C1120) 45%);
 }
 
 .m-vault-tile-top {
@@ -941,14 +1012,45 @@ html[data-aaru-mode="mobile"] .icon-lg,
   border: 0;
   border-bottom: 0.5px solid rgba(255, 255, 255, 0.08);
   background: transparent;
-  color: #F4F7FD;
+  color: var(--p-text, #F0F3FA);
   text-align: left;
   width: 100%;
   cursor: pointer;
+  content-visibility: auto;
+  contain-intrinsic-size: 62px;
 }
 
 .m-wep-row:last-child {
   border-bottom: 0;
+}
+
+/* Mobile Synergy Lab single-column adaptation */
+html[data-aaru-mode="mobile"] .p-teams-grid,
+html[data-aaru-mode="mobile"] .p-synergy-grid,
+html[data-aaru-mode="mobile"] .p-team-editor-grid {
+  grid-template-columns: 1fr !important;
+}
+
+/* Reduced Motion Accessibility (WCAG 2.1 SC 2.3.3) */
+@media (prefers-reduced-motion: reduce) {
+  html[data-aaru-mode="mobile"] .p-modal,
+  html[data-aaru-mode="mobile"] .p-modal-lg,
+  html[data-aaru-mode="mobile"] #proto-weapon-modal .p-modal,
+  html[data-aaru-mode="mobile"] #proto-artifact-modal .p-modal {
+    animation: mSheetBackdropIn 0.12s ease-out both !important;
+  }
+
+  html[data-aaru-mode="mobile"] .proto-nav-item:active,
+  html[data-aaru-mode="mobile"] .m-char-card:active,
+  html[data-aaru-mode="mobile"] .m-wep-row:active,
+  html[data-aaru-mode="mobile"] .m-wep-card:active,
+  html[data-aaru-mode="mobile"] .m-party-slot:active,
+  html[data-aaru-mode="mobile"] .m-vault-tile:active,
+  html[data-aaru-mode="mobile"] .m-step-btn:active,
+  html[data-aaru-mode="mobile"] .m-chip:active,
+  html[data-aaru-mode="mobile"] .m-seg-btn:active {
+    transform: none !important;
+  }
 }
 
 .m-wep-row.is-unowned {
