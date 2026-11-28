@@ -8147,3 +8147,38 @@ button.p-sibling-chip:hover {
   background: rgba(6, 8, 18, 0.72) !important;
   color: #D2DDF0 !important;
 }
+
+
+/* ==========================================================================
+   Performance Optimizations (content-visibility, mobile GPU compositing)
+   ========================================================================== */
+
+.p-armory-section,
+.p-armory-ledger tbody tr,
+.p-vault-tile {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 148px;
+}
+
+.p-armory-ledger tbody tr {
+  contain-intrinsic-size: auto 48px;
+}
+
+.p-vault-tile {
+  contain-intrinsic-size: auto 116px;
+}
+
+@media (max-width: 960px), (pointer: coarse) {
+  /* Avoid per-card CPU SVG displacement rasterization during dense grid scroll */
+  .p-char-accession .p-overprint-stamp,
+  .p-wep-slip .p-overprint-stamp {
+    filter: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Skip full-viewport fixed soft-light blend layer on mobile GPUs */
+  body::after {
+    display: none !important;
+  }
+}

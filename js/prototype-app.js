@@ -136,6 +136,14 @@ const state = {
   prefarmSaveTimer: null
 };
 
+function debounce(fn, ms = 110) {
+  let timer = 0;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), ms);
+  };
+}
+
 function esc(str) {
   return String(str ?? '')
     .replace(/&/g, '&amp;')
@@ -1832,6 +1840,16 @@ function renderPrefarmView(container, account) {
   const resinNeedPct = Math.min(100, (resinSummary.totalResin / resinMaxScale) * 100);
   const resinBudgetPct = Math.min(100, (patchCal.naturalResinToNext / resinMaxScale) * 100);
 
+  const allWeaponMetaSorted = getAllWeaponKeys()
+    .map((wk) => {
+      const wm = getWeaponMeta(wk);
+      return { key: wk, name: wm.name, rarity: wm.rarity || 4 };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const weaponOptionsHtml = allWeaponMetaSorted
+    .map((wm) => `<option value="${esc(wm.key)}">${esc(wm.name)} (${wm.rarity}★)</option>`)
+    .join('');
+
   container.innerHTML = `
     <section class="p-panel p-pf-command p-pf-dispatch">
       <div class="p-pf-topbar">
@@ -1922,10 +1940,7 @@ function renderPrefarmView(container, account) {
                  <span>Paired / Target Weapon (1→90)</span>
                  <select name="weaponKey" class="proto-select">
                    <option value="">— None / Equipped —</option>
-                   ${getAllWeaponKeys()
-                     .sort((a, b) => getWeaponMeta(a).name.localeCompare(getWeaponMeta(b).name))
-                     .map((wk) => `<option value="${esc(wk)}">${esc(getWeaponMeta(wk).name)} (${getWeaponMeta(wk).rarity || 4}★)</option>`)
-                     .join('')}
+                   ${weaponOptionsHtml}
                  </select>
                </label>
                <label class="proto-field p-pf-field-sm">
@@ -2022,11 +2037,10 @@ function renderPrefarmView(container, account) {
                                      !readOnly
                                        ? `<select class="proto-select p-pf-wep-select" data-pf-wep="${esc(t.id)}" aria-label="Paired Target Weapon (Lv.1 to 90)">
                                             <option value="">+ Pair Weapon (1→90)</option>
-                                            ${getAllWeaponKeys()
-                                              .sort((a, b) => getWeaponMeta(a).name.localeCompare(getWeaponMeta(b).name))
+                                            ${allWeaponMetaSorted
                                               .map(
-                                                (wk) =>
-                                                  `<option value="${esc(wk)}" ${t.weaponKey === wk ? 'selected' : ''}>⚔ ${esc(getWeaponMeta(wk).name)} (${getWeaponMeta(wk).rarity || 4}★)</option>`
+                                                (wm) =>
+                                                  `<option value="${esc(wm.key)}" ${t.weaponKey === wm.key ? 'selected' : ''}>⚔ ${esc(wm.name)} (${wm.rarity}★)</option>`
                                               )
                                               .join('')}
                                           </select>`
@@ -2523,7 +2537,7 @@ function renderRosterView(container, account) {
       });
     }
 
-    container.innerHTML = `
+  container.innerHTML = `
       <div class="p-toolbar">
         <button type="button" id="p-back-roster" class="p-btn p-btn-outline p-btn-sm">← All Characters</button>
         <span class="muted">${esc(char.meta.name)} · ${esc(char.meta.element)} · ${esc(char.meta.weaponType)} · ${char.meta.rarity}★</span>
@@ -3331,9 +3345,10 @@ function renderRosterView(container, account) {
       renderRosterCards();
     });
   });
+  const debouncedRosterRender = debounce(renderRosterCards, 110);
   document.getElementById('p-roster-search')?.addEventListener('input', (e) => {
     state.rosterSearch = e.target.value;
-    renderRosterCards();
+    debouncedRosterRender();
   });
 }
 
@@ -4328,9 +4343,10 @@ function renderArmoryView(container, account) {
       renderWeaponCards();
     });
   });
+  const debouncedArmoryRender = debounce(renderWeaponCards, 110);
   document.getElementById('p-armory-search')?.addEventListener('input', (e) => {
     state.armorySearch = e.target.value;
-    renderWeaponCards();
+    debouncedArmoryRender();
   });
 }
 
@@ -5661,9 +5677,10 @@ function renderVaultView(container, account) {
     state.vaultSortKey = e.target.value;
     renderVaultGrid();
   });
+  const debouncedVaultRender = debounce(renderVaultGrid, 110);
   document.getElementById('p-vault-search')?.addEventListener('input', (e) => {
     state.vaultSearch = e.target.value;
-    renderVaultGrid();
+    debouncedVaultRender();
   });
 }
 
@@ -5691,7 +5708,7 @@ function renderActiveView() {
     else if (state.activeTab === 'vault') renderVaultView(container, account);
   } catch (err) {
     console.error('Prototype view render failed:', err);
-    container.innerHTML = `<div class="p-panel text-coral">Render error in ${esc(state.activeTab)}: ${esc(err.message)}</div>`;
+  container.innerHTML = `<div class="p-panel text-coral">Render error in ${esc(state.activeTab)}: ${esc(err.message)}</div>`;
   }
 }
 
