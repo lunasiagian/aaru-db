@@ -515,13 +515,18 @@ function renderMobileRoster(container, account, ctx) {
       .map(([sk, cnt]) => `${cnt >= 4 ? '4pc' : '2pc'} ${splitPascalSet(sk)}`)
       .join(' · ');
 
+    syncIosDetailNav({
+      backLabel: 'Characters',
+      title: meta.name,
+      metaText: owned ? `LV.${owned.level || 1} · C${owned.constellation || 0}` : 'UNOWNED',
+      onBack: () => {
+        state.inspectedCharKey = null;
+        renderActiveView();
+      }
+    });
+
     container.innerHTML = `
       <div class="m-stack">
-        <div style="display:flex;align-items:center;justify-content:space-between;">
-          <button type="button" class="p-btn p-btn-ghost p-btn-sm mono" id="m-dossier-back">← Characters</button>
-          <span class="p-badge mono">${owned ? `LV.${owned.level || 1} · C${owned.constellation || 0}` : 'UNOWNED'}</span>
-        </div>
-
         <section class="m-dossier-head" data-el="${esc(elAttr)}">
           <div style="display:flex;align-items:center;gap:12px;">
             ${renderAssetIcon('characters', key, meta.name, 'icon-lg')}
@@ -709,10 +714,10 @@ function renderMobileArmory(container, account, ctx) {
       </div>
 
       <div style="display:flex;align-items:center;gap:8px;">
-        <input type="search" id="m-armory-search" class="proto-search" style="flex:1;min-width:0;" placeholder="Filter weapons or holder..." value="${esc(state.armorySearch || '')}" />
-        <div class="p-filter-pills" role="group" aria-label="Armory layout">
-          <button type="button" class="p-pill-btn mono ${mode === 'list' ? 'active' : ''}" data-m-amode="list">LIST</button>
-          <button type="button" class="p-pill-btn mono ${mode === 'grid' ? 'active' : ''}" data-m-amode="grid">GRID</button>
+        <input type="search" id="m-armory-search" class="m-ios-search" style="flex:1;min-width:0;" placeholder="Filter weapons or holder..." value="${esc(state.armorySearch || '')}" />
+        <div class="m-segmented" role="group" aria-label="Armory layout" style="flex-shrink:0;">
+          <button type="button" class="m-seg-btn mono ${mode === 'list' ? 'active' : ''}" data-m-amode="list">LIST</button>
+          <button type="button" class="m-seg-btn mono ${mode === 'grid' ? 'active' : ''}" data-m-amode="grid">GRID</button>
         </div>
       </div>
 
@@ -802,11 +807,9 @@ function renderMobileTeams(container, account, ctx) {
 
   container.innerHTML = `
     <div class="m-stack">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-        <div class="p-filter-pills">
-          <button type="button" class="p-pill-btn mono active" data-m-tmtab="reels">REELS (${teams.length})</button>
-          <button type="button" class="p-pill-btn mono" data-m-tmtab="synergy">SYNERGY LAB</button>
-        </div>
+      <div class="m-segmented" role="tablist" aria-label="Teams mode">
+        <button type="button" class="m-seg-btn mono active" data-m-tmtab="reels">REELS (${teams.length})</button>
+        <button type="button" class="m-seg-btn mono" data-m-tmtab="synergy">SYNERGY LAB</button>
       </div>
 
       ${
@@ -864,21 +867,352 @@ function renderMobileTeams(container, account, ctx) {
   );
 }
 
-/* ---------- Entrypoint ---------- */
-function ensureMobileBottomDockMounted() {
+/* ---------- 6. Mobile Vault (Native iOS Material Grid & Bottom Sheet) ---------- */
+function renderMobileVault(container, account, ctx) {
+  const {
+    state,
+    esc,
+    readOnly,
+    debounce,
+    classifyVaultCategory,
+    getMaterialMeta,
+    getMaterialDetails,
+    commitInventoryItem,
+    renderActiveView
+  } = ctx;
+  const inv = account.inventory || {};
+  const patchCal = getPatchCalendarInfo(state.serverId || 'NA');
+  const queue = sortAndLabelPrefarmQueue(account.prefarmQueue || []);
+  const sharedPool = calculatePrioritySharedPool(queue, inv, account.wallet || null, patchCal.inGameDay);
+  const neededMap = new Map((Array.isArray(sharedPool) ? sharedPool : []).map((i) => [i.key, i.neededTotal || 0]));
+
+  const getCount = (val) => {
+    if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+    if (val && typeof val === 'object') return Number(val.count ?? val.raw_count ?? 0) || 0;
+    return Number(val || 0) || 0;
+  };
+
+  const rows = Object.entries(inv).map(([key, val]) => {
+    const meta = getMaterialMeta(key);
+    const needed = neededMap.get(key) || 0;
+    const owned = getCount(val);
+    const category = classifyVaultCategory(meta, key);
+    return {
+      key,
+      name: meta?.name || key,
+      rarity: Number(meta?.rarity) || 3,
+      category,
+      owned,
+      needed,
+      net: owned - needed
+    };
+  });
+
+  const cats = ['All', 'Deficit', 'Talent Books', 'Weapon Mats', 'Boss Drops', 'Weekly Boss', 'Local Specialties', 'Enemy Drops', 'Gems'];
+  const activeCat = state.vaultCategory || 'All';
+  const q = (state.vaultSearch || '').trim().toLowerCase();
+
+  const filtered = rows
+    .filter((r) => (activeCat === 'All' ? true : activeCat === 'Deficit' ? r.needed > 0 && r.net < 0 : r.category === activeCat))
+    .filter((r) => !q || r.name.toLowerCase().includes(q) || r.category.toLowerCase().includes(q))
+    .sort((a, b) => (a.needed && a.net < 0 ? -1 : 0) - (b.needed && b.net < 0 ? -1 : 0) || b.needed - a.needed || b.rarity - a.rarity || a.name.localeCompare(b.name));
+
+  container.innerHTML = `
+    <div class="m-stack">
+      <input type="search" id="m-vault-search" class="m-ios-search" placeholder="Search materials..." value="${esc(state.vaultSearch || '')}" />
+
+      <div class="m-chip-strip">
+        ${cats
+          .map((c) => `<button type="button" class="m-chip mono ${activeCat === c ? 'active' : ''}" data-m-vcat="${esc(c)}">${esc(c)}</button>`)
+          .join('')}
+      </div>
+
+      <div class="mono muted" style="font-size:11px;padding:0 2px;">${filtered.length} ITEMS · TAP ANY ITEM TO INSPECT OR EDIT</div>
+
+      <div class="m-vault-grid">
+        ${
+          filtered.length
+            ? filtered
+                .slice(0, 160)
+                .map(
+                  (r) => `
+                <button type="button" class="m-vault-tile ${r.needed && r.net < 0 ? 'is-deficit' : ''}" data-m-vopen="${esc(r.key)}">
+                  <div class="m-vault-tile-top mono">
+                    <span class="muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(r.category)}</span>
+                    ${
+                      r.needed
+                        ? `<span class="${r.net < 0 ? 'text-coral' : 'text-mint'}">${r.net < 0 ? r.net.toLocaleString() : '✓'}</span>`
+                        : `<span class="muted">${r.rarity}★</span>`
+                    }
+                  </div>
+                  <div class="m-vault-tile-mid">
+                    ${renderAssetIcon('materials', r.key, r.name, 'icon-xs')}
+                    <span class="m-vault-tile-name">${esc(r.name)}</span>
+                  </div>
+                  <div class="m-vault-tile-foot mono">
+                    <span class="muted">BAG</span>
+                    <strong>${r.owned.toLocaleString()}</strong>
+                  </div>
+                </button>`
+                )
+                .join('')
+            : '<div class="m-card muted" style="grid-column:1/-1;">No materials match your filter.</div>'
+        }
+      </div>
+    </div>
+  `;
+
+  container.querySelectorAll('[data-m-vcat]').forEach((b) =>
+    b.addEventListener('click', () => {
+      state.vaultCategory = b.dataset.mVcat;
+      renderActiveView();
+    })
+  );
+
+  const deb = debounce(() => renderActiveView(), 120);
+  document.getElementById('m-vault-search')?.addEventListener('input', (e) => {
+    state.vaultSearch = e.target.value;
+    deb();
+  });
+
+  container.querySelectorAll('[data-m-vopen]').forEach((tile) => {
+    tile.addEventListener('click', async () => {
+      const rowObj = rows.find((x) => x.key === tile.dataset.mVopen);
+      if (!rowObj) return;
+      const modal = document.getElementById('proto-artifact-modal');
+      const titleEl = document.getElementById('proto-artifact-title');
+      const bodyEl = document.getElementById('proto-artifact-body');
+      if (!modal || !titleEl || !bodyEl) return;
+
+      titleEl.textContent = rowObj.name;
+      const renderSheet = (details, loading = false) => {
+        const desc = String(details?.description || (loading ? 'Loading archive entry...' : 'No archive description available.'))
+          .replace(/\\n/g, '\n')
+          .replace(/<\/?(?:color|i|b)[^>]*>/gi, '')
+          .trim();
+        const sources = (Array.isArray(details?.sources) ? details.sources : [])
+          .map((s) => (/^Placeholder\s*[-–]\s*Craftable/i.test(String(s)) ? 'Crafted at Alchemy Bench' : String(s).replace(/\\n/g, ' ').trim()))
+          .filter(Boolean);
+
+        bodyEl.innerHTML = `
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+            ${renderAssetIcon('materials', rowObj.key, rowObj.name, 'icon-md')}
+            <div style="min-width:0;flex:1;">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                <span class="p-badge mono">${esc(rowObj.category)}</span>
+                <span class="mono text-gold">${'★'.repeat(Math.max(1, Math.min(5, rowObj.rarity)))}</span>
+              </div>
+              ${
+                rowObj.needed
+                  ? `<div class="mono ${rowObj.net < 0 ? 'text-coral' : 'text-mint'}" style="font-size:12px;margin-top:4px;">${rowObj.net < 0 ? `Need ${Math.abs(rowObj.net).toLocaleString()} more` : 'Queue covered ✓'}</div>`
+                  : ''
+              }
+            </div>
+          </div>
+          <div class="m-card" style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
+            <span class="mono muted" style="font-size:12px;">IN BAG</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <input type="number" min="0" id="m-vm-count" class="m-ios-search mono" style="width:92px;text-align:center;" value="${rowObj.owned}" ${readOnly ? 'disabled' : ''} />
+              ${!readOnly ? `<button type="button" class="m-step-btn mono" data-m-vm-delta="1">+1</button><button type="button" class="m-step-btn mono" data-m-vm-delta="10">+10</button>` : ''}
+            </div>
+          </div>
+          <p style="font-size:13px;line-height:1.45;color:#CBD5E8;margin:0 0 12px;">${esc(desc)}</p>
+          ${
+            sources.length
+              ? `<div class="mono muted" style="font-size:11px;margin-bottom:6px;">SOURCES</div><ul style="margin:0;padding-left:18px;font-size:12.5px;color:#E2E8F5;display:flex;flex-direction:column;gap:4px;">${sources.map((s) => `<li>${esc(s)}</li>`).join('')}</ul>`
+              : ''
+          }
+        `;
+        const inp = document.getElementById('m-vm-count');
+        inp?.addEventListener('change', async () => {
+          const next = Math.max(0, Number(inp.value || 0));
+          rowObj.owned = next;
+          rowObj.net = next - rowObj.needed;
+          await commitInventoryItem(rowObj.key, next);
+          renderActiveView();
+        });
+        bodyEl.querySelectorAll('[data-m-vm-delta]').forEach((btn) =>
+          btn.addEventListener('click', async () => {
+            const next = Math.max(0, rowObj.owned + Number(btn.dataset.mVmDelta || 1));
+            rowObj.owned = next;
+            rowObj.net = next - rowObj.needed;
+            if (inp) inp.value = String(next);
+            await commitInventoryItem(rowObj.key, next);
+            renderActiveView();
+          })
+        );
+      };
+
+      renderSheet(null, true);
+      modal._openModal?.(tile);
+      const details = await getMaterialDetails(rowObj.key);
+      if (!modal.hidden && titleEl.textContent === rowObj.name) {
+        renderSheet(details, false);
+      }
+    });
+  });
+}
+
+/* ---------- Native iOS Chrome, Gestures & Entrypoint ---------- */
+let mobileChromeInitialized = false;
+let activeBackHandler = null;
+
+function syncIosDetailNav(detailConfig) {
+  const bar = document.querySelector('.proto-command-bar');
+  if (!bar) return;
+  let detailEl = document.getElementById('m-ios-detail-bar');
+  if (!detailConfig) {
+    bar.classList.remove('is-detail-nav');
+    if (detailEl) detailEl.remove();
+    activeBackHandler = null;
+    return;
+  }
+  activeBackHandler = detailConfig.onBack || null;
+  bar.classList.add('is-detail-nav');
+  if (!detailEl) {
+    detailEl = document.createElement('div');
+    detailEl.id = 'm-ios-detail-bar';
+    detailEl.className = 'm-ios-detail-bar';
+    bar.appendChild(detailEl);
+  }
+  detailEl.innerHTML = `
+    <button type="button" class="m-ios-back-btn" id="m-ios-back-btn">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+      <span>${detailConfig.backLabel || 'Back'}</span>
+    </button>
+    <div class="m-ios-detail-title">${detailConfig.title || ''}</div>
+    <div class="m-ios-detail-meta mono">${detailConfig.metaText || ''}</div>
+  `;
+  document.getElementById('m-ios-back-btn')?.addEventListener('click', () => {
+    if (activeBackHandler) activeBackHandler();
+  });
+}
+
+function initMobileIosChrome(ctx) {
   const nav = document.querySelector('.proto-nav');
   const shell = document.getElementById('proto-shell');
   if (nav && shell && nav.parentElement !== shell) {
     shell.appendChild(nav);
   }
+  if (mobileChromeInitialized) return;
+  mobileChromeInitialized = true;
+
+  // Shorten "Teams Lab" -> "Teams" for clean 6-tab iOS spacing
+  const teamsLabel = nav?.querySelector('[data-ptab="teams"] span');
+  if (teamsLabel && teamsLabel.textContent.trim() === 'Teams Lab') {
+    teamsLabel.textContent = 'Teams';
+  }
+
+  // Standard iOS UITabBarController behavior: tapping active tab scrolls to top (or pops detail)
+  nav?.querySelectorAll('[data-ptab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.ptab;
+      if (ctx.state.activeTab === tab) {
+        if (tab === 'roster' && ctx.state.inspectedCharKey) {
+          ctx.state.inspectedCharKey = null;
+          ctx.renderActiveView();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    });
+  });
+
+  // Left-edge swipe-right gesture to pop back from detail screens (native iOS feel)
+  let edgeStartX = 0;
+  let edgeStartY = 0;
+  let trackingEdge = false;
+  document.addEventListener(
+    'touchstart',
+    (e) => {
+      if (!activeBackHandler || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      if (t.clientX <= 28) {
+        edgeStartX = t.clientX;
+        edgeStartY = t.clientY;
+        trackingEdge = true;
+      }
+    },
+    { passive: true }
+  );
+  document.addEventListener(
+    'touchend',
+    (e) => {
+      if (!trackingEdge) return;
+      trackingEdge = false;
+      const t = e.changedTouches[0];
+      if (!t) return;
+      const dx = t.clientX - edgeStartX;
+      const dy = Math.abs(t.clientY - edgeStartY);
+      if (dx > 64 && dy < 52 && activeBackHandler) {
+        activeBackHandler();
+      }
+    },
+    { passive: true }
+  );
+
+  // Swipe-down to dismiss on all iOS bottom sheets
+  document.querySelectorAll('.p-modal-backdrop').forEach((backdrop) => {
+    const sheet = backdrop.querySelector('.p-modal');
+    if (!sheet) return;
+    let startY = 0;
+    let dragging = false;
+    let deltaY = 0;
+    sheet.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length !== 1) return;
+        const body = sheet.querySelector('.p-modal-body');
+        const onHead = Boolean(e.target.closest('.p-modal-head'));
+        if (onHead || !body || body.scrollTop <= 0) {
+          startY = e.touches[0].clientY;
+          deltaY = 0;
+          dragging = true;
+        }
+      },
+      { passive: true }
+    );
+    sheet.addEventListener(
+      'touchmove',
+      (e) => {
+        if (!dragging || e.touches.length !== 1) return;
+        const dy = e.touches[0].clientY - startY;
+        if (dy > 6) {
+          deltaY = dy;
+          sheet.classList.add('m-sheet-dragging');
+          sheet.style.transform = `translate3d(0, ${dy}px, 0)`;
+        }
+      },
+      { passive: true }
+    );
+    sheet.addEventListener(
+      'touchend',
+      () => {
+        if (!dragging) return;
+        dragging = false;
+        sheet.classList.remove('m-sheet-dragging');
+        if (deltaY > 82) {
+          sheet.style.transform = '';
+          backdrop._closeModal?.();
+        } else {
+          sheet.style.transform = '';
+        }
+        deltaY = 0;
+      },
+      { passive: true }
+    );
+  });
 }
 
 export function renderMobileView(tab, container, account, ctx) {
-  ensureMobileBottomDockMounted();
+  initMobileIosChrome(ctx);
+  if (!(tab === 'roster' && ctx.state.inspectedCharKey)) {
+    syncIosDetailNav(null);
+  }
   if (tab === 'hud') return renderMobileToday(container, account, ctx);
   if (tab === 'prefarm') return renderMobilePrefarm(container, account, ctx);
   if (tab === 'roster') return renderMobileRoster(container, account, ctx);
   if (tab === 'armory') return renderMobileArmory(container, account, ctx);
   if (tab === 'teams') return renderMobileTeams(container, account, ctx);
+  if (tab === 'vault') return renderMobileVault(container, account, ctx);
   return ctx.renderDesktopFallback();
 }

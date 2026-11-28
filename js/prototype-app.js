@@ -5729,6 +5729,22 @@ function renderActiveView() {
       showToast,
       renderActiveView,
       readOnly: isReadOnly(),
+      classifyVaultCategory,
+      getMaterialMeta,
+      getMaterialDetails,
+      commitInventoryItem: async (key, nextCount) => {
+        if (isReadOnly()) return;
+        const clean = Math.max(0, Number(nextCount || 0));
+        const prev = account.inventory[key];
+        account.inventory[key] = prev && typeof prev === 'object' ? { ...prev, count: clean } : { count: clean };
+        if (state.isPreviewDemo) return;
+        try {
+          await saveAccountSection(state.sessionUser, 'inventory', account.inventory);
+          recordDataStamp('edit', 'VAULT');
+        } catch (err) {
+          showToast(`Vault save failed: ${err.message}`);
+        }
+      },
       commitQueue: (nextQueue, { debounceMs = 0 } = {}) => {
         account.prefarmQueue = nextQueue;
         renderActiveView();
@@ -5750,7 +5766,7 @@ function renderActiveView() {
       },
       renderDesktopFallback: () => renderDesktopView(container, account)
     };
-    mobileAppPromise ||= import('./mobile-app.js?v=20261128m2');
+    mobileAppPromise ||= import('./mobile-app.js?v=20261128m4');
     mobileAppPromise
       .then((mod) => {
         if (state.activeTab !== targetTab) return;

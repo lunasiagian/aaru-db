@@ -38,7 +38,7 @@ html[data-aaru-mode="mobile"] .proto-shell {
   overflow-x: clip;
 }
 
-/* ---------- 1. Fixed Opaque Top App Bar ---------- */
+/* ---------- 1. Native iOS UINavigationBar (Top Bar) ---------- */
 html[data-aaru-mode="mobile"] .proto-command-bar {
   position: sticky !important;
   top: 0 !important;
@@ -49,8 +49,8 @@ html[data-aaru-mode="mobile"] .proto-command-bar {
   padding: env(safe-area-inset-top, 0px) 12px 0 !important;
   border-radius: 0 !important;
   border: none !important;
-  border-bottom: 1px solid rgba(212, 175, 55, 0.34) !important;
-  background: #060812 !important;
+  border-bottom: 0.5px solid rgba(212, 175, 55, 0.28) !important;
+  background: rgba(6, 8, 18, 0.94) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   transform: none !important;
@@ -59,6 +59,57 @@ html[data-aaru-mode="mobile"] .proto-command-bar {
   align-items: center !important;
   justify-content: space-between !important;
   gap: 8px !important;
+}
+
+html[data-aaru-mode="mobile"] .proto-command-bar.is-detail-nav .proto-cmd-left,
+html[data-aaru-mode="mobile"] .proto-command-bar.is-detail-nav .proto-cmd-right {
+  display: none !important;
+}
+
+html[data-aaru-mode="mobile"] .m-ios-detail-bar {
+  display: grid;
+  grid-template-columns: minmax(84px, auto) 1fr minmax(72px, auto);
+  align-items: center;
+  width: 100%;
+  gap: 6px;
+}
+
+html[data-aaru-mode="mobile"] .m-ios-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 0 4px 0 0;
+  border: none;
+  background: transparent;
+  color: var(--p-gold);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  justify-self: start;
+}
+
+html[data-aaru-mode="mobile"] .m-ios-back-btn:active {
+  opacity: 0.55;
+}
+
+html[data-aaru-mode="mobile"] .m-ios-detail-title {
+  text-align: center;
+  font-family: var(--p-font-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #F4F7FD;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html[data-aaru-mode="mobile"] .m-ios-detail-meta {
+  justify-self: end;
+  font-size: 11px;
+  color: #9BAAC6;
+  white-space: nowrap;
 }
 
 html[data-aaru-mode="mobile"] .proto-cmd-left {
@@ -104,7 +155,7 @@ html[data-aaru-mode="mobile"] #proto-view-title {
   letter-spacing: 0.08em !important;
 }
 
-/* ---------- 2. Fixed 6-Tab Bottom Navigation Dock ---------- */
+/* ---------- 2. Native iOS Frosted UITabBar (6-Tab Bottom Dock) ---------- */
 html[data-aaru-mode="mobile"] .proto-nav {
   position: fixed !important;
   bottom: 0 !important;
@@ -114,12 +165,13 @@ html[data-aaru-mode="mobile"] .proto-nav {
   display: grid !important;
   grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
   gap: 0 !important;
-  min-height: 62px !important;
-  padding: 4px 4px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
-  background: rgba(8, 12, 24, 0.98) !important;
-  backdrop-filter: blur(14px) !important;
+  min-height: 58px !important;
+  padding: 4px 4px max(8px, env(safe-area-inset-bottom, 0px)) !important;
+  background: rgba(10, 14, 26, 0.84) !important;
+  backdrop-filter: saturate(180%) blur(20px) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(20px) !important;
   border: none !important;
-  border-top: 1px solid rgba(212, 175, 55, 0.36) !important;
+  border-top: 0.5px solid rgba(255, 255, 255, 0.14) !important;
 }
 
 html[data-aaru-mode="mobile"] .proto-nav-item {
@@ -128,40 +180,67 @@ html[data-aaru-mode="mobile"] .proto-nav-item {
   align-items: center !important;
   justify-content: center !important;
   gap: 3px !important;
-  min-height: 48px !important;
+  min-height: 46px !important;
   min-width: 44px !important;
   padding: 4px 2px !important;
-  border-radius: 2px !important;
+  border-radius: 8px !important;
   font-size: 10px !important;
+  font-weight: 500 !important;
   line-height: 1.1 !important;
-  color: #9BAAC6 !important;
+  color: #8E9DB8 !important;
   background: transparent !important;
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
+  transition: transform 0.14s cubic-bezier(0.25, 0.46, 0.45, 0.94), color 0.14s ease !important;
+}
+
+html[data-aaru-mode="mobile"] .proto-nav-item:active {
+  transform: scale(0.90) !important;
 }
 
 html[data-aaru-mode="mobile"] .proto-nav-item svg {
   display: block !important;
-  width: 18px !important;
-  height: 18px !important;
+  width: 20px !important;
+  height: 20px !important;
   flex-shrink: 0 !important;
 }
 
 html[data-aaru-mode="mobile"] .proto-nav-item.active {
   color: var(--p-gold) !important;
-  background: rgba(212, 175, 55, 0.10) !important;
-  box-shadow: inset 0 2px 0 var(--p-gold) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-weight: 600 !important;
 }
 
-/* ---------- 3. Native-Feel Slide-Up Bottom Sheets ---------- */
+/* ---------- 3. Native-Feel iOS Slide-Up Bottom Sheets ---------- */
+@keyframes mSheetSlideUp {
+  from {
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes mSheetBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 html[data-aaru-mode="mobile"] .p-modal-backdrop {
   display: flex !important;
   align-items: flex-end !important;
   justify-content: center !important;
   padding: 0 !important;
-  background: rgba(6, 8, 18, 0.65) !important;
+  background: rgba(4, 6, 14, 0.62) !important;
   backdrop-filter: blur(4px) !important;
+  -webkit-backdrop-filter: blur(4px) !important;
+  animation: mSheetBackdropIn 0.22s ease-out both;
 }
 
 html[data-aaru-mode="mobile"] .p-modal-backdrop[hidden] {
@@ -180,14 +259,21 @@ html[data-aaru-mode="mobile"] #proto-vault-modal .p-modal {
   width: 100vw !important;
   max-width: 100vw !important;
   height: auto !important;
-  max-height: 84dvh !important;
-  border-radius: 18px 18px 0 0 !important;
+  max-height: 86dvh !important;
+  border-radius: 20px 20px 0 0 !important;
   border: none !important;
-  border-top: 2px solid var(--p-gold) !important;
-  background: #0E1529 !important;
+  border-top: 0.5px solid rgba(212, 175, 55, 0.42) !important;
+  background: #0F162B !important;
   padding: 0 !important;
   overflow: hidden !important;
-  box-shadow: 0 -16px 48px rgba(4, 6, 14, 0.85) !important;
+  box-shadow: 0 -18px 48px rgba(2, 4, 10, 0.85) !important;
+  animation: mSheetSlideUp 0.34s cubic-bezier(0.32, 0.72, 0, 1) both;
+  will-change: transform;
+}
+
+html[data-aaru-mode="mobile"] .p-modal.m-sheet-dragging {
+  animation: none !important;
+  transition: none !important;
 }
 
 html[data-aaru-mode="mobile"] .p-modal::before {
@@ -268,9 +354,140 @@ html[data-aaru-mode="mobile"] .p-rom-specimen-col {
 
 .m-card {
   background: #0E1528;
-  border: 1px solid rgba(212, 175, 55, 0.28);
-  border-radius: 3px;
-  padding: 12px;
+  border: 0.5px solid rgba(212, 175, 55, 0.24);
+  border-radius: 14px;
+  padding: 13px 14px;
+}
+
+/* Native iOS Segmented Control */
+.m-segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 0.5px solid rgba(255, 255, 255, 0.08);
+  gap: 2px;
+}
+
+.m-seg-btn {
+  min-height: 32px;
+  padding: 4px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #9BAAC6;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
+}
+
+.m-seg-btn:active {
+  transform: scale(0.96);
+}
+
+.m-seg-btn.active {
+  background: #1B2744;
+  color: var(--p-gold);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+/* Native iOS Search Field */
+.m-ios-search {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 12px;
+  border-radius: 10px !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.12) !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: #F4F7FD !important;
+}
+
+/* Tactile Press Feedback across Mobile Cards & Rows */
+.m-char-card,
+.m-wep-row,
+.m-wep-card,
+.m-party-slot,
+.m-vault-tile,
+.m-step-btn,
+.m-chip {
+  transition: transform 0.12s ease, opacity 0.12s ease, background 0.14s ease;
+}
+
+.m-char-card:active,
+.m-wep-row:active,
+.m-wep-card:active,
+.m-party-slot:active,
+.m-vault-tile:active {
+  transform: scale(0.975);
+  opacity: 0.86;
+}
+
+.m-step-btn:active,
+.m-chip:active {
+  transform: scale(0.92);
+}
+
+/* Dedicated Mobile Vault 2-Column Inset Grid */
+.m-vault-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.m-vault-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 11px;
+  border-radius: 12px;
+  border: 0.5px solid rgba(255, 255, 255, 0.10);
+  border-top: 2px solid rgba(212, 175, 55, 0.32);
+  background: #0E1528;
+  color: #F4F7FD;
+  text-align: left;
+  cursor: pointer;
+}
+
+.m-vault-tile.is-deficit {
+  border-top-color: #F87171;
+  background: linear-gradient(180deg, rgba(248, 113, 113, 0.08), #0E1528 45%);
+}
+
+.m-vault-tile-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10.5px;
+}
+
+.m-vault-tile-mid {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.m-vault-tile-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.m-vault-tile-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 6px;
+  border-top: 0.5px solid rgba(255, 255, 255, 0.08);
+  font-size: 11px;
 }
 
 .m-chip-strip {
@@ -541,14 +758,15 @@ html[data-aaru-mode="mobile"] .p-rom-specimen-col {
 .m-pf-bar {
   position: relative;
   height: 10px;
-  border-radius: 2px;
+  border-radius: 999px;
   background: rgba(6, 8, 18, 0.72);
-  border: 1px solid rgba(212, 175, 55, 0.28);
+  border: 0.5px solid rgba(212, 175, 55, 0.28);
   overflow: hidden;
 }
 
 .m-pf-bar-fill {
   height: 100%;
+  border-radius: 999px;
   background: var(--p-mint);
 }
 
@@ -567,7 +785,7 @@ html[data-aaru-mode="mobile"] .p-rom-specimen-col {
 .m-step-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+  gap: 8px;
   margin-top: 10px;
 }
 
@@ -577,19 +795,19 @@ html[data-aaru-mode="mobile"] .p-rom-specimen-col {
   justify-content: space-between;
   gap: 4px;
   padding: 4px 6px;
-  border: 1px solid rgba(212, 175, 55, 0.26);
-  border-radius: 2px;
-  background: rgba(6, 8, 18, 0.55);
+  border: 0.5px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  background: rgba(6, 8, 18, 0.58);
 }
 
 .m-step-btn {
   min-width: 36px;
   min-height: 36px;
-  border: 1px solid rgba(212, 175, 55, 0.28);
-  border-radius: 2px;
-  background: #121A2F;
+  border: 0.5px solid rgba(212, 175, 55, 0.26);
+  border-radius: 8px;
+  background: #162038;
   color: #F4F7FD;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -614,10 +832,10 @@ html[data-aaru-mode="mobile"] .p-rom-specimen-col {
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  padding: 8px 6px;
-  border: 1px solid rgba(212, 175, 55, 0.26);
+  padding: 10px 6px;
+  border: 0.5px solid rgba(255, 255, 255, 0.10);
   border-top: 2px solid var(--el-ink, var(--p-gold));
-  border-radius: 2px;
+  border-radius: 12px;
   background: #0E1528;
   color: #F4F7FD;
   text-align: center;
@@ -632,9 +850,9 @@ html[data-aaru-mode="mobile"] .p-rom-specimen-col {
 .m-dossier-head {
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(212, 175, 55, 0.34);
+  border: 0.5px solid rgba(255, 255, 255, 0.12);
   border-top: 2px solid var(--el-ink, var(--p-gold));
-  border-radius: 3px;
+  border-radius: 14px;
   background: #0E1528;
   padding: 14px;
 }
@@ -645,7 +863,7 @@ html[data-aaru-mode="mobile"] .icon-lg,
   height: 72px !important;
   min-width: 72px !important;
   flex-shrink: 0 !important;
-  border-radius: 6px !important;
+  border-radius: 12px !important;
   object-fit: cover !important;
   border: 1px solid rgba(212, 175, 55, 0.34) !important;
   background: #080D1B !important;
@@ -672,17 +890,17 @@ html[data-aaru-mode="mobile"] .icon-lg,
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  padding: 8px 10px;
-  border: 1px solid rgba(212, 175, 55, 0.22);
-  border-radius: 2px;
-  background: rgba(6, 8, 18, 0.55);
+  padding: 9px 11px;
+  border: 0.5px solid rgba(255, 255, 255, 0.10);
+  border-radius: 10px;
+  background: #0E1528;
   font-size: 13px;
 }
 
 .m-art-row {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 4px;
+  gap: 6px;
 }
 
 .m-art-tile {
@@ -690,10 +908,10 @@ html[data-aaru-mode="mobile"] .icon-lg,
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 6px 2px;
-  border: 1px solid rgba(212, 175, 55, 0.24);
-  border-radius: 2px;
-  background: #121A2F;
+  padding: 7px 2px;
+  border: 0.5px solid rgba(255, 255, 255, 0.10);
+  border-radius: 10px;
+  background: #0E1528;
   font-size: 10px;
   text-align: center;
   min-width: 0;
@@ -709,8 +927,9 @@ html[data-aaru-mode="mobile"] .icon-lg,
 .m-armory-list {
   display: flex;
   flex-direction: column;
-  border-top: 2px solid var(--p-gold);
-  border-bottom: 1px solid rgba(212, 175, 55, 0.30);
+  border-radius: 14px;
+  border: 0.5px solid rgba(255, 255, 255, 0.10);
+  overflow: hidden;
   background: #0E1528;
 }
 
@@ -718,14 +937,18 @@ html[data-aaru-mode="mobile"] .icon-lg,
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px;
+  padding: 11px 12px;
   border: 0;
-  border-bottom: 1px solid rgba(212, 175, 55, 0.18);
+  border-bottom: 0.5px solid rgba(255, 255, 255, 0.08);
   background: transparent;
   color: #F4F7FD;
   text-align: left;
   width: 100%;
   cursor: pointer;
+}
+
+.m-wep-row:last-child {
+  border-bottom: 0;
 }
 
 .m-wep-row.is-unowned {
