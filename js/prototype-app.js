@@ -5920,9 +5920,34 @@ function renderActiveView() {
           persist();
         }
       },
-      renderDesktopFallback: () => renderDesktopView(container, account)
+      renderDesktopFallback: () => renderDesktopView(container, account),
+      refreshAccountData: async () => {
+        if (state.isPreviewDemo || isOfflineMode() || !state.sessionUser) {
+          renderActiveView();
+          showToast('Archive refreshed');
+          return;
+        }
+        try {
+          if (state.viewingPartner && state.partnerUser) {
+            const partnerAcc = await fetchPartnerAccount(state.partnerUser);
+            state.partnerAccount = partnerAcc?.account || partnerAcc;
+          } else {
+            const fresh = await restoreAccountSession(state.sessionUser);
+            if (fresh?.account) await applySession(fresh);
+          }
+          updateChrome();
+          renderActiveView();
+          showToast('Archive synced');
+        } catch (err) {
+          if (isSessionExpiredError(err)) {
+            handleSessionExpired('Your session expired (6h limit). Please sign in again.');
+            return;
+          }
+          showToast(`Refresh failed: ${err.message}`, { isError: true });
+        }
+      }
     };
-    mobileAppPromise ||= import('./mobile-app.js?v=20261128m5');
+    mobileAppPromise ||= import('./mobile-app.js?v=20261128m6');
     mobileAppPromise
       .then((mod) => {
         if (state.activeTab !== targetTab) return;

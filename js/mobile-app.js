@@ -1230,6 +1230,116 @@ function initMobileIosChrome(ctx) {
     sheet.addEventListener('touchend', () => resetSheetDrag(deltaY > 82), { passive: true });
     sheet.addEventListener('touchcancel', () => resetSheetDrag(false), { passive: true });
   });
+
+  // Native iOS Pull-to-Refresh (UIRefreshControl)
+  let ptrEl = document.getElementById('m-ptr-indicator');
+  if (!ptrEl) {
+    ptrEl = document.createElement('div');
+    ptrEl.id = 'm-ptr-indicator';
+    ptrEl.className = 'm-ptr-indicator';
+    ptrEl.setAttribute('aria-live', 'polite');
+    ptrEl.innerHTML = `<div class="m-ptr-pill"><span class="m-ptr-spinner" aria-hidden="true"></span><span class="m-ptr-label">Pull to refresh</span></div>`;
+    document.body.appendChild(ptrEl);
+  }
+  const ptrLabel = ptrEl.querySelector('.m-ptr-label');
+  const ptrSpinner = ptrEl.querySelector('.m-ptr-spinner');
+  let ptrStartX = 0;
+  let ptrStartY = 0;
+  let ptrPull = 0;
+  let ptrActive = false;
+  let ptrRefreshing = false;
+  const PTR_THRESHOLD = 62;
+
+  const resetPtr = () => {
+    ptrActive = false;
+    ptrPull = 0;
+    ptrEl.classList.remove('is-dragging', 'is-ready', 'is-loading');
+    ptrEl.style.transform = 'translate3d(-50%, -48px, 0)';
+    ptrEl.style.opacity = '0';
+    if (ptrSpinner) ptrSpinner.style.transform = '';
+    if (ptrLabel) ptrLabel.textContent = 'Pull to refresh';
+  };
+
+  document.addEventListener(
+    'touchstart',
+    (e) => {
+      if (ptrRefreshing || e.touches.length !== 1) return;
+      if (window.scrollY > 2) return;
+      if (document.querySelector('.p-modal-backdrop:not([hidden])')) return;
+      ptrStartX = e.touches[0].clientX;
+      ptrStartY = e.touches[0].clientY;
+      ptrPull = 0;
+      ptrActive = true;
+    },
+    { passive: true }
+  );
+
+  document.addEventListener(
+    'touchmove',
+    (e) => {
+      if (!ptrActive || ptrRefreshing || e.touches.length !== 1) return;
+      if (window.scrollY > 2) {
+        resetPtr();
+        return;
+      }
+      const dx = Math.abs(e.touches[0].clientX - ptrStartX);
+      const dy = e.touches[0].clientY - ptrStartY;
+      if (dy <= 10 || dy < dx * 1.4) {
+        if (ptrPull > 0) resetPtr();
+        return;
+      }
+      ptrPull = Math.min(88, Math.pow(dy, 0.82));
+      const ready = ptrPull >= PTR_THRESHOLD;
+      ptrEl.classList.add('is-dragging');
+      ptrEl.classList.toggle('is-ready', ready);
+      ptrEl.style.transform = `translate3d(-50%, ${Math.round(ptrPull - 46)}px, 0)`;
+      ptrEl.style.opacity = String(Math.min(1, ptrPull / 42));
+      if (ptrSpinner) ptrSpinner.style.transform = `rotate(${Math.round(ptrPull * 4)}deg)`;
+      if (ptrLabel) ptrLabel.textContent = ready ? 'Release to refresh' : 'Pull to refresh';
+    },
+    { passive: true }
+  );
+
+  document.addEventListener(
+    'touchend',
+    async () => {
+      if (!ptrActive || ptrRefreshing) return;
+      const shouldRefresh = ptrPull >= PTR_THRESHOLD;
+      ptrActive = false;
+      if (!shouldRefresh) {
+        resetPtr();
+        return;
+      }
+      ptrRefreshing = true;
+      ptrEl.classList.remove('is-dragging', 'is-ready');
+      ptrEl.classList.add('is-loading');
+      ptrEl.style.transform = 'translate3d(-50%, 10px, 0)';
+      ptrEl.style.opacity = '1';
+      if (ptrSpinner) ptrSpinner.style.transform = '';
+      if (ptrLabel) ptrLabel.textContent = 'Refreshing archive...';
+      try {
+        if (typeof ctx.refreshAccountData === 'function') {
+          await ctx.refreshAccountData();
+        } else {
+          window.location.reload();
+        }
+      } finally {
+        setTimeout(() => {
+          ptrRefreshing = false;
+          resetPtr();
+        }, 320);
+      }
+    },
+    { passive: true }
+  );
+
+  document.addEventListener(
+    'touchcancel',
+    () => {
+      if (!ptrRefreshing) resetPtr();
+    },
+    { passive: true }
+  );
 }
 
 export function renderMobileView(tab, container, account, ctx) {

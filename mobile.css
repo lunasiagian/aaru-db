@@ -428,6 +428,60 @@ html[data-aaru-mode="mobile"] .p-rom-specimen-col {
   font-size: 12px;
 }
 
+/* Native iOS Pull-to-Refresh (UIRefreshControl) */
+.m-ptr-indicator {
+  position: fixed;
+  top: calc(54px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  z-index: 38;
+  pointer-events: none;
+  transform: translate3d(-50%, -48px, 0);
+  opacity: 0;
+  transition: transform 0.22s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.18s ease;
+}
+
+.m-ptr-indicator.is-dragging {
+  transition: none;
+  will-change: transform, opacity;
+}
+
+.m-ptr-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(18, 26, 47, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 0.5px solid rgba(212, 175, 55, 0.36);
+  color: var(--p-text-secondary, #B2BED6);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+}
+
+.m-ptr-indicator.is-ready .m-ptr-pill,
+.m-ptr-indicator.is-loading .m-ptr-pill {
+  border-color: var(--p-gold);
+  color: var(--p-gold);
+}
+
+.m-ptr-spinner {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(212, 175, 55, 0.25);
+  border-top-color: var(--p-gold);
+  transition: transform 0.14s ease;
+}
+
+.m-ptr-indicator.is-loading .m-ptr-spinner {
+  animation: pSpin 0.72s linear infinite;
+}
+
 /* Native iOS Segmented Control */
 .m-segmented {
   display: grid;
