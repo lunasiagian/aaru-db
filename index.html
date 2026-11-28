@@ -11,7 +11,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Albert+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Barlow+Condensed:wght@500;600;700&family=Nanum+Myeongjo:wght@400;700;800&family=Special+Elite&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="./prototype.css?v=20261128p124" />
+  <link rel="stylesheet" href="./prototype.css?v=20261128p125" />
 </head>
 
 <body>
@@ -48,7 +48,8 @@
   <div id="proto-shell" class="proto-shell" hidden>
     <header class="proto-command-bar" aria-label="Workspace Navigation">
       <div class="proto-cmd-left">
-        <div class="proto-brand-row">
+        <button type="button" id="proto-brand-home" class="proto-brand-row proto-brand-btn" aria-label="Go to Today"
+          title="Back to Today">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="var(--p-gold)" stroke-width="1.6"
             aria-hidden="true">
             <circle cx="12" cy="12" r="9.5" opacity="0.5" />
@@ -57,7 +58,7 @@
           </svg>
           <span class="proto-brand-name">AaruDB</span>
           <span id="proto-sync-dot" class="proto-sync-dot" title="Sync Status"></span>
-        </div>
+        </button>
         <select id="proto-account-select" class="proto-select proto-acct-pill" aria-label="Switch Account"></select>
         <span id="proto-sync-label" class="proto-sync-text mono" hidden>Local Preview</span>
       </div>
@@ -245,7 +246,7 @@
   </svg>
 
   <script src="./config.js?v=20261127p110"></script>
-  <script type="module" src="./js/prototype-app.js?v=20261128p124"></script>
+  <script type="module" src="./js/prototype-app.js?v=20261128p125"></script>
 </body>
 
 </html>

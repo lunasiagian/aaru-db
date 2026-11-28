@@ -7393,6 +7393,27 @@ button.p-sibling-chip:hover {
   }
 }
 
+.proto-brand-btn {
+  padding: 4px 6px;
+  margin: -4px -6px;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: opacity 140ms ease;
+}
+
+.proto-brand-btn:hover {
+  opacity: 0.86;
+}
+
+.proto-brand-btn:focus-visible {
+  outline: 2px solid var(--p-accent);
+  outline-offset: 2px;
+}
+
 .p-wep-lv-pill {
   font-size: 11.5px;
   color: var(--p-text);

@@ -5908,6 +5908,13 @@ async function bootstrap() {
     showToast(`Catalog load warning: ${err.message}`);
   }
 
+  document.getElementById('proto-brand-home')?.addEventListener('click', () => {
+    state.inspectedCharKey = null;
+    setActiveTab('hud');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+  });
+
   document.querySelectorAll('[data-ptab]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.inspectedCharKey = null;
