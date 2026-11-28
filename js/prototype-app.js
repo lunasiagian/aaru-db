@@ -62,7 +62,7 @@ import {
   saveAccountSection,
   setReadOnlyViewState,
   upsertRosterRow
-} from './api.js?v=20261116a';
+} from './api.js?v=20261128hotfix1';
 import { computeCharacterCombatStats, evaluateErComfort } from './build-science.js?v=20261125p67';
 import { extractKitScaling } from './science/kit-taxonomy.js';
 import { computeSubstatWeights } from './science/stat-math.js';
@@ -1105,15 +1105,70 @@ function isReadOnly() {
   return Boolean(state.viewingPartner || (getActiveAccount()?.isReadOnly));
 }
 
-function showToast(message) {
+function showToast(message, { isError = false, duration = 3200 } = {}) {
   const el = document.getElementById('proto-toast');
   if (!el) return;
+  const errFlag = isError || /failed|expired|unauthorized|error/i.test(String(message || ''));
   el.textContent = message;
+  el.classList.toggle('is-error', errFlag);
   el.hidden = false;
   clearTimeout(showToast._timer);
   showToast._timer = setTimeout(() => {
     el.hidden = true;
-  }, 2600);
+  }, errFlag ? Math.max(duration, 4800) : duration);
+}
+
+function showLoadingOverlay(message = 'Loading archive...') {
+  let el = document.getElementById('proto-loading-overlay');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'proto-loading-overlay';
+    el.className = 'p-loading-overlay';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    el.innerHTML = `<div class="p-loading-card"><span class="p-loading-spinner" aria-hidden="true"></span><span class="p-loading-msg"></span></div>`;
+    document.body.appendChild(el);
+  }
+  const msgEl = el.querySelector('.p-loading-msg');
+  if (msgEl) msgEl.textContent = message;
+  el.hidden = false;
+}
+
+function hideLoadingOverlay() {
+  const el = document.getElementById('proto-loading-overlay');
+  if (el) el.hidden = true;
+}
+
+function isSessionExpiredError(err) {
+  return /unauthorized|session expired|missing session token/i.test(String(err?.message || ''));
+}
+
+function handleSessionExpired(reason = 'Your session expired. Please sign in again.') {
+  const prevUser = state.sessionUser || '';
+  state.isPreviewDemo = false;
+  state.sessionUser = null;
+  state.ownAccount = null;
+  state.partnerAccount = null;
+  state.partnerUser = null;
+  state.viewingPartner = false;
+  state.inspectedCharKey = null;
+  setReadOnlyViewState(false);
+  logoutAccount();
+  try {
+    localStorage.removeItem(SESSION_KEY);
+    sessionStorage.removeItem(SESSION_KEY);
+  } catch {
+    // ignore storage errors
+  }
+  const shell = document.getElementById('proto-shell');
+  const login = document.getElementById('proto-login');
+  if (shell) shell.hidden = true;
+  if (login) login.hidden = false;
+  const userInp = document.getElementById('proto-username');
+  if (userInp && prevUser && !userInp.value) userInp.value = prevUser;
+  const errEl = document.getElementById('proto-login-error');
+  if (errEl) errEl.textContent = reason;
+  showToast(reason, { isError: true, duration: 5000 });
 }
 
 function withViewTransition(updateFn) {
@@ -5399,18 +5454,30 @@ async function bootstrap() {
         state.viewingPartner = true;
         setReadOnlyViewState(true);
       } else {
-        const partnerAcc = await fetchPartnerAccount(target);
-        state.partnerUser = target;
-        state.partnerAccount = partnerAcc?.account || partnerAcc;
-        state.viewingPartner = true;
-        setReadOnlyViewState(true);
-        showToast(`Viewing ${state.partnerAccount?.displayName || target} (Read-Only)`);
+        const partnerMeta = (state.visibleUsers || []).find((u) => (typeof u === 'string' ? u : u.user) === target);
+        const partnerLabel = typeof partnerMeta === 'object' ? partnerMeta?.displayName || target : target;
+        showLoadingOverlay(`Loading ${partnerLabel}'s archive (Read-Only)...`);
+        try {
+          const partnerAcc = await fetchPartnerAccount(target);
+          state.partnerUser = target;
+          state.partnerAccount = partnerAcc?.account || partnerAcc;
+          state.viewingPartner = true;
+          setReadOnlyViewState(true);
+          showToast(`Viewing ${state.partnerAccount?.displayName || target} (Read-Only)`);
+        } finally {
+          hideLoadingOverlay();
+        }
       }
       state.inspectedCharKey = null;
       updateChrome();
       renderActiveView();
     } catch (err) {
-      showToast(`Account switch failed: ${err.message}`);
+      hideLoadingOverlay();
+      if (isSessionExpiredError(err)) {
+        handleSessionExpired('Your session expired (6h limit). Please sign in again to switch accounts.');
+        return;
+      }
+      showToast(`Account switch failed: ${err.message}`, { isError: true, duration: 5000 });
       populateAccountSelect();
     }
   });
@@ -5495,7 +5562,11 @@ async function bootstrap() {
               .then((fresh) => {
                 if (state.sessionUser === user && fresh?.account) applySession(fresh);
               })
-              .catch(() => {});
+              .catch((err) => {
+                if (isSessionExpiredError(err)) {
+                  showToast('Session expired — sign in again to sync or switch accounts.', { isError: true, duration: 5500 });
+                }
+              });
           }
           return;
         }

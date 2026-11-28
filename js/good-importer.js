@@ -1,5 +1,5 @@
 import { getMaterialMeta } from './catalog.js?v=20261121p64';
-import { postImportGoodJson } from './api.js?v=20261116a';
+import { postImportGoodJson } from './api.js?v=20261128hotfix1';
 
 export function validateGoodV3(payload) {
   if (!payload || typeof payload !== 'object') {
