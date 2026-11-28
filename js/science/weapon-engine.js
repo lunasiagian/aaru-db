@@ -1,4 +1,4 @@
-import { getCharacterMeta, getKqmEntry, getWeaponsIndex } from '../catalog.js?v=20261121p64';
+import { getCharacterMeta, getKqmEntry, getWeaponsIndex } from '../catalog.js?v=20261127p113';
 import {
   analyzeCharacterKit,
   buildKitProfile,
