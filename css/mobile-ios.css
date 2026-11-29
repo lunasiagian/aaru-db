@@ -15,7 +15,12 @@
   --ios-cyan: #5EEAD4;
   --ios-mint: #34D399;
   --ios-coral: #F87171;
+  --ios-coral-soft: #FCA5A5;
   --ios-amber: #FBBF24;
+  --ios-rar-4: #C4B5FD;
+  --ios-rar-3: #7DD3FC;
+  --ios-ink: #060812;
+  --ios-ink-cyan: #061416;
   --ios-text: #F2F5FC;
   --ios-text-2: #A9B7D0;
   --ios-text-3: #7A89A6;
@@ -82,6 +87,16 @@ input,
 select,
 textarea {
   font-size: 16px;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--ios-gold);
+  outline-offset: 2px;
 }
 
 .num {
@@ -208,8 +223,8 @@ textarea {
 
 .ios-btn:active { transform: scale(0.97); opacity: 0.85; }
 .ios-btn:disabled { opacity: 0.45; pointer-events: none; }
-.ios-btn-primary { background: var(--ios-gold); color: #060812; }
-.ios-btn-cyan { background: var(--ios-cyan); color: #061416; }
+.ios-btn-primary { background: var(--ios-gold); color: var(--ios-ink); }
+.ios-btn-cyan { background: var(--ios-cyan); color: var(--ios-ink-cyan); }
 .ios-btn-secondary { background: var(--ios-surface-2); color: var(--ios-text); border: 0.5px solid var(--ios-hairline); }
 .ios-btn-danger { background: rgba(248, 113, 113, 0.16); color: var(--ios-coral); border: 0.5px solid rgba(248, 113, 113, 0.35); }
 .ios-btn-sm { min-height: 36px; padding: 0 12px; font-size: 13px; border-radius: 10px; }
@@ -572,12 +587,12 @@ textarea {
 
 .ios-star-pill[data-rarity="4"] {
   background: rgba(167, 139, 250, 0.16);
-  color: #C4B5FD;
+  color: var(--ios-rar-4);
 }
 
 .ios-star-pill[data-rarity="3"] {
   background: rgba(56, 189, 248, 0.16);
-  color: #7DD3FC;
+  color: var(--ios-rar-3);
 }
 
 /* ---------- Today Screen — Editorial Hero Ticket ---------- */
@@ -1021,8 +1036,8 @@ textarea {
 }
 
 .ios-sheet-close {
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   border: none;
   background: var(--ios-surface-2);
@@ -1031,6 +1046,11 @@ textarea {
   font-weight: 700;
   cursor: pointer;
   flex-shrink: 0;
+}
+
+.ios-sheet-close:active {
+  transform: scale(0.92);
+  opacity: 0.8;
 }
 
 .ios-sheet-body {
@@ -1065,7 +1085,7 @@ textarea {
 .ios-pill.active {
   background: var(--ios-gold);
   border-color: var(--ios-gold);
-  color: #060812;
+  color: var(--ios-ink);
 }
 
 /* ---------- Pull-to-Refresh, Toast & Loading Overlay ---------- */
@@ -1143,7 +1163,7 @@ textarea {
 .ios-toast.is-error {
   border-color: rgba(248, 113, 113, 0.65);
   background: rgba(34, 14, 22, 0.96);
-  color: #FCA5A5;
+  color: var(--ios-coral-soft);
 }
 
 .ios-loading-overlay {

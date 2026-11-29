@@ -197,24 +197,39 @@ function hideLoading() {
 }
 
 let activeSheetBackdrop = null;
+let lastSheetTrigger = null;
+let sheetKeyHandler = null;
+
 function closeSheet() {
+  if (sheetKeyHandler) {
+    document.removeEventListener('keydown', sheetKeyHandler);
+    sheetKeyHandler = null;
+  }
   if (activeSheetBackdrop) {
     activeSheetBackdrop.remove();
     activeSheetBackdrop = null;
   }
+  const trigger = lastSheetTrigger;
+  lastSheetTrigger = null;
+  if (trigger && document.body.contains(trigger)) {
+    trigger.focus?.({ preventScroll: true });
+  }
 }
 
 function openSheet({ title, html, onMount }) {
+  const triggerEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   closeSheet();
+  lastSheetTrigger = triggerEl;
   const backdrop = document.createElement('div');
   backdrop.className = 'ios-sheet-backdrop';
   backdrop.setAttribute('role', 'dialog');
   backdrop.setAttribute('aria-modal', 'true');
+  backdrop.setAttribute('aria-labelledby', 'ios-sheet-title');
   backdrop.innerHTML = `
     <div class="ios-sheet">
       <div class="ios-sheet-handle" aria-hidden="true"></div>
       <div class="ios-sheet-head">
-        <h2 class="ios-sheet-title">${esc(title)}</h2>
+        <h2 id="ios-sheet-title" class="ios-sheet-title">${esc(title)}</h2>
         <button type="button" class="ios-sheet-close" aria-label="Close">✕</button>
       </div>
       <div class="ios-sheet-body">${html}</div>
@@ -225,8 +240,17 @@ function openSheet({ title, html, onMount }) {
 
   const sheet = backdrop.querySelector('.ios-sheet');
   const body = backdrop.querySelector('.ios-sheet-body');
-  backdrop.querySelector('.ios-sheet-close')?.addEventListener('click', closeSheet);
+  const closeBtn = backdrop.querySelector('.ios-sheet-close');
+  closeBtn?.addEventListener('click', closeSheet);
   backdrop.addEventListener('click', (e) => { if (e.target === backdrop) closeSheet(); });
+
+  sheetKeyHandler = (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeSheet();
+    }
+  };
+  document.addEventListener('keydown', sheetKeyHandler);
 
   // Swipe down to dismiss with full touchcancel cleanup
   let startY = 0;
@@ -263,6 +287,7 @@ function openSheet({ title, html, onMount }) {
 
   body.scrollTop = 0;
   if (typeof onMount === 'function') onMount(body, backdrop);
+  closeBtn?.focus({ preventScroll: true });
 }
 
 /* ---------- Session Persistence & Expiry ---------- */
@@ -348,6 +373,7 @@ async function refreshLiveAccount() {
 function renderAuthScreen(prefillUser = '', errorMsg = '') {
   const root = document.getElementById('ios-app');
   if (!root) return;
+  shellMounted = false;
   root.hidden = false;
   root.innerHTML = `
     <main class="ios-auth-screen">
@@ -1055,10 +1081,10 @@ function renderPrefarmScreen(account) {
                     </div>
                     ${
                       !isReadOnly()
-                        ? `<div style="display:flex;gap:6px;">
-                             <button type="button" class="ios-icon-btn" style="width:34px;height:34px;" data-pf-move="up" data-pf-id="${esc(t.id)}" aria-label="Move up" ${idx === 0 ? 'disabled' : ''}>↑</button>
-                             <button type="button" class="ios-icon-btn" style="width:34px;height:34px;" data-pf-move="down" data-pf-id="${esc(t.id)}" aria-label="Move down" ${idx === waterfall.length - 1 ? 'disabled' : ''}>↓</button>
-                             <button type="button" class="ios-icon-btn text-coral" style="width:34px;height:34px;" data-pf-del="${esc(t.id)}" aria-label="Remove">✕</button>
+                        ? `<div style="display:flex;align-items:center;gap:6px;">
+                             <button type="button" class="ios-icon-btn" style="width:40px;height:40px;" data-pf-move="up" data-pf-id="${esc(t.id)}" aria-label="Move up" ${idx === 0 ? 'disabled' : ''}>↑</button>
+                             <button type="button" class="ios-icon-btn" style="width:40px;height:40px;" data-pf-move="down" data-pf-id="${esc(t.id)}" aria-label="Move down" ${idx === waterfall.length - 1 ? 'disabled' : ''}>↓</button>
+                             <button type="button" class="ios-icon-btn text-coral" style="width:40px;height:40px;margin-left:8px;" data-pf-del="${esc(t.id)}" aria-label="Remove">✕</button>
                            </div>`
                         : ''
                     }
@@ -1117,7 +1143,7 @@ function renderPrefarmScreen(account) {
 }
 
 /* ---------- Screen 3: Characters + Full-Bleed Dossier ---------- */
-function renderRosterScreen(account) {
+function getFilteredRoster(account) {
   const ownedMap = new Map((account.characters || []).map((c) => [c.key, c]));
   const allKeys = [...new Set([...ownedMap.keys(), ...getAllCharacterKeys()])];
   const q = state.rosterSearch.trim().toLowerCase();
@@ -1132,27 +1158,12 @@ function renderRosterScreen(account) {
     .filter((c) => (state.rosterWeapon === 'All' ? true : c.meta.weaponType === state.rosterWeapon))
     .filter((c) => !q || c.meta.name.toLowerCase().includes(q))
     .sort((a, b) => Number(b.owned) - Number(a.owned) || b.level - a.level || a.meta.name.localeCompare(b.meta.name));
+  return { list, ownedCount: ownedMap.size, totalCount: allKeys.length };
+}
 
-  const filterCount = [state.rosterElement !== 'All', state.rosterRarity !== 'All', state.rosterWeapon !== 'All'].filter(Boolean).length;
-
-  return `
-    <div class="ios-large-head">
-      <h1 class="ios-large-title">Characters</h1>
-      <span class="ios-badge num">${list.length}</span>
-    </div>
-
-    <div class="ios-segmented" role="group" aria-label="Character ownership">
-      <button type="button" class="ios-seg-btn ${state.rosterOwnership === 'owned' ? 'active' : ''}" data-rown="owned" aria-pressed="${state.rosterOwnership === 'owned'}">Owned (${ownedMap.size})</button>
-      <button type="button" class="ios-seg-btn ${state.rosterOwnership === 'all' ? 'active' : ''}" data-rown="all" aria-pressed="${state.rosterOwnership === 'all'}">All (${allKeys.length})</button>
-    </div>
-
-    <div class="ios-toolbar">
-      <input type="search" id="ios-roster-search" class="ios-search" aria-label="Search characters" placeholder="Search characters..." value="${esc(state.rosterSearch)}" />
-      <button type="button" id="ios-roster-filter-btn" class="ios-filter-btn ${filterCount ? 'has-active' : ''}">Filter${filterCount ? ` · ${filterCount}` : ''}</button>
-    </div>
-
-    <div class="ios-char-grid">
-      ${list
+function renderRosterListHtml(list) {
+  return list.length
+    ? list
         .map(
           (c) => `
           <button type="button" class="ios-char-tile ${c.owned ? '' : 'is-unowned'}" data-el="${esc(String(c.meta.element || '').toLowerCase())}" data-open-char="${esc(c.key)}">
@@ -1161,7 +1172,32 @@ function renderRosterScreen(account) {
             <div class="num text-muted" style="font-size:12px;">${c.owned ? `LV.${c.level} · C${c.constellation}` : 'UNOWNED'}</div>
           </button>`
         )
-        .join('')}
+        .join('')
+    : '<div class="ios-card text-muted" style="grid-column:1/-1;text-align:center;">No characters match your search.</div>';
+}
+
+function renderRosterScreen(account) {
+  const { list, ownedCount, totalCount } = getFilteredRoster(account);
+  const filterCount = [state.rosterElement !== 'All', state.rosterRarity !== 'All', state.rosterWeapon !== 'All'].filter(Boolean).length;
+
+  return `
+    <div class="ios-large-head">
+      <h1 class="ios-large-title">Characters</h1>
+      <span class="ios-badge num" id="ios-roster-count">${list.length}</span>
+    </div>
+
+    <div class="ios-segmented" role="group" aria-label="Character ownership">
+      <button type="button" class="ios-seg-btn ${state.rosterOwnership === 'owned' ? 'active' : ''}" data-rown="owned" aria-pressed="${state.rosterOwnership === 'owned'}">Owned (${ownedCount})</button>
+      <button type="button" class="ios-seg-btn ${state.rosterOwnership === 'all' ? 'active' : ''}" data-rown="all" aria-pressed="${state.rosterOwnership === 'all'}">All (${totalCount})</button>
+    </div>
+
+    <div class="ios-toolbar">
+      <input type="search" id="ios-roster-search" class="ios-search" aria-label="Search characters" placeholder="Search characters..." value="${esc(state.rosterSearch)}" />
+      <button type="button" id="ios-roster-filter-btn" class="ios-filter-btn ${filterCount ? 'has-active' : ''}">Filter${filterCount ? ` · ${filterCount}` : ''}</button>
+    </div>
+
+    <div class="ios-char-grid" id="ios-roster-results">
+      ${renderRosterListHtml(list)}
     </div>
   `;
 }
@@ -1298,6 +1334,53 @@ function getFilteredArmory(account) {
     .sort((a, b) => Number(b.owned) - Number(a.owned) || (b.level || 0) - (a.level || 0) || (getWeaponMeta(b.key).rarity || 0) - (getWeaponMeta(a.key).rarity || 0));
 }
 
+function renderArmoryListHtml(list) {
+  if (!list.length) {
+    return '<div class="ios-card text-muted" style="text-align:center;">No weapons match your filter.</div>';
+  }
+  return state.armoryLayout === 'grid'
+    ? `<div class="ios-wep-grid">
+         ${list
+           .map((w, idx) => {
+             const m = getWeaponMeta(w.key);
+             const rar = Number(m.rarity) || 4;
+             const holder = w.owned && w.location ? getCharacterMeta(w.location).name : '';
+             return `
+               <button type="button" class="ios-wep-card" data-open-wep="${idx}">
+                 <div style="display:flex;align-items:center;justify-content:space-between;">
+                   ${renderAssetIcon('weapons', w.key, m.name, 'icon-sm')}
+                   <span class="ios-star-pill num" data-rarity="${rar}">${rar}★</span>
+                 </div>
+                 <div style="font-size:13.5px;font-weight:600;line-height:1.25;">${esc(m.name)}</div>
+                 <div class="num text-muted" style="font-size:12px;">${w.owned ? `LV.${w.level || 1} · R${w.refinement || 1}` : 'ARCHIVE'}</div>
+                 <div class="num ${holder ? 'text-cyan' : 'text-amber'}" style="font-size:12px;">${holder ? esc(holder) : w.owned ? 'IN VAULT' : ''}</div>
+               </button>`;
+           })
+           .join('')}
+       </div>`
+    : `<div class="ios-group">
+         ${list
+           .map((w, idx) => {
+             const m = getWeaponMeta(w.key);
+             const rar = Number(m.rarity) || 4;
+             const holder = w.owned && w.location ? getCharacterMeta(w.location).name : '';
+             return `
+               <button type="button" class="ios-row ios-wep-row" data-open-wep="${idx}">
+                 ${renderAssetIcon('weapons', w.key, m.name, 'icon-sm')}
+                 <div style="min-width:0;flex:1;">
+                   <div style="display:flex;align-items:center;gap:6px;">
+                     <strong style="font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(m.name)}</strong>
+                     <span class="ios-star-pill num" data-rarity="${rar}">${rar}★</span>
+                   </div>
+                   <div class="num text-muted" style="font-size:12.5px;margin-top:2px;">${w.owned ? `LV.${w.level || 1} · R${w.refinement || 1}` : 'ARCHIVE'}</div>
+                 </div>
+                 <span class="num ${holder ? 'text-cyan' : 'text-amber'}" style="font-size:12.5px;font-weight:600;flex-shrink:0;">${holder ? esc(holder) : w.owned ? 'IN VAULT' : ''}</span>
+               </button>`;
+           })
+           .join('')}
+       </div>`;
+}
+
 function renderArmoryScreen(account) {
   const list = getFilteredArmory(account);
   const filterCount = [state.armoryCustody !== 'all', state.armoryRarity !== 'All', state.armoryType !== 'All'].filter(Boolean).length;
@@ -1305,7 +1388,7 @@ function renderArmoryScreen(account) {
   return `
     <div class="ios-large-head">
       <h1 class="ios-large-title">Armory</h1>
-      <span class="ios-badge num">${list.length}</span>
+      <span class="ios-badge num" id="ios-armory-count">${list.length}</span>
     </div>
 
     <div class="ios-segmented" role="group" aria-label="Weapon ownership">
@@ -1318,49 +1401,7 @@ function renderArmoryScreen(account) {
       <button type="button" id="ios-armory-filter-btn" class="ios-filter-btn ${filterCount ? 'has-active' : ''}">Filter${filterCount ? ` · ${filterCount}` : ''}</button>
     </div>
 
-    ${
-      state.armoryLayout === 'grid'
-        ? `<div class="ios-wep-grid">
-             ${list
-               .map((w, idx) => {
-                 const m = getWeaponMeta(w.key);
-                 const rar = Number(m.rarity) || 4;
-                 const holder = w.owned && w.location ? getCharacterMeta(w.location).name : '';
-                 return `
-                   <button type="button" class="ios-wep-card" data-open-wep="${idx}">
-                     <div style="display:flex;align-items:center;justify-content:space-between;">
-                       ${renderAssetIcon('weapons', w.key, m.name, 'icon-sm')}
-                       <span class="ios-star-pill num" data-rarity="${rar}">${rar}★</span>
-                     </div>
-                     <div style="font-size:13.5px;font-weight:600;line-height:1.25;">${esc(m.name)}</div>
-                     <div class="num text-muted" style="font-size:12px;">${w.owned ? `LV.${w.level || 1} · R${w.refinement || 1}` : 'ARCHIVE'}</div>
-                     <div class="num ${holder ? 'text-cyan' : 'text-amber'}" style="font-size:12px;">${holder ? esc(holder) : w.owned ? 'IN VAULT' : ''}</div>
-                   </button>`;
-               })
-               .join('')}
-           </div>`
-        : `<div class="ios-group">
-             ${list
-               .map((w, idx) => {
-                 const m = getWeaponMeta(w.key);
-                 const rar = Number(m.rarity) || 4;
-                 const holder = w.owned && w.location ? getCharacterMeta(w.location).name : '';
-                 return `
-                   <button type="button" class="ios-row ios-wep-row" data-open-wep="${idx}">
-                     ${renderAssetIcon('weapons', w.key, m.name, 'icon-sm')}
-                     <div style="min-width:0;flex:1;">
-                       <div style="display:flex;align-items:center;gap:6px;">
-                         <strong style="font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(m.name)}</strong>
-                         <span class="ios-star-pill num" data-rarity="${rar}">${rar}★</span>
-                       </div>
-                       <div class="num text-muted" style="font-size:12.5px;margin-top:2px;">${w.owned ? `LV.${w.level || 1} · R${w.refinement || 1}` : 'ARCHIVE'}</div>
-                     </div>
-                     <span class="num ${holder ? 'text-cyan' : 'text-amber'}" style="font-size:12.5px;font-weight:600;flex-shrink:0;">${holder ? esc(holder) : w.owned ? 'IN VAULT' : ''}</span>
-                   </button>`;
-               })
-               .join('')}
-           </div>`
-    }
+    <div id="ios-armory-results">${renderArmoryListHtml(list)}</div>
   `;
 }
 
@@ -1412,7 +1453,7 @@ function renderTeamsScreen(account) {
 }
 
 /* ---------- Pushed Screen: Vault ---------- */
-function renderVaultScreen(account) {
+function getFilteredVault(account) {
   const inv = account.inventory || {};
   const patchCal = getPatchCalendarInfo(state.serverId);
   const queue = sortAndLabelPrefarmQueue(account.prefarmQueue || []);
@@ -1420,7 +1461,7 @@ function renderVaultScreen(account) {
   const neededMap = new Map((Array.isArray(sharedPool) ? sharedPool : []).map((i) => [i.key, i.neededTotal || 0]));
   const q = state.vaultSearch.trim().toLowerCase();
 
-  const rows = Object.entries(inv)
+  return Object.entries(inv)
     .map(([key, val]) => {
       const meta = getMaterialMeta(key);
       const owned = typeof val === 'number' ? val : Number(val?.count ?? val?.raw_count ?? 0) || 0;
@@ -1430,15 +1471,11 @@ function renderVaultScreen(account) {
     .filter((r) => (state.vaultCategory === 'All' ? true : state.vaultCategory === 'Deficit' ? r.needed > 0 && r.net < 0 : r.category === state.vaultCategory))
     .filter((r) => !q || r.name.toLowerCase().includes(q) || r.category.toLowerCase().includes(q))
     .sort((a, b) => (a.needed && a.net < 0 ? -1 : 0) - (b.needed && b.net < 0 ? -1 : 0) || b.needed - a.needed || b.rarity - a.rarity || a.name.localeCompare(b.name));
+}
 
-  return `
-    <div class="ios-toolbar">
-      <input type="search" id="ios-vault-search" class="ios-search" aria-label="Search vault materials" placeholder="Search materials..." value="${esc(state.vaultSearch)}" />
-      <button type="button" id="ios-vault-filter-btn" class="ios-filter-btn ${state.vaultCategory !== 'All' ? 'has-active' : ''}">${state.vaultCategory === 'All' ? 'Category' : esc(state.vaultCategory)}</button>
-    </div>
-
-    <div class="ios-vault-grid">
-      ${rows
+function renderVaultListHtml(rows) {
+  return rows.length
+    ? rows
         .slice(0, 160)
         .map(
           (r) => `
@@ -1457,7 +1494,20 @@ function renderVaultScreen(account) {
             </div>
           </button>`
         )
-        .join('')}
+        .join('')
+    : '<div class="ios-card text-muted" style="grid-column:1/-1;text-align:center;">No materials match your search.</div>';
+}
+
+function renderVaultScreen(account) {
+  const rows = getFilteredVault(account);
+  return `
+    <div class="ios-toolbar">
+      <input type="search" id="ios-vault-search" class="ios-search" aria-label="Search vault materials" placeholder="Search materials..." value="${esc(state.vaultSearch)}" />
+      <button type="button" id="ios-vault-filter-btn" class="ios-filter-btn ${state.vaultCategory !== 'All' ? 'has-active' : ''}">${state.vaultCategory === 'All' ? 'Category' : esc(state.vaultCategory)}</button>
+    </div>
+
+    <div class="ios-vault-grid" id="ios-vault-results">
+      ${renderVaultListHtml(rows)}
     </div>
   `;
 }
@@ -1546,12 +1596,87 @@ function bindGlobalIosGestures() {
   document.addEventListener('touchcancel', () => { if (!loading) resetPtr(); }, { passive: true });
 }
 
+let shellMounted = false;
+
+function ensureShellMounted(root) {
+  if (shellMounted && root.querySelector('#ios-main')) return;
+  shellMounted = true;
+  root.innerHTML = `
+    <div class="ios-shell">
+      <header id="ios-navbar" class="ios-navbar">
+        <div class="ios-nav-left" id="ios-nav-left"></div>
+        <div class="ios-nav-center" id="ios-nav-center"></div>
+        <div class="ios-nav-right" id="ios-nav-right"></div>
+      </header>
+      <div id="ios-ro-slot"></div>
+      <main id="ios-main" class="ios-main"></main>
+      <nav class="ios-tabbar" id="ios-tabbar" aria-label="Primary Tabs">
+        ${[
+          ['hud', 'Today', '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'],
+          ['prefarm', 'Prefarm', '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>'],
+          ['roster', 'Characters', '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'],
+          ['armory', 'Armory', '<path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/>'],
+          ['teams', 'Teams', '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>']
+        ]
+          .map(
+            ([id, label, svg]) => `
+            <button type="button" class="ios-tab-btn" data-tab="${id}" aria-current="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svg}</svg>
+              <span>${label}</span>
+            </button>`
+          )
+          .join('')}
+      </nav>
+    </div>
+  `;
+
+  root.querySelectorAll('#ios-tabbar [data-tab]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const next = b.dataset.tab;
+      if (state.activeTab === next && !state.pushedView) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+      state.activeTab = next;
+      state.pushedView = null;
+      renderApp();
+      window.scrollTo(0, 0);
+    })
+  );
+}
+
+function bindCharOpeners(scopeEl) {
+  scopeEl.querySelectorAll('[data-open-char]').forEach((b) =>
+    b.addEventListener('click', () => {
+      state.pushedView = { type: 'dossier', charKey: b.dataset.openChar };
+      renderApp();
+      window.scrollTo(0, 0);
+    })
+  );
+}
+
+function bindMatOpeners(scopeEl) {
+  scopeEl.querySelectorAll('[data-open-mat]').forEach((b) =>
+    b.addEventListener('click', () => openMaterialSheet(b.dataset.openMat, Number(b.dataset.matNeed || 0)))
+  );
+}
+
+function bindArmoryOpeners(scopeEl, filteredWeps) {
+  scopeEl.querySelectorAll('[data-open-wep]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const idx = Number(b.dataset.openWep);
+      if (filteredWeps[idx]) openWeaponSheet(filteredWeps[idx], filteredWeps, idx);
+    })
+  );
+}
+
 function renderApp() {
   const root = document.getElementById('ios-app');
   const account = getActiveAccount();
   if (!root || !account) return;
   root.hidden = false;
   bindGlobalIosGestures();
+  ensureShellMounted(root);
 
   const isDetail = Boolean(state.pushedView);
   const centerTitle = isDetail
@@ -1560,7 +1685,60 @@ function renderApp() {
       : getCharacterMeta(state.pushedView.charKey).name
     : TAB_TITLES[state.activeTab] || 'AaruDB';
 
-  const bodyHtml = isDetail
+  // Update Nav Bar in place (zero shell teardown)
+  const navbar = document.getElementById('ios-navbar');
+  const navLeft = document.getElementById('ios-nav-left');
+  const navCenter = document.getElementById('ios-nav-center');
+  const navRight = document.getElementById('ios-nav-right');
+  const roSlot = document.getElementById('ios-ro-slot');
+  const main = document.getElementById('ios-main');
+
+  navbar.classList.toggle('is-detail', isDetail);
+  navbar.classList.toggle('is-scrolled', window.scrollY > 24);
+  navCenter.textContent = centerTitle;
+
+  navLeft.innerHTML = isDetail
+    ? `<button type="button" class="ios-back-btn" id="ios-nav-back">
+         <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+         <span>${esc(TAB_TITLES[state.activeTab] || 'Back')}</span>
+       </button>`
+    : `<button type="button" class="ios-brand-btn" id="ios-nav-home" aria-label="Go to Today">
+         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--ios-gold)" stroke-width="1.8" aria-hidden="true"><polygon points="12 3 20 12 12 21 4 12"/><circle cx="12" cy="12" r="2" fill="var(--ios-gold)"/></svg>
+         <span>AARUDB</span>
+         <span class="ios-sync-dot ${isReadOnly() ? 'is-readonly' : ''}" aria-hidden="true"></span>
+       </button>`;
+
+  navRight.innerHTML = `
+    ${!isDetail && state.activeTab === 'prefarm' && !isReadOnly() ? `<button type="button" class="ios-icon-btn text-gold" id="ios-nav-add" aria-label="Add prefarm target" style="font-size:20px;font-weight:700;">+</button>` : ''}
+    ${
+      !isDetail || state.pushedView?.type !== 'vault'
+        ? `<button type="button" class="ios-icon-btn" id="ios-nav-vault" aria-label="Open Vault">
+             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+           </button>`
+        : ''
+    }
+    <button type="button" class="ios-icon-btn" id="ios-nav-profile" aria-label="Account and settings">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+    </button>
+  `;
+
+  roSlot.innerHTML = isReadOnly()
+    ? `<div class="ios-readonly-bar">
+         <span>Read-Only · ${esc(account.displayName || state.partnerUser)}</span>
+         <button type="button" class="ios-btn ios-btn-secondary ios-btn-sm" id="ios-exit-ro">My Account</button>
+       </div>`
+    : '';
+
+  // Sync Tab Bar active state without tearing down DOM
+  root.querySelectorAll('#ios-tabbar [data-tab]').forEach((b) => {
+    const isAct = !isDetail && state.activeTab === b.dataset.tab;
+    b.classList.toggle('active', isAct);
+    b.setAttribute('aria-current', isAct ? 'page' : 'false');
+  });
+
+  // Render active screen into #ios-main
+  main.classList.toggle('is-flush-top', state.pushedView?.type === 'dossier');
+  main.innerHTML = isDetail
     ? state.pushedView.type === 'vault'
       ? renderVaultScreen(account)
       : renderDossierScreen(account, state.pushedView.charKey)
@@ -1574,79 +1752,13 @@ function renderApp() {
             ? renderArmoryScreen(account)
             : renderTeamsScreen(account);
 
-  root.innerHTML = `
-    <div class="ios-shell">
-      <header id="ios-navbar" class="ios-navbar ${isDetail ? 'is-detail' : ''} ${window.scrollY > 24 ? 'is-scrolled' : ''}">
-        <div class="ios-nav-left">
-          ${
-            isDetail
-              ? `<button type="button" class="ios-back-btn" id="ios-nav-back">
-                   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
-                   <span>${esc(TAB_TITLES[state.activeTab] || 'Back')}</span>
-                 </button>`
-              : `<button type="button" class="ios-brand-btn" id="ios-nav-home" aria-label="Go to Today">
-                   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="var(--ios-gold)" stroke-width="1.8" aria-hidden="true"><polygon points="12 3 20 12 12 21 4 12"/><circle cx="12" cy="12" r="2" fill="var(--ios-gold)"/></svg>
-                   <span>AARUDB</span>
-                   <span class="ios-sync-dot ${isReadOnly() ? 'is-readonly' : ''}" aria-hidden="true"></span>
-                 </button>`
-          }
-        </div>
-        <div class="ios-nav-center">${esc(centerTitle)}</div>
-        <div class="ios-nav-right">
-          ${!isDetail && state.activeTab === 'prefarm' && !isReadOnly() ? `<button type="button" class="ios-icon-btn text-gold" id="ios-nav-add" aria-label="Add prefarm target" style="font-size:20px;font-weight:700;">+</button>` : ''}
-          ${
-            !isDetail || state.pushedView?.type !== 'vault'
-              ? `<button type="button" class="ios-icon-btn" id="ios-nav-vault" aria-label="Open Vault">
-                   <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-                 </button>`
-              : ''
-          }
-          <button type="button" class="ios-icon-btn" id="ios-nav-profile" aria-label="Account and settings">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
-          </button>
-        </div>
-      </header>
-
-      ${
-        isReadOnly()
-          ? `<div class="ios-readonly-bar">
-               <span>Read-Only · ${esc(account.displayName || state.partnerUser)}</span>
-               <button type="button" class="ios-btn ios-btn-secondary ios-btn-sm" id="ios-exit-ro">My Account</button>
-             </div>`
-          : ''
-      }
-
-      <main class="ios-main ${state.pushedView?.type === 'dossier' ? 'is-flush-top' : ''}">
-        ${bodyHtml}
-      </main>
-
-      <nav class="ios-tabbar" aria-label="Primary Tabs">
-        ${[
-          ['hud', 'Today', '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>'],
-          ['prefarm', 'Prefarm', '<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>'],
-          ['roster', 'Characters', '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'],
-          ['armory', 'Armory', '<path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/>'],
-          ['teams', 'Teams', '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>']
-        ]
-          .map(
-            ([id, label, svg]) => `
-            <button type="button" class="ios-tab-btn ${!isDetail && state.activeTab === id ? 'active' : ''}" data-tab="${id}" aria-current="${!isDetail && state.activeTab === id ? 'page' : 'false'}">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svg}</svg>
-              <span>${label}</span>
-            </button>`
-          )
-          .join('')}
-      </nav>
-    </div>
-  `;
-
-  // Wire Navigation & Chrome
-  root.querySelector('#ios-nav-back')?.addEventListener('click', () => { state.pushedView = null; renderApp(); });
-  root.querySelector('#ios-nav-home')?.addEventListener('click', () => { state.activeTab = 'hud'; state.pushedView = null; renderApp(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
-  root.querySelector('#ios-nav-vault')?.addEventListener('click', () => { state.pushedView = { type: 'vault' }; renderApp(); window.scrollTo(0, 0); });
-  root.querySelector('#ios-nav-profile')?.addEventListener('click', openProfileSheet);
-  root.querySelector('#ios-nav-add')?.addEventListener('click', () => openAddTargetSheet(account));
-  root.querySelector('#ios-exit-ro')?.addEventListener('click', () => {
+  // Wire Nav & Read-Only Chrome
+  navLeft.querySelector('#ios-nav-back')?.addEventListener('click', () => { state.pushedView = null; renderApp(); });
+  navLeft.querySelector('#ios-nav-home')?.addEventListener('click', () => { state.activeTab = 'hud'; state.pushedView = null; renderApp(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  navRight.querySelector('#ios-nav-vault')?.addEventListener('click', () => { state.pushedView = { type: 'vault' }; renderApp(); window.scrollTo(0, 0); });
+  navRight.querySelector('#ios-nav-profile')?.addEventListener('click', openProfileSheet);
+  navRight.querySelector('#ios-nav-add')?.addEventListener('click', () => openAddTargetSheet(account));
+  roSlot.querySelector('#ios-exit-ro')?.addEventListener('click', () => {
     state.viewingPartner = false;
     state.partnerAccount = null;
     state.partnerUser = null;
@@ -1655,21 +1767,7 @@ function renderApp() {
     renderApp();
   });
 
-  root.querySelectorAll('[data-tab]').forEach((b) =>
-    b.addEventListener('click', () => {
-      const next = b.dataset.tab;
-      if (state.activeTab === next && !state.pushedView) {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        return;
-      }
-      state.activeTab = next;
-      state.pushedView = null;
-      renderApp();
-      window.scrollTo(0, 0);
-    })
-  );
-
-  root.querySelectorAll('[data-jump-tab]').forEach((b) =>
+  main.querySelectorAll('[data-jump-tab]').forEach((b) =>
     b.addEventListener('click', () => {
       state.activeTab = b.dataset.jumpTab;
       state.pushedView = null;
@@ -1679,10 +1777,10 @@ function renderApp() {
   );
 
   // Today events
-  root.querySelector('#ios-toggle-domains')?.addEventListener('click', () => { state.todayDomainsExpanded = !state.todayDomainsExpanded; renderApp(); });
+  main.querySelector('#ios-toggle-domains')?.addEventListener('click', () => { state.todayDomainsExpanded = !state.todayDomainsExpanded; renderApp(); });
 
   // Prefarm events
-  root.querySelectorAll('[data-pf-step]').forEach((b) =>
+  main.querySelectorAll('[data-pf-step]').forEach((b) =>
     b.addEventListener('click', () => {
       const id = b.dataset.pfId, f = b.dataset.pfF, d = Number(b.dataset.pfStep);
       const next = (account.prefarmQueue || []).map((item) => {
@@ -1696,7 +1794,7 @@ function renderApp() {
       commitPrefarmQueue(next, 350);
     })
   );
-  root.querySelectorAll('[data-pf-pair]').forEach((sel) =>
+  main.querySelectorAll('[data-pf-pair]').forEach((sel) =>
     sel.addEventListener('change', () => {
       const id = sel.dataset.pfPair, wk = sel.value || '';
       const next = (account.prefarmQueue || []).map((item) =>
@@ -1705,7 +1803,7 @@ function renderApp() {
       commitPrefarmQueue(next);
     })
   );
-  root.querySelectorAll('[data-pf-move]').forEach((b) =>
+  main.querySelectorAll('[data-pf-move]').forEach((b) =>
     b.addEventListener('click', () => {
       const list = [...(account.prefarmQueue || [])];
       const i = list.findIndex((x) => x.id === b.dataset.pfId);
@@ -1716,20 +1814,26 @@ function renderApp() {
       }
     })
   );
-  root.querySelectorAll('[data-pf-del]').forEach((b) =>
+  main.querySelectorAll('[data-pf-del]').forEach((b) =>
     b.addEventListener('click', () => commitPrefarmQueue((account.prefarmQueue || []).filter((x) => x.id !== b.dataset.pfDel)))
   );
 
   // Material Sheet trigger (Prefarm + Vault)
-  root.querySelectorAll('[data-open-mat]').forEach((b) =>
-    b.addEventListener('click', () => openMaterialSheet(b.dataset.openMat, Number(b.dataset.matNeed || 0)))
-  );
+  bindMatOpeners(main);
 
-  // Roster events
-  root.querySelectorAll('[data-rown]').forEach((b) => b.addEventListener('click', () => { state.rosterOwnership = b.dataset.rown; renderApp(); }));
-  const debRender = debounce(renderApp, 140);
-  root.querySelector('#ios-roster-search')?.addEventListener('input', (e) => { state.rosterSearch = e.target.value; debRender(); });
-  root.querySelector('#ios-roster-filter-btn')?.addEventListener('click', () => {
+  // Roster events (isolated search results update — keeps iOS keyboard open!)
+  main.querySelectorAll('[data-rown]').forEach((b) => b.addEventListener('click', () => { state.rosterOwnership = b.dataset.rown; renderApp(); }));
+  const debRosterSearch = debounce(() => {
+    const resEl = document.getElementById('ios-roster-results');
+    const cntEl = document.getElementById('ios-roster-count');
+    if (!resEl) return;
+    const { list } = getFilteredRoster(account);
+    resEl.innerHTML = renderRosterListHtml(list);
+    if (cntEl) cntEl.textContent = String(list.length);
+    bindCharOpeners(resEl);
+  }, 110);
+  main.querySelector('#ios-roster-search')?.addEventListener('input', (e) => { state.rosterSearch = e.target.value; debRosterSearch(); });
+  main.querySelector('#ios-roster-filter-btn')?.addEventListener('click', () => {
     openSheet({
       title: 'Filter Characters',
       html: `
@@ -1748,24 +1852,27 @@ function renderApp() {
   });
 
   // Character Dossier trigger (Roster + Teams)
-  root.querySelectorAll('[data-open-char]').forEach((b) =>
-    b.addEventListener('click', () => {
-      state.pushedView = { type: 'dossier', charKey: b.dataset.openChar };
-      renderApp();
-      window.scrollTo(0, 0);
-    })
-  );
-  root.querySelector('#ios-dossier-wep')?.addEventListener('click', () => {
+  bindCharOpeners(main);
+  main.querySelector('#ios-dossier-wep')?.addEventListener('click', () => {
     const ck = state.pushedView?.charKey;
     const ow = (account.characters || []).find((c) => c.key === ck);
     const w = (account.weapons || []).find((x) => x.location === ck) || ow?.equippedWeapon;
     if (w) openWeaponSheet({ ...w, owned: true });
   });
 
-  // Armory events
-  root.querySelectorAll('[data-aown]').forEach((b) => b.addEventListener('click', () => { state.armoryOwnership = b.dataset.aown; renderApp(); }));
-  root.querySelector('#ios-armory-search')?.addEventListener('input', (e) => { state.armorySearch = e.target.value; debRender(); });
-  root.querySelector('#ios-armory-filter-btn')?.addEventListener('click', () => {
+  // Armory events (isolated search results update — keeps iOS keyboard open!)
+  main.querySelectorAll('[data-aown]').forEach((b) => b.addEventListener('click', () => { state.armoryOwnership = b.dataset.aown; renderApp(); }));
+  const debArmorySearch = debounce(() => {
+    const resEl = document.getElementById('ios-armory-results');
+    const cntEl = document.getElementById('ios-armory-count');
+    if (!resEl) return;
+    const nextList = getFilteredArmory(account);
+    resEl.innerHTML = renderArmoryListHtml(nextList);
+    if (cntEl) cntEl.textContent = String(nextList.length);
+    bindArmoryOpeners(resEl, nextList);
+  }, 110);
+  main.querySelector('#ios-armory-search')?.addEventListener('input', (e) => { state.armorySearch = e.target.value; debArmorySearch(); });
+  main.querySelector('#ios-armory-filter-btn')?.addEventListener('click', () => {
     openSheet({
       title: 'Filter Armory',
       html: `
@@ -1790,17 +1897,19 @@ function renderApp() {
     });
   });
 
-  const filteredWeps = state.activeTab === 'armory' && !isDetail ? getFilteredArmory(account) : [];
-  root.querySelectorAll('[data-open-wep]').forEach((b) =>
-    b.addEventListener('click', () => {
-      const idx = Number(b.dataset.openWep);
-      if (filteredWeps[idx]) openWeaponSheet(filteredWeps[idx], filteredWeps, idx);
-    })
-  );
+  if (state.activeTab === 'armory' && !isDetail) {
+    bindArmoryOpeners(main, getFilteredArmory(account));
+  }
 
-  // Vault events
-  root.querySelector('#ios-vault-search')?.addEventListener('input', (e) => { state.vaultSearch = e.target.value; debRender(); });
-  root.querySelector('#ios-vault-filter-btn')?.addEventListener('click', () => {
+  // Vault events (isolated search results update — keeps iOS keyboard open!)
+  const debVaultSearch = debounce(() => {
+    const resEl = document.getElementById('ios-vault-results');
+    if (!resEl) return;
+    resEl.innerHTML = renderVaultListHtml(getFilteredVault(account));
+    bindMatOpeners(resEl);
+  }, 110);
+  main.querySelector('#ios-vault-search')?.addEventListener('input', (e) => { state.vaultSearch = e.target.value; debVaultSearch(); });
+  main.querySelector('#ios-vault-filter-btn')?.addEventListener('click', () => {
     const cats = ['All', 'Deficit', 'Talent Books', 'Weapon Mats', 'Boss Drops', 'Weekly Boss', 'Local Specialties', 'Enemy Drops', 'Gems'];
     openSheet({
       title: 'Vault Category',
