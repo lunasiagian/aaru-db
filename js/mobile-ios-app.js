@@ -10,8 +10,8 @@ import {
 } from './api.js?v=20261128p134';
 import { renderAssetIcon, renderGachaSplash } from './assets.js?v=20261127p120';
 import {
-  fetchCharacterKit,
-  fetchWeaponStats,
+  ensureCharacterKitAndStats,
+  ensureWeaponStats,
   getAllCharacterKeys,
   getAllWeaponKeys,
   getArtifactIcon,
@@ -626,7 +626,7 @@ async function openWeaponSheet(w, list = null, index = -1) {
   });
 
   if (!loadedStats) {
-    loadedStats = await fetchWeaponStats(w.key);
+    loadedStats = await ensureWeaponStats(w.key);
     if (bodyRef && document.body.contains(bodyRef)) {
       bodyRef.innerHTML = buildBody(loadedStats, false);
       bind(bodyRef);
@@ -1213,7 +1213,7 @@ function renderDossierScreen(account, charKey) {
   const kitData = getCharacterKit(charKey);
   const wepStats = eqWep ? getWeaponStats(eqWep.key) : null;
   const combat = owned ? computeCharacterCombatStats(owned, eqWep, eqArts, kitData, wepStats) : null;
-  if (!kitData) fetchCharacterKit(charKey).then((k) => { if (k && state.pushedView?.charKey === charKey) renderApp(); });
+  if (!kitData) ensureCharacterKitAndStats(charKey).then((k) => { if (k && state.pushedView?.charKey === charKey) renderApp(); });
 
   const setCounts = {};
   eqArts.forEach((a) => { if (a.setKey) setCounts[a.setKey] = (setCounts[a.setKey] || 0) + 1; });
