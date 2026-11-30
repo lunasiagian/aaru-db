@@ -824,31 +824,83 @@ function openProfileSheet() {
 }
 
 /* ---------- Screen 1: Today ---------- */
+function getTargetLabel(t) {
+  if (!t) return 'Aaru Archive';
+  if (t.label) return t.label;
+  if (t.kind === 'weapon' || (!t.characterKey && t.weaponKey)) {
+    return getWeaponMeta(t.weaponKey).name || splitPascal(t.weaponKey);
+  }
+  return getCharacterMeta(t.characterKey).name || splitPascal(t.characterKey);
+}
+
+function getTargetTalentTuple(t) {
+  if (t?.targetTalent && typeof t.targetTalent === 'object') {
+    return [
+      Number(t.targetTalent.auto) || 1,
+      Number(t.targetTalent.skill) || 1,
+      Number(t.targetTalent.burst) || 1
+    ];
+  }
+  if (Array.isArray(t?.targetTalents)) {
+    return [
+      Number(t.targetTalents[0]) || 1,
+      Number(t.targetTalents[1]) || 1,
+      Number(t.targetTalents[2]) || 1
+    ];
+  }
+  return [9, 9, 9];
+}
+
 function renderTodayScreen(account) {
   const patchCal = getPatchCalendarInfo(state.serverId);
   const queue = sortAndLabelPrefarmQueue(account.prefarmQueue || []);
   const waterfall = calculateWaterfallPrefarm(queue, account.inventory || {}, account.wallet || null);
-  const sharedPool = calculatePrioritySharedPool(queue, account.inventory || {}, account.wallet || null, patchCal.inGameDay);
+  const sharedPool = calculatePrioritySharedPool(queue, account.inventory || {}, account.wallet || null, patchCal.effectiveScheduleDay || patchCal.inGameDay);
   const twoPass = calculateTwoPassMilestonePlan(queue, account.inventory || {}, account.wallet || null, state.serverId);
   const mora = calcMoraStrategy(account, sharedPool, twoPass, patchCal);
   const spares = calcSpareReserves(account, sharedPool);
-  const wishProj = calcWishGoalProjection(account.wallet || {}, patchCal);
+  const wishProj = calcWishGoalProjection(account.wallet || {});
 
-  const targets = waterfall.map((w) => ({
-    ...w,
-    tel: calcTargetTelemetry(w.id, sharedPool, patchCal.inGameDay),
-    pct: calcTargetReadinessPct(w.rows)
-  }));
+  const targets = queue.map((t) => {
+    const rows = waterfall instanceof Map ? (waterfall.get(t.id) || []) : [];
+    return {
+      ...t,
+      label: getTargetLabel(t),
+      rows,
+      tel: calcTargetTelemetry(t, sharedPool, state.serverId),
+      pct: calcTargetReadinessPct(rows)
+    };
+  });
   const lead = targets.find((t) => t.id === state.todayFocusedId) || targets[0] || null;
-  const leadMeta = lead && lead.kind !== 'weapon' ? getCharacterMeta(lead.characterKey) : null;
+  const leadIsWep = lead ? (lead.kind === 'weapon' || (!lead.characterKey && Boolean(lead.weaponKey))) : false;
+  const leadMeta = lead && !leadIsWep ? getCharacterMeta(lead.characterKey) : null;
   const leadEl = leadMeta ? String(leadMeta.element || '').toLowerCase() : '';
 
-  const schedule = getDomainScheduleForDay(patchCal.inGameDay);
-  const activeBookSet = new Set(sharedPool.filter((i) => i.category === 'Talent Books' && i.net < 0).map((i) => String(i.name || '').toLowerCase()));
-  const openDomains = (schedule?.talentDomains || []).map((d) => ({
-    ...d,
-    isQueued: (d.books || []).some((b) => [...activeBookSet].some((ab) => ab.includes(String(b).toLowerCase())))
-  }));
+  const scheduleDay = patchCal.effectiveScheduleDay || patchCal.inGameDay;
+  const domainsToday = getDomainScheduleForDay(scheduleDay);
+  const openDomains = (Array.isArray(domainsToday) ? domainsToday : []).map((dom) => {
+    const rewardNorms = new Set((dom.rewards || []).map((r) => normalizeAssetKey(r.key)));
+    const rewardNames = new Set((dom.rewards || []).map((r) => r.name));
+    let isQueued = false;
+    if (dom.domainType === 'Talent') {
+      isQueued = queue.some((t) => {
+        if (!t.characterKey) return false;
+        const meta = getCharacterMeta(t.characterKey);
+        return rewardNorms.has(meta.domainMatKey) || rewardNames.has(meta.talentBook);
+      });
+    } else if (dom.domainType === 'Weapon') {
+      isQueued = queue.some((t) => {
+        if (!t.weaponKey) return false;
+        const wm = getWeaponMeta(t.weaponKey);
+        return rewardNorms.has(wm.domainMatKey);
+      });
+    }
+    return {
+      ...dom,
+      rewardLabels: (dom.rewards || []).map((r) => r.name || splitPascal(r.key)).filter(Boolean),
+      isQueued
+    };
+  });
   const queuedDomains = openDomains.filter((d) => d.isQueued);
   const otherDomains = openDomains.filter((d) => !d.isQueued);
 
@@ -860,20 +912,20 @@ function renderTodayScreen(account) {
 
     <section class="ios-hero-ticket" ${leadEl ? `data-el="${esc(leadEl)}"` : ''}>
       <div class="ios-hero-art">
-        ${lead && lead.kind !== 'weapon' ? `<div class="ios-hero-art-bg">${renderGachaSplash(lead.characterKey, '')}</div>` : ''}
+        ${lead && !leadIsWep ? `<div class="ios-hero-art-bg">${renderGachaSplash(lead.characterKey, '')}</div>` : ''}
         <div class="ios-hero-content" style="display:flex;justify-content:space-between;align-items:center;">
-          <span class="ios-badge num" style="background:rgba(6,8,18,0.72);color:var(--ios-gold);border-color:var(--ios-gold-line);">PATCH ${esc(patchCal.nextPatch || '7.3')}</span>
-          <span class="ios-badge num" style="background:rgba(6,8,18,0.72);">${patchCal.isAllDomainsOpen ? 'ALL DOMAINS OPEN' : esc(patchCal.inGameDay)}</span>
+          <span class="ios-badge num" style="background:rgba(6,8,18,0.72);color:var(--ios-gold);border-color:var(--ios-gold-line);">PATCH ${esc(patchCal.nextVersion || patchCal.version || '7.3')}</span>
+          <span class="ios-badge num" style="background:rgba(6,8,18,0.72);">${patchCal.isAllDomainsOpenSurge ? 'ALL DOMAINS OPEN' : esc(patchCal.inGameDay)}</span>
         </div>
         <div class="ios-hero-content">
           <h2 class="ios-hero-title">${esc(lead ? lead.label : 'AARU ARCHIVE').toUpperCase()}</h2>
-          <div style="font-size:13px;color:var(--ios-text-2);margin-top:4px;">${esc(mora?.headline || 'Ready for daily dispatch')}</div>
+          <div style="font-size:13px;color:var(--ios-text-2);margin-top:4px;">${esc(mora?.badgeText || 'Ready for daily dispatch')}</div>
         </div>
       </div>
       <div class="ios-hero-stub">
         <div>
           <div class="ios-reserve-lbl">Countdown</div>
-          <div class="num text-gold" style="font-size:21px;font-weight:700;">${esc(patchCal.countdownShort || `${patchCal.daysToNextPatch}d`)}</div>
+          <div class="num text-gold" style="font-size:21px;font-weight:700;">${esc(patchCal.countdownToNextText || `${Math.ceil(patchCal.daysToNextPhase || 0)}d`)}</div>
         </div>
         <div style="text-align:right;">
           <div class="ios-reserve-lbl">Natural Resin</div>
@@ -889,11 +941,11 @@ function renderTodayScreen(account) {
       </div>
       <div class="ios-reserve-cell">
         <span class="ios-reserve-lbl">Hero's Wit</span>
-        <strong class="ios-reserve-val num ${spares.spareWit < 0 ? 'text-coral' : ''}">${Math.round(spares.spareWit || 0).toLocaleString()}</strong>
+        <strong class="ios-reserve-val num ${spares.spareWits < 0 ? 'text-coral' : ''}">${Math.round(spares.spareWits || 0).toLocaleString()}</strong>
       </div>
       <div class="ios-reserve-cell">
         <span class="ios-reserve-lbl">Wishes</span>
-        <strong class="ios-reserve-val num text-cyan">${Math.round(wishProj?.currentWishes || 0).toLocaleString()}</strong>
+        <strong class="ios-reserve-val num text-cyan">${Math.round(wishProj?.currentPulls || 0).toLocaleString()}</strong>
       </div>
     </section>
 
@@ -906,13 +958,14 @@ function renderTodayScreen(account) {
            <div class="ios-group">
              ${targets
                .map((t) => {
-                 const isWep = t.kind === 'weapon';
+                 const isWep = t.kind === 'weapon' || (!t.characterKey && Boolean(t.weaponKey));
+                 const remResin = Number(t.tel?.totalUnfundedResin || 0);
                  return `
                    <button type="button" class="ios-row" data-jump-tab="prefarm">
                      ${isWep ? renderAssetIcon('weapons', t.weaponKey, t.label, 'icon-sm') : renderAssetIcon('characters', t.characterKey, t.label, 'icon-sm')}
                      <div style="min-width:0;flex:1;">
                        <div style="font-weight:600;font-size:15px;">${esc(t.label)}</div>
-                       <div class="num text-muted" style="font-size:12.5px;">${t.tel?.resinRemaining > 0 ? `${t.tel.resinRemaining.toLocaleString()} Resin left` : 'All farmable mats ready'}</div>
+                       <div class="num text-muted" style="font-size:12.5px;">${remResin > 0 ? `${remResin.toLocaleString()} Resin left · ${esc(t.tel?.etaLabel || '')}` : 'All farmable mats ready'}</div>
                      </div>
                      <strong class="num ${t.pct >= 100 ? 'text-mint' : 'text-gold'}" style="font-size:17px;">${t.pct}%</strong>
                    </button>`;
@@ -926,15 +979,15 @@ function renderTodayScreen(account) {
       <h2 class="ios-section-title">Open Domains · ${esc(patchCal.inGameDay)}</h2>
     </div>
     <div class="ios-group">
-      ${(queuedDomains.length ? queuedDomains : openDomains.slice(0, 2))
+      ${(queuedDomains.length ? queuedDomains : openDomains.slice(0, 3))
         .map(
           (d) => `
           <div class="ios-row ios-row-static">
             <div style="min-width:0;flex:1;">
               <div style="font-weight:600;font-size:14.5px;">${esc(d.domain)}</div>
-              <div class="text-muted" style="font-size:12.5px;">${esc((d.books || []).join(' · '))}</div>
+              <div class="text-muted" style="font-size:12.5px;">${esc((d.rewardLabels || []).join(' · '))}</div>
             </div>
-            ${d.isQueued ? '<span class="ios-badge num text-mint">QUEUED</span>' : `<span class="ios-badge">${esc(d.region || '')}</span>`}
+            ${d.isQueued ? '<span class="ios-badge num text-mint">QUEUED</span>' : `<span class="ios-badge">${esc(d.region || d.domainType || '')}</span>`}
           </div>`
         )
         .join('')}
@@ -951,9 +1004,9 @@ function renderTodayScreen(account) {
                        <div class="ios-row ios-row-static" style="opacity:0.82;">
                          <div style="min-width:0;flex:1;">
                            <div style="font-weight:600;font-size:14px;">${esc(d.domain)}</div>
-                           <div class="text-muted" style="font-size:12px;">${esc((d.books || []).join(' · '))}</div>
+                           <div class="text-muted" style="font-size:12px;">${esc((d.rewardLabels || []).join(' · '))}</div>
                          </div>
-                         <span class="ios-badge">${esc(d.region || '')}</span>
+                         <span class="ios-badge">${esc(d.region || d.domainType || '')}</span>
                        </div>`
                      )
                      .join('')
@@ -1011,7 +1064,7 @@ function openAddTargetSheet(account) {
         const wk = body.querySelector('#ios-add-pair-sel').value;
         const next = [
           ...(account.prefarmQueue || []),
-          { id: `pf-${Date.now()}`, kind: 'character', characterKey: ck, currentLevel: 1, targetLevel: 90, currentTalents: [1, 1, 1], targetTalents: [9, 9, 9], ...(wk ? { weaponKey: wk, weaponCurrentLevel: 1, weaponTargetLevel: 90 } : {}) }
+          { id: `pf-${Date.now()}`, kind: 'character', characterKey: ck, currentLevel: 1, targetLevel: 90, currentTalent: { auto: 1, skill: 1, burst: 1 }, targetTalent: { auto: 9, skill: 9, burst: 9 }, ...(wk ? { weaponKey: wk, weaponCurrentLevel: 1, weaponTargetLevel: 90 } : {}) }
         ];
         closeSheet();
         commitPrefarmQueue(next);
@@ -1059,31 +1112,33 @@ function renderPrefarmScreen(account) {
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
         <span class="ios-badge num ${solvent < 5 ? 'text-amber' : 'text-mint'}">Dream Solvent: ${solvent}</span>
-        ${oreItem ? `<span class="ios-badge num ${oreItem.net < 0 ? 'text-coral' : 'text-mint'}">Mystic Ore: ${oreItem.owned.toLocaleString()} / ${oreItem.neededTotal.toLocaleString()}</span>` : ''}
+        ${oreItem ? `<span class="ios-badge num ${oreItem.deficit > 0 ? 'text-coral' : 'text-mint'}">Mystic Ore: ${(oreItem.owned || 0).toLocaleString()} / ${(oreItem.neededTotal || 0).toLocaleString()}</span>` : ''}
       </div>
     </section>
 
     ${
-      waterfall.length
-        ? waterfall
+      queue.length
+        ? queue
             .map((t, idx) => {
-              const isWep = t.kind === 'weapon';
-              const readyPct = calcTargetReadinessPct(t.rows);
-              const missing = (t.rows || []).filter((r) => r.net < 0).slice(0, 6);
-              const talents = t.targetTalents || [9, 9, 9];
+              const isWep = t.kind === 'weapon' || (!t.characterKey && Boolean(t.weaponKey));
+              const label = getTargetLabel(t);
+              const rows = waterfall instanceof Map ? (waterfall.get(t.id) || []) : [];
+              const readyPct = calcTargetReadinessPct(rows);
+              const missing = rows.filter((r) => (r.delta ?? -(r.deficit || 0)) < 0).slice(0, 6);
+              const talents = getTargetTalentTuple(t);
               return `
                 <article class="ios-card">
                   <div style="display:flex;align-items:center;gap:12px;">
-                    ${isWep ? renderAssetIcon('weapons', t.weaponKey, t.label, 'icon-sm') : renderAssetIcon('characters', t.characterKey, t.label, 'icon-sm')}
+                    ${isWep ? renderAssetIcon('weapons', t.weaponKey, label, 'icon-sm') : renderAssetIcon('characters', t.characterKey, label, 'icon-sm')}
                     <div style="min-width:0;flex:1;">
-                      <div style="font-weight:700;font-size:16px;">${esc(t.label)}</div>
-                      <div class="num text-muted" style="font-size:12.5px;">#${idx + 1} · ${readyPct}% READY</div>
+                      <div style="font-weight:700;font-size:16px;">${esc(label)}</div>
+                      <div class="num text-muted" style="font-size:12.5px;">${esc(t.tierLabel || `#${idx + 1}`)} · ${readyPct}% READY</div>
                     </div>
                     ${
                       !isReadOnly()
                         ? `<div style="display:flex;align-items:center;gap:6px;">
                              <button type="button" class="ios-icon-btn" style="width:40px;height:40px;" data-pf-move="up" data-pf-id="${esc(t.id)}" aria-label="Move up" ${idx === 0 ? 'disabled' : ''}>↑</button>
-                             <button type="button" class="ios-icon-btn" style="width:40px;height:40px;" data-pf-move="down" data-pf-id="${esc(t.id)}" aria-label="Move down" ${idx === waterfall.length - 1 ? 'disabled' : ''}>↓</button>
+                             <button type="button" class="ios-icon-btn" style="width:40px;height:40px;" data-pf-move="down" data-pf-id="${esc(t.id)}" aria-label="Move down" ${idx === queue.length - 1 ? 'disabled' : ''}>↓</button>
                              <button type="button" class="ios-icon-btn text-coral" style="width:40px;height:40px;margin-left:8px;" data-pf-del="${esc(t.id)}" aria-label="Remove">✕</button>
                            </div>`
                         : ''
@@ -1126,7 +1181,7 @@ function renderPrefarmScreen(account) {
                                  ${renderAssetIcon('materials', m.key, m.name, 'icon-xs')}
                                  <div style="min-width:0;flex:1;">
                                    <div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(m.name)}</div>
-                                   <div class="num text-coral" style="font-size:12px;">${m.net.toLocaleString()}</div>
+                                   <div class="num text-coral" style="font-size:12px;">${(m.delta ?? -(m.deficit || 0)).toLocaleString()}</div>
                                  </div>
                                </button>`
                              )
@@ -1786,10 +1841,10 @@ function renderApp() {
       const next = (account.prefarmQueue || []).map((item) => {
         if (item.id !== id) return item;
         if (f === 'lv') return { ...item, targetLevel: Math.max(1, Math.min(90, (item.targetLevel || 90) + d * 10)) };
-        const t = [...(item.targetTalents || [9, 9, 9])];
+        const t = getTargetTalentTuple(item);
         const idx = f === 'a' ? 0 : f === 'e' ? 1 : 2;
         t[idx] = Math.max(1, Math.min(10, (t[idx] || 9) + d));
-        return { ...item, targetTalents: t };
+        return { ...item, targetTalent: { auto: t[0], skill: t[1], burst: t[2] }, targetTalents: t };
       });
       commitPrefarmQueue(next, 350);
     })
