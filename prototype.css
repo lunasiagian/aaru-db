@@ -7378,6 +7378,23 @@ body::after {
   border-color: #5EEAD4;
 }
 
+.p-drawer-siblings-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.p-siblings-headline {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--p-muted, #8b9bb4);
+}
+
+.p-siblings-headline.has-spare {
+  color: var(--p-gold, #D4AF37);
+  font-weight: 600;
+}
+
 .p-drawer-siblings {
   display: flex;
   flex-wrap: wrap;
@@ -7396,6 +7413,12 @@ body::after {
   letter-spacing: 0.04em;
 }
 
+.p-sibling-chip.is-grouped {
+  border-color: rgba(212, 175, 55, 0.55);
+  background: rgba(212, 175, 55, 0.10);
+  color: #F2E2A8;
+}
+
 button.p-sibling-chip {
   cursor: pointer;
   transition: border-color 120ms ease, color 120ms ease;
@@ -7404,6 +7427,25 @@ button.p-sibling-chip {
 button.p-sibling-chip:hover {
   border-color: var(--p-gold);
   color: var(--p-gold);
+}
+
+.p-sibling-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1px dashed rgba(212, 175, 55, 0.38);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--p-gold, #D4AF37);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.p-sibling-toggle:hover {
+  border-color: var(--p-gold, #D4AF37);
+  background: rgba(212, 175, 55, 0.10);
 }
 
 @media (max-width: 640px) {

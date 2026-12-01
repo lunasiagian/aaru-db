@@ -1166,6 +1166,60 @@ textarea:focus-visible,
   color: var(--ios-ink);
 }
 
+/* Weapon Sheet Sibling Copies */
+.ios-siblings-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.ios-siblings-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ios-sibling-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 0.5px solid var(--ios-hairline);
+  background: var(--ios-surface-2);
+  color: var(--ios-text);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.ios-sibling-chip.is-grouped {
+  border-color: var(--ios-gold-line);
+  background: rgba(212, 175, 55, 0.12);
+  color: var(--ios-gold);
+}
+
+.ios-sibling-chip:active {
+  transform: scale(0.96);
+}
+
+.ios-sibling-toggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 0.5px dashed var(--ios-gold-line);
+  background: transparent;
+  color: var(--ios-gold);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 /* ---------- Pull-to-Refresh, Toast & Loading Overlay ---------- */
 .ios-ptr {
   position: fixed;

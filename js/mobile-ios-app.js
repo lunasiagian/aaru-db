@@ -521,8 +521,86 @@ async function openWeaponSheet(w, list = null, index = -1) {
   const idxEntry = wepIdxList.find((x) => normalizeAssetKey(x.key) === normalizeAssetKey(w.key)) || null;
   const isOwned = w.owned !== false;
   let activeRef = Math.max(1, Math.min(5, Number(w.refinement) || 1));
+  let siblingsExpanded = false;
   const holderName = isOwned && w.location ? getCharacterMeta(w.location).name : '';
   const rar = Number(meta.rarity || idxEntry?.rarity) || 4;
+  const allOwnedWeps = getActiveAccount()?.weapons || [];
+  const rawSiblings = isOwned
+    ? allOwnedWeps
+        .filter((ow) => ow.key === w.key && ow !== w && !(ow.id && w.id && ow.id === w.id))
+        .map((ow) => {
+          const listIdx = Array.isArray(list)
+            ? list.findIndex((item) => item === ow || (item.id && ow.id && item.id === ow.id) || (item.key === ow.key && item.level === ow.level && item.refinement === ow.refinement && item.location === ow.location))
+            : -1;
+          return { ow, listIdx };
+        })
+    : [];
+
+  const MAX_VISIBLE_SIB_CHIPS = 3;
+  const buildSiblingsCard = () => {
+    if (!rawSiblings.length) return '';
+    const spareVaultCount = rawSiblings.filter(({ ow }) => !ow.location).length;
+    const equippedEntries = rawSiblings
+      .filter(({ ow }) => Boolean(ow.location))
+      .map(({ ow, listIdx }) => ({
+        isVault: false,
+        count: 1,
+        level: Number(ow.level) || 1,
+        refinement: Number(ow.refinement) || 1,
+        locName: getCharacterMeta(ow.location).name,
+        ow,
+        listIdx
+      }))
+      .sort((a, b) => b.level - a.level || b.refinement - a.refinement || a.locName.localeCompare(b.locName));
+
+    const vaultMap = new Map();
+    rawSiblings
+      .filter(({ ow }) => !ow.location)
+      .sort((a, b) => (Number(b.ow.level) || 1) - (Number(a.ow.level) || 1) || (Number(b.ow.refinement) || 1) - (Number(a.ow.refinement) || 1))
+      .forEach(({ ow, listIdx }) => {
+        const level = Number(ow.level) || 1;
+        const refinement = Number(ow.refinement) || 1;
+        const key = `${level}:${refinement}`;
+        const existing = vaultMap.get(key);
+        if (existing) {
+          existing.count += 1;
+          if (existing.listIdx < 0 && listIdx >= 0) existing.listIdx = listIdx;
+        } else {
+          vaultMap.set(key, { isVault: true, count: 1, level, refinement, locName: 'In Vault', ow, listIdx });
+        }
+      });
+
+    const grouped = [...equippedEntries, ...vaultMap.values()];
+    const canCollapse = grouped.length > MAX_VISIBLE_SIB_CHIPS;
+    const visible = canCollapse && !siblingsExpanded ? grouped.slice(0, MAX_VISIBLE_SIB_CHIPS) : grouped;
+    currentGroupedSiblings = visible;
+    const hiddenCount = grouped.length - visible.length;
+    const headlineTxt = spareVaultCount > 0 ? `${spareVaultCount} spare in Vault` : 'All other copies equipped';
+
+    return `
+      <div class="ios-card">
+        <div class="ios-siblings-head">
+          <span class="ios-field-label">Other Copies</span>
+          <span class="num ${spareVaultCount > 0 ? 'text-gold' : 'text-muted'}" style="font-size:12.5px;font-weight:700;">${esc(headlineTxt)}</span>
+        </div>
+        <div class="ios-siblings-wrap">
+          ${visible
+            .map((g, gIdx) => {
+              const prefix = g.count > 1 ? `${g.count}× ` : '';
+              const label = `${prefix}Lv.${g.level} · R${g.refinement} · ${g.locName}`;
+              return `<button type="button" class="ios-sibling-chip num${g.count > 1 ? ' is-grouped' : ''}" data-ios-sib="${gIdx}">${esc(label)} →</button>`;
+            })
+            .join('')}
+          ${
+            canCollapse
+              ? `<button type="button" class="ios-sibling-toggle num" id="ios-sib-toggle">${siblingsExpanded ? 'Show less' : `See all (+${hiddenCount} more)`}</button>`
+              : ''
+          }
+        </div>
+      </div>
+    `;
+  };
+  let currentGroupedSiblings = [];
 
   const buildBody = (stats, loading = false) => {
     const lv90 = stats?.lv90 || null;
@@ -555,6 +633,8 @@ async function openWeaponSheet(w, list = null, index = -1) {
           }
         </div>
       </div>
+
+      ${buildSiblingsCard()}
 
       ${
         upgrades.length > 1
@@ -609,6 +689,19 @@ async function openWeaponSheet(w, list = null, index = -1) {
       state.pushedView = { type: 'dossier', charKey: ck };
       renderApp();
     });
+    body.querySelector('#ios-sib-toggle')?.addEventListener('click', () => {
+      siblingsExpanded = !siblingsExpanded;
+      body.innerHTML = buildBody(loadedStats, false);
+      bind(body);
+    });
+    body.querySelectorAll('[data-ios-sib]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const entry = currentGroupedSiblings[Number(b.dataset.iosSib)];
+        if (!entry) return;
+        const targetWep = entry.listIdx >= 0 && Array.isArray(list) ? list[entry.listIdx] : { ...entry.ow, owned: true };
+        openWeaponSheet(targetWep, list, entry.listIdx);
+      })
+    );
     body.querySelector('#ios-wep-prev')?.addEventListener('click', () => {
       const prev = (index - 1 + list.length) % list.length;
       openWeaponSheet(list[prev], list, prev);
@@ -727,7 +820,7 @@ function openProfileSheet() {
         <label class="ios-field">
           <span class="ios-field-label">Interface Mode</span>
           <select id="ios-mode-sel" class="ios-select">
-            <option value="auto" ${currentViewMode === 'auto' ? 'selected' : ''}>Auto (&lt; 768px)</option>
+            <option value="auto" ${currentViewMode === 'auto' ? 'selected' : ''}>Auto (Phone / Touch)</option>
             <option value="mobile" ${currentViewMode === 'mobile' ? 'selected' : ''}>iOS Mobile App</option>
             <option value="desktop" ${currentViewMode === 'desktop' ? 'selected' : ''}>Desktop Observatory</option>
           </select>

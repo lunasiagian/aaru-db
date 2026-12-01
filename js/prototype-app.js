@@ -3722,16 +3722,67 @@ async function openWeaponInspector(w, triggerEl = null, onBack = null, opts = nu
           .map((ow) => ({ ow, listIdx: drawerList ? drawerList.indexOf(ow) : -1 }))
           .filter(({ ow }) => ow.key === w.key && ow !== w)
       : [];
+    const MAX_VISIBLE_SIB_CHIPS = 3;
+    const renderSiblingsInner = (expanded) => {
+      if (!siblings.length) return '';
+      const spareVaultCount = siblings.filter(({ ow }) => !ow.location).length;
+      const equippedEntries = siblings
+        .filter(({ ow }) => Boolean(ow.location))
+        .map(({ ow, listIdx }) => ({
+          isVault: false,
+          count: 1,
+          level: Number(ow.level) || 1,
+          refinement: Number(ow.refinement) || 1,
+          locName: getCharacterMeta(ow.location).name,
+          listIdx
+        }))
+        .sort((a, b) => b.level - a.level || b.refinement - a.refinement || a.locName.localeCompare(b.locName));
+
+      const vaultMap = new Map();
+      siblings
+        .filter(({ ow }) => !ow.location)
+        .sort((a, b) => (Number(b.ow.level) || 1) - (Number(a.ow.level) || 1) || (Number(b.ow.refinement) || 1) - (Number(a.ow.refinement) || 1))
+        .forEach(({ ow, listIdx }) => {
+          const level = Number(ow.level) || 1;
+          const refinement = Number(ow.refinement) || 1;
+          const key = `${level}:${refinement}`;
+          const existing = vaultMap.get(key);
+          if (existing) {
+            existing.count += 1;
+            if (existing.listIdx < 0 && listIdx >= 0) existing.listIdx = listIdx;
+          } else {
+            vaultMap.set(key, { isVault: true, count: 1, level, refinement, locName: 'In Vault', listIdx });
+          }
+        });
+
+      const grouped = [...equippedEntries, ...vaultMap.values()];
+      const canCollapse = grouped.length > MAX_VISIBLE_SIB_CHIPS;
+      const visible = canCollapse && !expanded ? grouped.slice(0, MAX_VISIBLE_SIB_CHIPS) : grouped;
+      const hiddenCount = grouped.length - visible.length;
+      const headlineTxt = spareVaultCount > 0 ? `${spareVaultCount} spare in Vault` : 'All other copies equipped';
+
+      const chipsHtml = visible
+        .map((g) => {
+          const prefix = g.count > 1 ? `${g.count}× ` : '';
+          const label = `${prefix}Lv.${g.level} · R${g.refinement} · ${g.locName}`;
+          const cls = `p-sibling-chip mono${g.count > 1 ? ' is-grouped' : ''}`;
+          return g.listIdx >= 0
+            ? `<button type="button" class="${cls}" data-p-sib-idx="${g.listIdx}">${esc(label)} →</button>`
+            : `<span class="${cls}">${esc(label)}</span>`;
+        })
+        .join('');
+
+      const toggleHtml = canCollapse
+        ? `<button type="button" class="p-sibling-toggle mono" data-p-sib-toggle="${expanded ? '0' : '1'}">${expanded ? 'Show less' : `See all (+${hiddenCount} more)`}</button>`
+        : '';
+
+      return `
+        <div class="p-siblings-headline mono${spareVaultCount > 0 ? ' has-spare' : ''}">${esc(headlineTxt)}</div>
+        <div class="p-drawer-siblings">${chipsHtml}${toggleHtml}</div>
+      `;
+    };
     const siblingsHtml = siblings.length
-      ? `<div class="p-drawer-siblings">${siblings
-          .map(({ ow, listIdx }) => {
-            const locTxt = ow.location ? getCharacterMeta(ow.location).name : 'In Vault';
-            const label = `Lv.${ow.level || 1} · R${ow.refinement || 1} · ${locTxt}`;
-            return listIdx >= 0
-              ? `<button type="button" class="p-sibling-chip mono" data-p-sib-idx="${listIdx}">${esc(label)} →</button>`
-              : `<span class="p-sibling-chip mono">${esc(label)}</span>`;
-          })
-          .join('')}</div>`
+      ? `<div class="p-drawer-siblings-wrap" data-p-sib-wrap>${renderSiblingsInner(false)}</div>`
       : '';
 
     const ledgerRows = [
@@ -3746,11 +3797,7 @@ async function openWeaponInspector(w, triggerEl = null, onBack = null, opts = nu
       catalogId ? ['Catalog №', esc(String(catalogId)), true] : null
     ].filter(Boolean);
 
-    const marginNote = w.note
-      ? String(w.note)
-      : showUpgradeSplit
-        ? `Currently Lv.${ownedLv} — ascending to Lv.90 guarantees full Base ATK & substat.`
-        : '';
+    const customNote = w.note ? String(w.note).trim() : '';
 
     const drawerNavHtml =
       isDrawer && drawerList && drawerList.length > 1
@@ -3946,12 +3993,12 @@ async function openWeaponInspector(w, triggerEl = null, onBack = null, opts = nu
 
       ${
         stats?.description
-          ? `<div class="p-wep-lore p-rom-lore-band"><p>${formatGenshinRichText(stats.description)}</p></div>`
+          ? `<div class="p-rom-marginalia">${formatGenshinRichText(stats.description)}</div>`
           : ''
       }
       ${
-        marginNote
-          ? `<div class="p-rom-marginalia">${esc(marginNote)}</div>`
+        customNote
+          ? `<div class="p-rom-marginalia">${esc(customNote)}</div>`
           : ''
       }
     `;
@@ -4001,18 +4048,30 @@ async function openWeaponInspector(w, triggerEl = null, onBack = null, opts = nu
     }
     document.getElementById('p-drawer-prev')?.addEventListener('click', () => stepDrawerFile(-1, '#p-drawer-prev'));
     document.getElementById('p-drawer-next')?.addEventListener('click', () => stepDrawerFile(1, '#p-drawer-next'));
-    bodyEl.querySelectorAll('[data-p-sib-idx]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const nextIdx = Number(btn.dataset.pSibIdx);
-        if (!drawerList || Number.isNaN(nextIdx) || nextIdx < 0 || nextIdx >= drawerList.length) return;
-        opts?.onSelectIndex?.(nextIdx);
-        openWeaponInspector(drawerList[nextIdx], triggerEl, null, {
-          ...opts,
-          index: nextIdx,
-          focusSelector: '#proto-close-weapon'
+    const bindSiblingHandlers = (scopeEl) => {
+      scopeEl.querySelectorAll('[data-p-sib-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextIdx = Number(btn.dataset.pSibIdx);
+          if (!drawerList || Number.isNaN(nextIdx) || nextIdx < 0 || nextIdx >= drawerList.length) return;
+          opts?.onSelectIndex?.(nextIdx);
+          openWeaponInspector(drawerList[nextIdx], triggerEl, null, {
+            ...opts,
+            index: nextIdx,
+            focusSelector: '#proto-close-weapon'
+          });
         });
       });
-    });
+      scopeEl.querySelectorAll('[data-p-sib-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const wrap = btn.closest('[data-p-sib-wrap]');
+          if (!wrap) return;
+          const nextExpanded = btn.dataset.pSibToggle === '1';
+          wrap.innerHTML = renderSiblingsInner(nextExpanded);
+          bindSiblingHandlers(wrap);
+        });
+      });
+    };
+    bindSiblingHandlers(bodyEl);
     bodyEl.querySelector('[data-p-drawer-char]')?.addEventListener('click', (e) => {
       const charKey = e.currentTarget.dataset.pDrawerChar;
       modal._closeModal?.();
@@ -6144,7 +6203,7 @@ function setupModals() {
         <label class="proto-field">
           <span>Interface Mode</span>
           <select id="p-modal-view-mode" class="proto-select">
-            <option value="auto" ${(localStorage.getItem('aaru_view_mode') || 'auto') === 'auto' ? 'selected' : ''}>Auto (&lt; 768px)</option>
+            <option value="auto" ${(localStorage.getItem('aaru_view_mode') || 'auto') === 'auto' ? 'selected' : ''}>Auto (Phone / Touch)</option>
             <option value="mobile" ${localStorage.getItem('aaru_view_mode') === 'mobile' ? 'selected' : ''}>Mobile App</option>
             <option value="desktop" ${localStorage.getItem('aaru_view_mode') === 'desktop' ? 'selected' : ''}>Desktop Observatory</option>
           </select>

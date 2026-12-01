@@ -30,11 +30,18 @@
           localStorage.setItem('aaru_view_mode', qv);
         }
         var pref = localStorage.getItem('aaru_view_mode') || 'auto';
-        var isMobile = pref === 'mobile' || (pref !== 'desktop' && window.matchMedia('(max-width: 767px)').matches);
+        var isPhoneUa = Boolean(
+          (navigator.userAgentData && navigator.userAgentData.mobile) ||
+          /iPhone|iPod|Android.*Mobile|Windows Phone/i.test(navigator.userAgent || '')
+        );
+        var isTouchPhoneViewport =
+          window.matchMedia('(pointer: coarse)').matches &&
+          window.matchMedia('(max-width: 767px)').matches;
+        var isMobile = pref === 'mobile' || (pref !== 'desktop' && (isPhoneUa || isTouchPhoneViewport));
         document.documentElement.dataset.aaruMode = isMobile ? 'mobile' : 'desktop';
         var l = document.createElement('link');
         l.rel = 'stylesheet';
-        l.href = isMobile ? './css/mobile-ios.css?v=20261129v4' : './prototype.css?v=20261128p134';
+        l.href = isMobile ? './css/mobile-ios.css?v=20261130v5' : './prototype.css?v=20261130p139';
         document.head.appendChild(l);
       } catch (e) {
         document.documentElement.dataset.aaruMode = 'desktop';
@@ -286,8 +293,8 @@
       var s = document.createElement('script');
       s.type = 'module';
       s.src = document.documentElement.dataset.aaruMode === 'mobile'
-        ? './js/mobile-ios-app.js?v=20261129v4'
-        : './js/prototype-app.js?v=20261128p137';
+        ? './js/mobile-ios-app.js?v=20261130v6'
+        : './js/prototype-app.js?v=20261130p139';
       document.body.appendChild(s);
     })();
   </script>
