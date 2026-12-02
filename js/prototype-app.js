@@ -89,7 +89,7 @@ import {
   rankArtifactSetsByVector,
   rankPartnersAndSubstitutes,
   rankWeaponsByVector
-} from './science/context-engine.js?v=20261126p81';
+} from './science/context-engine.js?v=20261202p148';
 import { commitGoodImport, computeGoodImportDiff, validateGoodV3 } from './good-importer.js?v=20261128hotfix2';
 import { cloneMockAccount, MOCK_ACCOUNTS } from './mock-data.js';
 
@@ -2940,8 +2940,8 @@ function renderRosterView(container, account) {
                        : ''
                    }
                    <div class="p-control-group">
-                     <span class="p-control-label">Deployment</span>
-                     <div class="p-lens-pills" role="group" aria-label="Deployment Mode">
+                     <span class="p-control-label">Content</span>
+                     <div class="p-lens-pills" role="group" aria-label="Content Mode">
                        ${Object.values(DEPLOYMENT_MODES)
                          .map(
                            (m) =>
@@ -2956,7 +2956,11 @@ function renderRosterView(container, account) {
                  <div class="p-deck-readout">
                    ${
                      sandboxCtx?.chosenMode?.condition
-                       ? `<div class="p-readout-primary"><strong>${esc(sandboxCtx.chosenMode.label)}:</strong> ${esc(sandboxCtx.chosenMode.condition)}</div>`
+                       ? `<div class="p-readout-primary">${esc(
+                           String(sandboxCtx.chosenMode.condition)
+                             .replace(/\s*\+\s*-\s*(\d+%)/g, ' and $1')
+                             .replace(/\s*\+\s*/g, ' and ')
+                         )}</div>`
                        : ''
                    }
                    <div class="p-readout-sub">
@@ -2987,7 +2991,7 @@ function renderRosterView(container, account) {
                      .join('')}
                    ${
                      staticProfile?.nearestPeers?.length
-                       ? `<span class="p-row-sub mono" style="font-size:11.5px;">Peers: ${staticProfile.nearestPeers.map((p) => `${esc(p.name)} (${Math.round(p.similarity * 100)}%)`).join(' · ')}</span>`
+                       ? `<span class="p-row-sub mono" style="font-size:11.5px;cursor:help;text-decoration:underline dotted rgba(212,175,55,0.38);text-underline-offset:3px;" title="Kit similarity score based on shared stat scaling, combat role, and team utility — useful for spotting comparable builds or teammate substitutes.">Similar Kits: ${staticProfile.nearestPeers.map((p) => `${esc(p.name)} ${Math.round(p.similarity * 100)}%`).join(' · ')}</span>`
                        : ''
                    }
                  </div>

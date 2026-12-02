@@ -7,22 +7,22 @@ export const DEPLOYMENT_MODES = {
   abyss: {
     id: 'abyss',
     label: 'Spiral Abyss',
-    shortLabel: 'Abyss (100% E)',
+    shortLabel: 'Abyss',
     startEnergy: 1.0,
     erMult: 1.0,
     burstWeight: 1.0,
     teamLockStrict: false,
-    note: '100% starting Energy — steady-state rotation ER & DPS ceiling.'
+    note: 'Starts at full Energy — standard rotation ER & DPS ceiling.'
   },
   stygian: {
     id: 'stygian',
-    label: 'Stygian Onslaught (0E)',
-    shortLabel: 'Stygian (0E)',
+    label: 'Stygian Onslaught',
+    shortLabel: 'Stygian',
     startEnergy: 0.0,
     erMult: 1.45,
     burstWeight: 0.85,
     teamLockStrict: false,
-    note: 'Starts at 0 Energy — heavy R1 ER tax; Favonius batteries & 0-Energy/Skill kits rise.'
+    note: 'Starts at 0 Energy — requires higher ER to Burst on cooldown.'
   },
   theater: {
     id: 'theater',
@@ -32,7 +32,7 @@ export const DEPLOYMENT_MODES = {
     erMult: 1.25,
     burstWeight: 0.9,
     teamLockStrict: true,
-    note: 'Element-restricted draft — solo ER comfort & flexible 2pc+2pc sets favored.'
+    note: 'Random draft teammates — favors higher solo ER comfort & flexible sets.'
   },
   overworld: {
     id: 'overworld',
@@ -42,7 +42,7 @@ export const DEPLOYMENT_MODES = {
     erMult: 0.75,
     burstWeight: 0.55,
     teamLockStrict: false,
-    note: 'Short encounters — Skill/NA uptime & low-ER convenience beat 80-cost Bursts.'
+    note: 'Short encounters — prioritizes Skill & Normal Attack comfort over Burst ER.'
   }
 };
 
@@ -289,23 +289,23 @@ export function applySandboxContext(charKey, profile, options = {}) {
     erDeltaPct = 0;
     modeLine =
       deploymentMode === 'stygian'
-        ? 'Stygian Onslaught (0E): 0-Energy kit bypasses the R1 0-Energy penalty completely.'
-        : `${modeCfg.label}: 0-Energy kit (no ER% required).`;
+        ? 'Stygian Onslaught: 0-Energy kit bypasses the 0 starting Energy penalty.'
+        : `${modeCfg.label}: 0-Energy kit — no ER% required.`;
   } else if (deploymentMode === 'stygian') {
     weights.enerRech_ = effectiveNetEnergyDemand === 'high' ? 1.0 : effectiveNetEnergyDemand === 'moderate' ? 0.85 : 0.6;
     erDeltaPct = 35;
-    modeLine = `Stygian Onslaught (0E): Starts at 0 Energy (+35% R1 ER target · scaled net cost ${scaledCost}).`;
+    modeLine = `Stygian Onslaught: Starts at 0 Energy — requires higher ER to Burst on cooldown (+35% ER target).`;
   } else if (deploymentMode === 'theater') {
     weights.enerRech_ = Math.min(1.0, Math.max(weights.enerRech_ || 0.5, 0.75));
     erDeltaPct = 20;
-    modeLine = 'Imaginarium Theater: Random draft teammates (+20% solo ER comfort buffer).';
+    modeLine = 'Imaginarium Theater: Random draft teammates — favors higher solo ER comfort (+20% ER buffer).';
   } else if (deploymentMode === 'overworld') {
     weights.enerRech_ = Math.min(weights.enerRech_ || 0.5, 0.4);
     erDeltaPct = -15;
-    modeLine = 'Overworld: Short encounters (Skill/NA uptime prioritized over high-cost Burst ER).';
+    modeLine = 'Overworld: Short encounters — prioritizes Skill & Normal Attack comfort over Burst ER.';
   } else {
     if (effectiveNetEnergyDemand === 'high') weights.enerRech_ = 1.0;
-    modeLine = `Spiral Abyss: 100% starting Energy (steady-state rotation net cost ${rawNetCost}).`;
+    modeLine = `Spiral Abyss: Starts at full Energy — standard rotation ER (${rawNetCost} net Burst cost).`;
   }
 
   // Burst-optional On-Field Carries (e.g. Yoimiya, Wanderer, Skill-infusion NA/CA carries with low Burst share):
