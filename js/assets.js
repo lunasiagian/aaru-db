@@ -1,9 +1,9 @@
-import { getCatalog, getLiveAssetEntry } from './catalog.js?v=20261128hotfix2';
+import { getCatalog, getLiveAssetEntry } from './catalog.js?v=20261127p113';
 
 function toEnkaUrlIfReleased(url, live) {
   if (!url || live?.unreleased) return url || '';
   if (url.startsWith('https://enka.network/ui/')) return url;
-  const m = url.match(/(UI_(?:AvatarIcon|Gacha_AvatarImg|EquipIcon|RelicIcon|MonsterIcon|ItemIcon)_[A-Za-z0-9_]+)\.(?:png|webp)$/i);
+  const m = url.match(/(UI_(?:AvatarIcon|Gacha_AvatarImg|Gacha_EquipIcon|EquipIcon|RelicIcon|MonsterIcon|ItemIcon)_[A-Za-z0-9_]+)\.(?:png|webp)$/i);
   return m ? `https://enka.network/ui/${m[1]}.png` : url;
 }
 
@@ -54,9 +54,10 @@ export function renderAssetIcon(type, pascalKey, alt = '', className = 'asset-ic
   const initials = (pascalKey || '?').slice(0, 2).toUpperCase();
   const safeAlt = String(alt || '').replace(/"/g, '&quot;');
   const isDecorative = alt === '';
+  const retryJs = `if(this.dataset.rt!=='1'){this.dataset.rt='1';const u=this.src.split('?')[0];setTimeout(()=>{this.src=u+'?r='+Date.now();},650);return;}`;
   const onerrorJs = secondarySrc
-    ? `if(this.dataset.fb!=='1'){this.dataset.fb='1';this.src='${secondarySrc}';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}`
-    : `this.style.display='none';this.nextElementSibling.style.display='flex';`;
+    ? `if(this.dataset.fb!=='1'){this.dataset.fb='1';this.src='${secondarySrc}';}else{${retryJs}this.style.display='none';this.nextElementSibling.style.display='flex';}`
+    : `${retryJs}this.style.display='none';this.nextElementSibling.style.display='flex';`;
 
   return `<span class="asset-wrap ${className}" data-key="${safeAlt || pascalKey}"${isDecorative ? ' aria-hidden="true"' : ''}>
     <img
@@ -105,7 +106,40 @@ export function renderGachaSplash(pascalKey, alt = '') {
       loading="eager"
       decoding="async"
       referrerpolicy="no-referrer"
-      onerror="if(this.dataset.fb!=='1'&&'${safeFallback}'){this.dataset.fb='1';this.src='${safeFallback}';}else if(this.dataset.fb!=='2'&&'${safeAvatar}'){this.dataset.fb='2';this.src='${safeAvatar}';this.parentElement.classList.remove('has-splash');}else{this.style.display='none';this.nextElementSibling.style.display='flex';}"
+      onerror="if(this.dataset.rt!=='1'){this.dataset.rt='1';const u=this.src.split('?')[0];setTimeout(()=>{this.src=u+'?r='+Date.now();},650);}else if(this.dataset.fb!=='1'&&'${safeFallback}'){this.dataset.fb='1';this.src='${safeFallback}';}else if(this.dataset.fb!=='2'&&'${safeAvatar}'){this.dataset.fb='2';this.src='${safeAvatar}';this.parentElement.classList.remove('has-splash');}else{this.style.display='none';this.nextElementSibling.style.display='flex';}"
+    />
+    <span class="asset-monogram" style="display:none;">${initials}</span>
+  </span>`;
+}
+
+/**
+ * Renders full-length Weapon Gacha Art (UI_Gacha_EquipIcon_*) with automatic
+ * fallback to Yatta full art, standard cropped weapon icon, or monogram.
+ */
+export function renderWeaponSplash(pascalKey, alt = '', className = 'p-weapon-splash', weaponType = '') {
+  const rawIcon = getFallbackAssetUrl('weapons', pascalKey) || getAssetUrl('weapons', pascalKey);
+  const live = getLiveAssetEntry('weapons', pascalKey);
+  const stdIconUrl = toEnkaUrlIfReleased(rawIcon, live) || rawIcon;
+  const isCatalyst = String(weaponType || '').toLowerCase() === 'catalyst' || /_Catalyst_/i.test(rawIcon);
+  const gachaMatch = !isCatalyst ? rawIcon.match(/UI_EquipIcon_([A-Za-z0-9_]+)\.(?:png|webp)$/i) : null;
+  const gachaFilename = gachaMatch ? `UI_Gacha_EquipIcon_${gachaMatch[1]}.png` : '';
+  const yattaGachaUrl = gachaFilename ? `https://gi.yatta.moe/assets/UI/${gachaFilename}` : '';
+  const enkaGachaUrl = gachaFilename && !live?.unreleased ? `https://enka.network/ui/${gachaFilename}` : '';
+  const primarySrc = enkaGachaUrl || yattaGachaUrl || stdIconUrl;
+  const secondarySrc = (primarySrc === enkaGachaUrl ? yattaGachaUrl : '').replace(/"/g, '&quot;');
+  const tertiarySrc = (stdIconUrl && stdIconUrl !== primarySrc ? stdIconUrl : '').replace(/"/g, '&quot;');
+  const safeAlt = String(alt || pascalKey || '').replace(/"/g, '&quot;');
+  const initials = (pascalKey || '?').slice(0, 2).toUpperCase();
+
+  return `<span class="asset-wrap ${className}" data-key="${safeAlt}">
+    <img
+      src="${primarySrc}"
+      alt="${safeAlt}"
+      class="asset-img p-weapon-splash-img"
+      loading="eager"
+      decoding="async"
+      referrerpolicy="no-referrer"
+      onerror="if(this.dataset.fb!=='1'&&'${secondarySrc}'){this.dataset.fb='1';this.src='${secondarySrc}';}else if(this.dataset.fb!=='2'&&'${tertiarySrc}'){this.dataset.fb='2';this.src='${tertiarySrc}';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}"
     />
     <span class="asset-monogram" style="display:none;">${initials}</span>
   </span>`;

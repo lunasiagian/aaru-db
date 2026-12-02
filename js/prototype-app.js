@@ -6,7 +6,7 @@ import {
   pulseReminderChip,
   pulseStepperValue
 } from './motion.js?v=20261127p105';
-import { renderAssetIcon, renderGachaSplash } from './assets.js?v=20261128hotfix2';
+import { renderAssetIcon, renderGachaSplash, renderWeaponSplash } from './assets.js?v=20261127p120';
 import {
   ensureCharacterKitAndStats,
   ensureCharacterMaterials,
@@ -32,7 +32,7 @@ import {
   loadCatalog,
   normalizeAssetKey,
   refreshLiveCatalog
-} from './catalog.js?v=20261128hotfix2';
+} from './catalog.js?v=20261127p113';
 import {
   calcCoinPurse,
   calcEffectiveHerosWit,
@@ -51,7 +51,7 @@ import {
   getServerResetInfo,
   SERVER_REGIONS,
   sortAndLabelPrefarmQueue
-} from './calculations.js?v=20261128hotfix2';
+} from './calculations.js?v=20261128p127';
 import {
   fetchPartnerAccount,
   getCachedAccountSession,
@@ -62,8 +62,8 @@ import {
   saveAccountSection,
   setReadOnlyViewState,
   upsertRosterRow
-} from './api.js?v=20261128hotfix1';
-import { computeCharacterCombatStats, evaluateErComfort } from './build-science.js?v=20261128hotfix2';
+} from './api.js?v=20261128p134';
+import { computeCharacterCombatStats, evaluateErComfort } from './build-science.js?v=20261127p114';
 import { extractKitScaling } from './science/kit-taxonomy.js';
 import { computeSubstatWeights } from './science/stat-math.js';
 import {
@@ -121,8 +121,10 @@ const state = {
   synergyTeamSlots: ['', '', ''],
   selectedEnemyId: '',
   armoryOwnership: 'owned',
+  armoryCustody: 'all',
   armoryFilter: 'All',
   armorySearch: '',
+  armoryView: localStorage.getItem('aaru_armory_view') || 'sheet',
   vaultCategory: 'All',
   vaultSearch: '',
   vaultSortKey: 'needed',
@@ -133,6 +135,14 @@ const state = {
   prefarmAddOpen: false,
   prefarmSaveTimer: null
 };
+
+function debounce(fn, ms = 110) {
+  let timer = 0;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), ms);
+  };
+}
 
 function esc(str) {
   return String(str ?? '')
@@ -163,7 +173,33 @@ function formatStatKey(key) {
 }
 
 function splitPascalSet(setKey) {
-  return String(setKey || '').replace(/([a-z])([A-Z])/g, '$1 $2');
+  return String(setKey || '')
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replace(/([A-Z])([A-Z][a-z])/g, '$1 $2');
+}
+
+function formatShortStatKey(statKey) {
+  const full = formatStatKey(statKey);
+  const map = {
+    'CRIT DMG%': 'CDMG',
+    'CRIT DMG': 'CDMG',
+    'CRIT Rate%': 'CR',
+    'CRIT Rate': 'CR',
+    'Energy Recharge%': 'ER%',
+    'Energy Recharge': 'ER%',
+    'Elemental Mastery': 'EM',
+    'Healing Bonus%': 'HB%',
+    'Healing Bonus': 'HB%',
+    'Anemo DMG%': 'Anemo',
+    'Pyro DMG%': 'Pyro',
+    'Hydro DMG%': 'Hydro',
+    'Electro DMG%': 'Electro',
+    'Cryo DMG%': 'Cryo',
+    'Geo DMG%': 'Geo',
+    'Dendro DMG%': 'Dendro',
+    'Physical DMG%': 'Phys'
+  };
+  return map[full] || full;
 }
 
 function extractThresholdTarget(kitAnalysis, kitData, erReport) {
@@ -1637,12 +1673,11 @@ function renderTodayView(container, account) {
           }</span>
         </div>
         <div class="p-mat-list">
-          ${
-            enrichedDomains.length
-              ? enrichedDomains
-                  .slice(0, 8)
-                  .map(
-                    (dom) => `
+          ${(() => {
+            if (!enrichedDomains.length) {
+              return '<div class="muted" style="font-size:13px;padding:10px 0;">No open domains match the focused target today.</div>';
+            }
+            const renderDomRow = (dom) => `
               <div class="p-row p-dom-row ${dom.matches.length ? 'is-priority-dom' : ''}">
                 <div class="p-dom-main">
                   <div class="p-row-title">${esc(dom.name)}</div>
@@ -1661,11 +1696,22 @@ function renderTodayView(container, account) {
                   }
                 </div>
                 <span class="p-badge">${esc(dom.domainType)}</span>
-              </div>`
-                  )
-                  .join('')
-              : '<div class="muted" style="font-size:13px;padding:10px 0;">No open domains match the focused target today.</div>'
-          }
+              </div>`;
+            const priorityDoms = enrichedDomains.filter((d) => d.matches.length > 0);
+            const otherDoms = enrichedDomains.filter((d) => d.matches.length === 0).slice(0, 8);
+            if (!priorityDoms.length) {
+              return otherDoms.map(renderDomRow).join('');
+            }
+            return (
+              priorityDoms.map(renderDomRow).join('') +
+              (otherDoms.length
+                ? `<details class="p-dom-collapse">
+                     <summary class="p-dom-toggle mono">Show all ${otherDoms.length} other open domain${otherDoms.length === 1 ? '' : 's'} ▾</summary>
+                     <div class="p-dom-collapse-body">${otherDoms.map(renderDomRow).join('')}</div>
+                   </details>`
+                : '')
+            );
+          })()}
         </div>
       </section>
     </div>
@@ -1849,6 +1895,16 @@ function renderPrefarmView(container, account) {
   const resinNeedPct = Math.min(100, (resinSummary.totalResin / resinMaxScale) * 100);
   const resinBudgetPct = Math.min(100, (patchCal.naturalResinToNext / resinMaxScale) * 100);
 
+  const allWeaponMetaSorted = getAllWeaponKeys()
+    .map((wk) => {
+      const wm = getWeaponMeta(wk);
+      return { key: wk, name: wm.name, rarity: wm.rarity || 4 };
+    })
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const weaponOptionsHtml = allWeaponMetaSorted
+    .map((wm) => `<option value="${esc(wm.key)}">${esc(wm.name)} (${wm.rarity}★)</option>`)
+    .join('');
+
   container.innerHTML = `
     <section class="p-panel p-pf-command p-pf-dispatch">
       <div class="p-pf-topbar">
@@ -1867,7 +1923,7 @@ function renderPrefarmView(container, account) {
           ${
             !readOnly && activeTab === 'queue'
               ? `<button type="button" class="p-btn p-btn-primary p-btn-sm" data-pf-toggle-add aria-expanded="${Boolean(state.prefarmAddOpen)}">${
-                  state.prefarmAddOpen ? 'Close' : '+ Add Character'
+                  state.prefarmAddOpen ? 'Close' : '+ Add Character / Weapon'
                 }</button>`
               : ''
           }
@@ -1903,10 +1959,20 @@ function renderPrefarmView(container, account) {
                </div>
                <div class="p-pf-flags">
                  <span class="p-badge mono ${moraStrategy.statusTone === 'coral' ? 'p-badge-coral' : moraStrategy.statusTone === 'gold' ? 'p-badge-amber' : 'p-badge-mint'}">${renderAssetIcon('materials', 'Mora', 'Mora', 'icon-xs')} ${esc(moraStrategy.badgeText)}</span>
+                 ${(() => {
+                   const orePool = sharedPool.find((i) => i.key === 'MysticEnhancementOre');
+                   const oreBag = Number(account.inventory?.MysticEnhancementOre?.count ?? 0);
+                   const solventBag = Number(account.inventory?.DreamSolvent?.count ?? 0);
+                   const oreHtml = orePool
+                     ? `<span class="p-badge mono ${orePool.deficit > 0 ? 'p-badge-coral' : 'p-badge-mint'}">${renderAssetIcon('materials', 'MysticEnhancementOre', 'Mystic Enhancement Ore', 'icon-xs')} ${orePool.deficit > 0 ? `-${orePool.deficit.toLocaleString()} Ore` : `${oreBag.toLocaleString()} Ore ✓`}</span>`
+                     : '';
+                   const solvHtml = `<span class="p-badge mono ${solventBag < 5 ? 'p-badge-amber' : ''}">${renderAssetIcon('materials', 'DreamSolvent', 'Dream Solvent', 'icon-xs')} ${solventBag} Solvent</span>`;
+                   return oreHtml + solvHtml;
+                 })()}
                  ${weeklyGates
                    .map(
                      (t) =>
-                       `<span class="p-badge mono p-cond-warn">${esc(getCharacterMeta(t.characterKey).name)} · ~${t.tel.weeklyWeeks}w Weekly</span>`
+                       `<span class="p-badge mono p-cond-warn">${esc(t.isWeaponOnly ? (getWeaponMeta(t.weaponKey)?.name || t.weaponKey) : getCharacterMeta(t.characterKey).name)} · ~${t.tel.weeklyWeeks}w Weekly</span>`
                    )
                    .join('')}
                </div>
@@ -1920,8 +1986,16 @@ function renderPrefarmView(container, account) {
                <span class="p-pf-acc-tag mono">ACCESSION № ${String(targetsWithTel.length + 1).padStart(2, '0')}</span>
                <label class="proto-field p-pf-field-char">
                  <span>Character</span>
-                 <select name="characterKey" class="proto-select" required>
+                 <select name="characterKey" class="proto-select">
+                   <option value="__WEAPON_ONLY__">— Standalone Weapon Only —</option>
                    ${allCharKeys.map((k) => `<option value="${esc(k)}">${esc(getCharacterMeta(k).name)}</option>`).join('')}
+                 </select>
+               </label>
+               <label class="proto-field p-pf-field-char">
+                 <span>Paired / Target Weapon (1→90)</span>
+                 <select name="weaponKey" class="proto-select">
+                   <option value="">— None / Equipped —</option>
+                   ${weaponOptionsHtml}
                  </select>
                </label>
                <label class="proto-field p-pf-field-sm">
@@ -1989,7 +2063,18 @@ function renderPrefarmView(container, account) {
                                    : ''
                                }
                              </div>
-                             <span class="p-ink-stamp-sm ${slipStamp.cls}">${esc(slipStamp.text)}</span>
+                             <div class="p-pf-slip-head-right">
+                               <span class="p-ink-stamp-sm ${slipStamp.cls}">${esc(slipStamp.text)}</span>
+                               ${
+                                 !readOnly
+                                   ? `<div class="p-pf-actions">
+                                        <button type="button" class="p-btn p-btn-outline p-btn-xs" data-p-pf-move="up" data-p-pf-id="${esc(t.id)}" ${idx === 0 ? 'disabled' : ''} aria-label="Move ${esc(cm.name)} up">↑</button>
+                                        <button type="button" class="p-btn p-btn-outline p-btn-xs" data-p-pf-move="down" data-p-pf-id="${esc(t.id)}" ${idx === queue.length - 1 ? 'disabled' : ''} aria-label="Move ${esc(cm.name)} down">↓</button>
+                                        <button type="button" class="p-btn p-btn-outline p-btn-xs text-coral" data-p-pf-del="${esc(t.id)}" aria-label="Remove ${esc(cm.name)}">×</button>
+                                      </div>`
+                                   : ''
+                               }
+                             </div>
                            </div>
                            <div class="p-pf-card-main">
                              <div class="p-pf-id">
@@ -2002,7 +2087,22 @@ function renderPrefarmView(container, account) {
                                  </div>
                                  <div class="p-pf-sub-pills">
                                    <span class="p-pf-eta mono">${esc(t.tel.etaLabel)}</span>
-                                   <button type="button" class="p-xref-link" data-p-open-char="${esc(t.characterKey)}">→ Dossier</button>
+                                   ${!t.isWeaponOnly ? `<button type="button" class="p-xref-link" data-p-open-char="${esc(t.characterKey)}">→ Dossier</button>` : ''}
+                                   ${
+                                     !readOnly
+                                       ? `<select class="proto-select p-pf-wep-select" data-pf-wep="${esc(t.id)}" aria-label="Paired Target Weapon (Lv.1 to 90)">
+                                            <option value="">+ Pair Weapon (1→90)</option>
+                                            ${allWeaponMetaSorted
+                                              .map(
+                                                (wm) =>
+                                                  `<option value="${esc(wm.key)}" ${t.weaponKey === wm.key ? 'selected' : ''}>⚔ ${esc(wm.name)} (${wm.rarity}★)</option>`
+                                              )
+                                              .join('')}
+                                          </select>`
+                                       : t.weaponKey
+                                         ? `<span class="p-badge mono">⚔ ${esc(getWeaponMeta(t.weaponKey).name)}</span>`
+                                         : ''
+                                   }
                                  </div>
                                </div>
                              </div>
@@ -2067,16 +2167,6 @@ function renderPrefarmView(container, account) {
                                  <span class="p-pf-station is-end ${t.pct >= 100 ? 'is-done' : ''}"><i></i><em class="mono">MAX</em></span>
                                </div>
                              </div>
-
-                             ${
-                               !readOnly
-                                 ? `<div class="p-pf-actions">
-                                      <button type="button" class="p-btn p-btn-outline p-btn-xs" data-p-pf-move="up" data-p-pf-id="${esc(t.id)}" ${idx === 0 ? 'disabled' : ''} aria-label="Move ${esc(cm.name)} up">↑</button>
-                                      <button type="button" class="p-btn p-btn-outline p-btn-xs" data-p-pf-move="down" data-p-pf-id="${esc(t.id)}" ${idx === queue.length - 1 ? 'disabled' : ''} aria-label="Move ${esc(cm.name)} down">↓</button>
-                                      <button type="button" class="p-btn p-btn-outline p-btn-xs text-coral" data-p-pf-del="${esc(t.id)}" aria-label="Remove ${esc(cm.name)}">×</button>
-                                    </div>`
-                                 : ''
-                             }
                            </div>
 
                            <div class="p-pf-mat-strip">
@@ -2257,26 +2347,48 @@ function renderPrefarmView(container, account) {
     if (readOnly) return;
     const fd = new FormData(e.target);
     const characterKey = fd.get('characterKey');
-    const existingChar = (account.characters || []).find((c) => c.key === characterKey);
+    const selectedWeaponKey = String(fd.get('weaponKey') || '').trim();
+    const isWeaponOnly = characterKey === '__WEAPON_ONLY__';
+    if (isWeaponOnly && !selectedWeaponKey) {
+      showToast('Select a Target Weapon for a standalone weapon entry.');
+      return;
+    }
+    const existingChar = !isWeaponOnly ? (account.characters || []).find((c) => c.key === characterKey) : null;
     const newItem = {
-      id: `pf_${characterKey}_${Date.now()}`,
-      characterKey,
+      id: `pf_${isWeaponOnly ? selectedWeaponKey : characterKey}_${Date.now()}`,
+      isWeaponOnly,
+      characterKey: isWeaponOnly ? '' : characterKey,
       tier: Number(fd.get('tier')) || 1,
-      currentLevel: existingChar?.level || 1,
-      targetLevel: Number(fd.get('targetLevel')) || 90,
+      currentLevel: isWeaponOnly ? 1 : existingChar?.level || 1,
+      targetLevel: isWeaponOnly ? 1 : Number(fd.get('targetLevel')) || 90,
       currentTalent: existingChar?.talent || { auto: 1, skill: 1, burst: 1 },
-      targetTalent: {
-        auto: Number(fd.get('tAuto')) || 6,
-        skill: Number(fd.get('tSkill')) || 9,
-        burst: Number(fd.get('tBurst')) || 9
-      },
-      weaponKey: existingChar?.equippedWeapon?.key || '',
-      weaponCurrentLevel: existingChar?.equippedWeapon?.level || 1,
+      targetTalent: isWeaponOnly
+        ? { auto: 1, skill: 1, burst: 1 }
+        : {
+            auto: Number(fd.get('tAuto')) || 6,
+            skill: Number(fd.get('tSkill')) || 9,
+            burst: Number(fd.get('tBurst')) || 9
+          },
+      weaponKey: selectedWeaponKey || existingChar?.equippedWeapon?.key || '',
+      weaponCurrentLevel: selectedWeaponKey ? 1 : existingChar?.equippedWeapon?.level || 1,
       weaponTargetLevel: 90
     };
     state.prefarmAddOpen = false;
     commitQueue([...(account.prefarmQueue || []), newItem], { animate: true });
-    showToast(`Added ${getCharacterMeta(characterKey).name} to Prefarm`);
+    showToast(`Added ${isWeaponOnly ? getWeaponMeta(selectedWeaponKey).name : getCharacterMeta(characterKey).name} to Prefarm`);
+  });
+
+  container.querySelectorAll('[data-pf-wep]').forEach((sel) => {
+    sel.addEventListener('change', () => {
+      if (readOnly) return;
+      const id = sel.dataset.pfWep;
+      const wk = sel.value || '';
+      const nextQueue = (account.prefarmQueue || []).map((item) =>
+        item.id === id ? { ...item, weaponKey: wk, weaponCurrentLevel: 1, weaponTargetLevel: 90 } : item
+      );
+      commitQueue(nextQueue, { animate: false });
+      showToast(wk ? `Paired ${getWeaponMeta(wk).name} (Lv.1→90)` : 'Cleared paired weapon');
+    });
   });
 
   container.querySelectorAll('[data-p-pf-move]').forEach((btn) => {
@@ -2480,7 +2592,7 @@ function renderRosterView(container, account) {
       });
     }
 
-    container.innerHTML = `
+  container.innerHTML = `
       <div class="p-toolbar">
         <button type="button" id="p-back-roster" class="p-btn p-btn-outline p-btn-sm">← All Characters</button>
         <span class="muted">${esc(char.meta.name)} · ${esc(char.meta.element)} · ${esc(char.meta.weaponType)} · ${char.meta.rarity}★</span>
@@ -2603,10 +2715,10 @@ function renderRosterView(container, account) {
                 if (!art) return `<div class="p-art-slot muted">${slot}</div>`;
                 const icon = getArtifactIcon(art.setKey, art.slotKey);
                 return `
-                  <div class="p-art-slot">
+                  <div class="p-art-slot" title="${esc(formatStatKey(art.mainStatKey))}">
                     ${icon ? `<img src="${icon}" alt="${esc(slot)}" />` : ''}
                     <span class="mono text-gold">+${art.level ?? 20}</span>
-                    <span>${esc(formatStatKey(art.mainStatKey))}</span>
+                    <span class="p-art-main-lbl">${esc(formatShortStatKey(art.mainStatKey))}</span>
                   </div>`;
               })
               .join('')}
@@ -3196,15 +3308,41 @@ function renderRosterView(container, account) {
 
     grid.innerHTML = filtered.length
       ? filtered
-          .map((c) => {
+          .map((c, idx) => {
             const elAttr = String(c.meta.element || '').toLowerCase();
             const isTarget = c.status === 'Active Prefarm' || prefarmSet.has(c.key);
+            const tal = c.talent
+              ? [c.talent.auto || 1, c.talent.skill || 1, c.talent.burst || 1]
+              : Array.isArray(c.talents)
+                ? c.talents
+                : [1, 1, 1];
+            const isCrowned = c.owned && tal.some((v) => Number(v) >= 10);
+            const isBuilt = c.owned && Number(c.level || 0) >= 80 && (c.equippedArtifacts || []).length >= 4 && Boolean(c.equippedWeapon);
+            const isInStorage = c.owned && (Number(c.level || 0) <= 40 || (!c.equippedWeapon && !(c.equippedArtifacts || []).length));
+            const frameCode = `${String(idx + 1).padStart(2, '0')}A`;
+            const wearTag = isTarget
+              ? '<span class="p-char-wear-tag is-mint mono">PREFARM</span>'
+              : isCrowned
+                ? '<span class="p-char-wear-tag is-gold mono">CROWNED</span>'
+                : isBuilt
+                  ? '<span class="p-char-wear-tag is-mint mono">READY</span>'
+                  : isInStorage
+                    ? '<span class="p-char-wear-tag is-storage mono">IN STORAGE</span>'
+                    : '';
+            const overprintStamp = isInStorage
+              ? '<span class="p-overprint-stamp is-storage mono" aria-hidden="true">IN STORAGE</span>'
+              : '';
             return `
-            <button type="button" class="p-char-tile ${c.owned ? '' : 'is-unowned'}" data-el="${esc(elAttr)}" data-rarity="${c.meta.rarity || 4}" data-p-char="${esc(c.key)}">
-              ${isTarget ? '<span class="p-badge p-badge-mint" style="position:absolute;top:8px;right:8px;font-size:12px;padding:1px 7px;">Target</span>' : ''}
+            <button type="button" class="p-char-tile p-char-accession ${c.owned ? '' : 'is-unowned'} ${isInStorage ? 'is-in-storage' : ''}" data-el="${esc(elAttr)}" data-rarity="${c.meta.rarity || 4}" data-p-char="${esc(c.key)}">
+              ${c.owned ? `<span class="p-char-scale-ghost mono" aria-hidden="true">${c.level || 1}</span>` : ''}
+              ${overprintStamp}
+              <div class="p-char-acc-top mono">
+                <span class="p-char-frame-idx">${frameCode}</span>
+                ${!isInStorage ? wearTag : ''}
+              </div>
               ${renderAssetIcon('characters', c.key, c.meta.name, '')}
               <span class="p-char-name">${esc(c.meta.name)}</span>
-              <span class="p-char-sub mono">${c.owned ? `Lv.${c.level || 1} · C${c.constellation || 0}` : 'Unowned'}</span>
+              <span class="p-char-sub mono">${c.owned ? `LV.${c.level || 1} · C${c.constellation || 0}` : 'UNOWNED'}</span>
             </button>`;
           })
           .join('')
@@ -3260,9 +3398,10 @@ function renderRosterView(container, account) {
       renderRosterCards();
     });
   });
+  const debouncedRosterRender = debounce(renderRosterCards, 110);
   document.getElementById('p-roster-search')?.addEventListener('input', (e) => {
     state.rosterSearch = e.target.value;
-    renderRosterCards();
+    debouncedRosterRender();
   });
 }
 
@@ -3278,6 +3417,11 @@ async function openCharacterWeaponRankingModal({ char, staticProfile, sandboxCtx
   const titleEl = document.getElementById('proto-weapon-title');
   const bodyEl = document.getElementById('proto-weapon-body');
   if (!modal || !bodyEl) return;
+  modal.classList.remove('is-file-drawer');
+  if (modal._drawerKeyHandler) {
+    document.removeEventListener('keydown', modal._drawerKeyHandler);
+    modal._drawerKeyHandler = null;
+  }
 
   const weaponsIndex = getWeaponsIndex();
   const ownedWeapons = account?.weapons || [];
@@ -3435,126 +3579,508 @@ async function openCharacterWeaponRankingModal({ char, staticProfile, sandboxCtx
   renderRankingList();
 }
 
-async function openWeaponInspector(w, triggerEl = null, onBack = null) {
+const FISHING_WEAPON_KEYS = new Set(['TheCatch', 'FleuveCendreFerryman', 'EndOfTheLine']);
+
+function formatAcquisitionLabel(acq, key, rarity) {
+  if (FISHING_WEAPON_KEYS.has(key)) return 'Fishing';
+  if (acq === 'limited_5' || acq === 'limited_4') return 'Event Wish';
+  if (acq === 'gacha_4') return 'Standard';
+  if (acq === 'bp') return 'Battle Pass';
+  if (acq === 'event_limited') return 'Event';
+  if (acq === 'starglitter') return 'Starglitter';
+  if (acq === 'platform_exclusive') return 'Platform Exclusive';
+  if (acq === 'f2p_craft_fish') return Number(rarity) === 3 ? 'Standard' : 'Craftable';
+  return '';
+}
+
+function renderRefinementPips(refinement = 1) {
+  const r = Math.max(1, Math.min(5, Number(refinement) || 1));
+  return `<span class="p-ref-pips" aria-label="Refinement ${r} of 5" title="Refinement R${r}">${[1, 2, 3, 4, 5]
+    .map((i) => `<i class="p-ref-pip ${i <= r ? 'is-on' : ''}"></i>`)
+    .join('')}</span>`;
+}
+
+const CLASS_SHORT_CODES = {
+  Sword: 'SWD',
+  Claymore: 'CLY',
+  Polearm: 'POL',
+  Bow: 'BOW',
+  Catalyst: 'CAT'
+};
+const CLASS_ORDER = ['Sword', 'Claymore', 'Polearm', 'Bow', 'Catalyst'];
+const CLASS_PLURAL = {
+  Sword: 'SWORDS',
+  Claymore: 'CLAYMORES',
+  Polearm: 'POLEARMS',
+  Bow: 'BOWS',
+  Catalyst: 'CATALYSTS'
+};
+
+async function openWeaponInspector(w, triggerEl = null, onBack = null, opts = null) {
   const modal = document.getElementById('proto-weapon-modal');
   const titleEl = document.getElementById('proto-weapon-title');
   const bodyEl = document.getElementById('proto-weapon-body');
   if (!modal || !bodyEl) return;
 
+  const isDrawer = Boolean(opts?.drawer);
+  modal.classList.toggle('is-file-drawer', isDrawer);
+  modal._onCloseHook = typeof opts?.onClose === 'function' ? opts.onClose : null;
+  if (modal._drawerKeyHandler) {
+    document.removeEventListener('keydown', modal._drawerKeyHandler);
+    modal._drawerKeyHandler = null;
+  }
+
+  const drawerList = isDrawer && Array.isArray(opts?.list) ? opts.list : null;
+  const drawerIdx = drawerList ? Math.max(0, Math.min(drawerList.length - 1, Number(opts?.index) || 0)) : -1;
+
   const meta = getWeaponMeta(w.key);
+  const wepIdx = getWeaponsIndex();
+  const normKey = normalizeAssetKey(w.key);
+  const idxList = Array.isArray(wepIdx) ? wepIdx : Array.isArray(wepIdx?.weapons) ? wepIdx.weapons : [];
+  const idxEntry =
+    idxList.find((x) => x.key === w.key || normalizeAssetKey(x.key) === normKey) ||
+    (!Array.isArray(wepIdx) ? wepIdx?.[w.key] : null) ||
+    null;
   if (titleEl) titleEl.textContent = meta.name || w.key;
-  modal.querySelector('.p-modal')?.classList.add('is-compact');
+  modal.querySelector('.p-modal')?.classList.remove('is-compact');
   const isOwned = w.owned !== false;
   const ownedRef = Math.max(1, Math.min(5, Number(w.refinement) || 1));
   let activeRef = ownedRef;
 
-  const renderWeaponModalBody = (stats, loading = false) => {
+  const stepDrawerFile = (delta, focusSelector = '') => {
+    if (!drawerList || drawerList.length <= 1) return;
+    const nextIdx = (drawerIdx + delta + drawerList.length) % drawerList.length;
+    opts?.onSelectIndex?.(nextIdx);
+    openWeaponInspector(drawerList[nextIdx], triggerEl, null, {
+      ...opts,
+      index: nextIdx,
+      focusSelector
+    });
+  };
+
+  if (isDrawer && drawerList && drawerList.length > 1) {
+    modal._drawerKeyHandler = (e) => {
+      if (modal.hidden) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        stepDrawerFile(-1, '#p-drawer-prev');
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        stepDrawerFile(1, '#p-drawer-next');
+      }
+    };
+    document.addEventListener('keydown', modal._drawerKeyHandler);
+  }
+
+  const renderWeaponModalBody = (stats, loading = false, restoreFocusSel = '') => {
     if (loading) {
-      bodyEl.innerHTML = '<div class="muted">Loading weapon stats &amp; lore...</div>';
+      bodyEl.innerHTML = '<div class="muted">Loading weapon provenance &amp; stats...</div>';
       return;
     }
-    if (!stats) {
-      bodyEl.innerHTML = '<div class="muted">Weapon stats unavailable offline.</div>';
-      return;
-    }
-    const lv80 = stats.lv80;
-    const lv90 = stats.lv90;
+    const lv80 = stats?.lv80 || null;
+    const lv90 = stats?.lv90 || null;
     const ownedLv = Number(w.level || 0);
     const showUpgradeSplit = isOwned && ownedLv > 0 && ownedLv < 90;
-    const upgrades = stats.passiveUpgrades || [];
-    const passiveText = upgrades[activeRef - 1] || stats.passiveDesc || '';
+    const upgrades = stats?.passiveUpgrades || [];
+    const passiveText = upgrades[activeRef - 1] || stats?.passiveDesc || '';
     const hasReactionBuff = /(?:Vaporize|Melt|Overloaded|Burgeon|Burning|Electro-Charged|Superconduct|Aggravate|Quicken|Hyperbloom|Bloom|Spread|Swirl|Crystallize|Frozen|Shatter|Lunar-|Stellar|Hexerei|Witch's\s*Homework|Moonsign|Nightsoul|Elemental\s+Reaction)/i.test(
       passiveText
     );
-    const lv90Line = lv90?.atk ? `${lv90.atk} ATK · ${formatWeaponSubstat(lv90.subKey, lv90.subVal)}` : '—';
-    const lv80Line = lv80?.atk ? `${lv80.atk} ATK · ${formatWeaponSubstat(lv80.subKey, lv80.subVal)}` : '—';
+    const fallbackAtk = idxEntry?.baseAtk90 ? Math.round(idxEntry.baseAtk90) : null;
+    const fallbackSub = idxEntry?.substatKey
+      ? formatWeaponSubstat(idxEntry.substatKey, idxEntry.substatVal90)
+      : idxEntry?.subStat
+        ? formatWeaponSubstat(idxEntry.subStat, idxEntry.subVal90)
+        : '';
+    const lv90Line = lv90?.atk
+      ? `${lv90.atk} ATK · ${formatWeaponSubstat(lv90.subKey, lv90.subVal)}`
+      : fallbackAtk
+        ? `${fallbackAtk} ATK${fallbackSub ? ` · ${fallbackSub}` : ''}`
+        : '';
+    const lv80Line = lv80?.atk ? `${lv80.atk} ATK · ${formatWeaponSubstat(lv80.subKey, lv80.subVal)}` : '';
+    const investVal = isOwned ? `Lv.${ownedLv || 1} · R${ownedRef}` : '';
 
+    const custodyHtml = isOwned
+      ? w.location
+        ? `<button type="button" class="p-drawer-holder-link" data-p-drawer-char="${esc(w.location)}">Held by ${esc(getCharacterMeta(w.location).name)} →</button>`
+        : '<span class="p-vault-tag is-vault mono">IN VAULT</span>'
+      : '';
+    const originParts = [idxEntry?.originRegion, idxEntry?.originDomain].filter(Boolean);
+    const originVal = originParts.join(' · ');
+    const acqVal = formatAcquisitionLabel(idxEntry?.acquisition, w.key, meta.rarity || idxEntry?.rarity);
+    const classVal = `${meta.weaponType || idxEntry?.weaponType || ''} · ${meta.rarity || idxEntry?.rarity || 4}★`;
+    const catalogId = idxEntry?.id || meta?.id || '';
+
+    // Sibling owned copies in account (for duplicate weapons like Favonius/Sacrificial)
+    const allOwnedPool = Array.isArray(opts?.allOwned) ? opts.allOwned : getActiveAccount()?.weapons || [];
+    const siblings = isOwned
+      ? allOwnedPool
+          .map((ow) => ({ ow, listIdx: drawerList ? drawerList.indexOf(ow) : -1 }))
+          .filter(({ ow }) => ow.key === w.key && ow !== w)
+      : [];
+    const MAX_VISIBLE_SIB_CHIPS = 3;
+    const renderSiblingsInner = (expanded) => {
+      if (!siblings.length) return '';
+      const spareVaultCount = siblings.filter(({ ow }) => !ow.location).length;
+      const equippedEntries = siblings
+        .filter(({ ow }) => Boolean(ow.location))
+        .map(({ ow, listIdx }) => ({
+          isVault: false,
+          count: 1,
+          level: Number(ow.level) || 1,
+          refinement: Number(ow.refinement) || 1,
+          locName: getCharacterMeta(ow.location).name,
+          listIdx
+        }))
+        .sort((a, b) => b.level - a.level || b.refinement - a.refinement || a.locName.localeCompare(b.locName));
+
+      const vaultMap = new Map();
+      siblings
+        .filter(({ ow }) => !ow.location)
+        .sort((a, b) => (Number(b.ow.level) || 1) - (Number(a.ow.level) || 1) || (Number(b.ow.refinement) || 1) - (Number(a.ow.refinement) || 1))
+        .forEach(({ ow, listIdx }) => {
+          const level = Number(ow.level) || 1;
+          const refinement = Number(ow.refinement) || 1;
+          const key = `${level}:${refinement}`;
+          const existing = vaultMap.get(key);
+          if (existing) {
+            existing.count += 1;
+            if (existing.listIdx < 0 && listIdx >= 0) existing.listIdx = listIdx;
+          } else {
+            vaultMap.set(key, { isVault: true, count: 1, level, refinement, locName: 'In Vault', listIdx });
+          }
+        });
+
+      const grouped = [...equippedEntries, ...vaultMap.values()];
+      const canCollapse = grouped.length > MAX_VISIBLE_SIB_CHIPS;
+      const visible = canCollapse && !expanded ? grouped.slice(0, MAX_VISIBLE_SIB_CHIPS) : grouped;
+      const hiddenCount = grouped.length - visible.length;
+      const headlineTxt = spareVaultCount > 0 ? `${spareVaultCount} spare in Vault` : 'All other copies equipped';
+
+      const chipsHtml = visible
+        .map((g) => {
+          const prefix = g.count > 1 ? `${g.count}× ` : '';
+          const label = `${prefix}Lv.${g.level} · R${g.refinement} · ${g.locName}`;
+          const cls = `p-sibling-chip mono${g.count > 1 ? ' is-grouped' : ''}`;
+          return g.listIdx >= 0
+            ? `<button type="button" class="${cls}" data-p-sib-idx="${g.listIdx}">${esc(label)} →</button>`
+            : `<span class="${cls}">${esc(label)}</span>`;
+        })
+        .join('');
+
+      const toggleHtml = canCollapse
+        ? `<button type="button" class="p-sibling-toggle mono" data-p-sib-toggle="${expanded ? '0' : '1'}">${expanded ? 'Show less' : `See all (+${hiddenCount} more)`}</button>`
+        : '';
+
+      return `
+        <div class="p-siblings-headline mono${spareVaultCount > 0 ? ' has-spare' : ''}">${esc(headlineTxt)}</div>
+        <div class="p-drawer-siblings">${chipsHtml}${toggleHtml}</div>
+      `;
+    };
+    const siblingsHtml = siblings.length
+      ? `<div class="p-drawer-siblings-wrap" data-p-sib-wrap>${renderSiblingsInner(false)}</div>`
+      : '';
+
+    const ledgerRows = [
+      custodyHtml ? ['Custody', custodyHtml, false] : null,
+      investVal ? ['Investment', esc(investVal), true] : null,
+      lv90Line ? ['Lv.90 Stats', esc(lv90Line), true] : null,
+      showUpgradeSplit && lv80Line ? ['Lv.80 Cap', esc(lv80Line), true] : null,
+      siblingsHtml ? ['Other Copies', siblingsHtml, false] : null,
+      originVal ? ['Origin', esc(originVal), false] : null,
+      acqVal ? ['Acquisition', esc(acqVal), false] : null,
+      classVal ? ['Class', esc(classVal), true] : null,
+      catalogId ? ['Catalog №', esc(String(catalogId)), true] : null
+    ].filter(Boolean);
+
+    const customNote = w.note ? String(w.note).trim() : '';
+
+    const drawerNavHtml =
+      isDrawer && drawerList && drawerList.length > 1
+        ? `<div class="p-drawer-nav mono">
+             <span class="p-drawer-file-id" aria-live="polite">FILE ${String(drawerIdx + 1).padStart(2, '0')} / ${String(drawerList.length).padStart(2, '0')} · ← / →</span>
+             <div class="p-filter-pills" role="group" aria-label="Step through Armory files">
+               <button type="button" class="p-pill-btn mono" id="p-drawer-prev" title="Previous file (Left Arrow)">← PREV</button>
+               <button type="button" class="p-pill-btn mono" id="p-drawer-next" title="Next file (Right Arrow)">NEXT →</button>
+             </div>
+           </div>`
+        : '';
+
+    const isOwnedR5 = isOwned && ownedRef >= 5;
+
+    if (isMobileAppMode()) {
+      const mobileProvRows = [
+        originVal ? ['Origin', esc(originVal)] : null,
+        acqVal ? ['Acquisition', esc(acqVal)] : null,
+        classVal ? ['Class', esc(classVal)] : null,
+        catalogId ? ['Catalog №', esc(String(catalogId))] : null
+      ].filter(Boolean);
+
+      bodyEl.innerHTML = `
+        ${
+          onBack
+            ? `<div style="margin-bottom:10px;">
+                 <button type="button" class="p-btn p-btn-ghost p-btn-sm" id="p-wep-back-rank">← Back to Weapon Rankings</button>
+               </div>`
+            : ''
+        }
+        <section class="m-wep-sheet-hero">
+          <div class="m-wep-sheet-icon" data-rarity="${meta.rarity || 4}">
+            ${renderAssetIcon('weapons', w.key, meta.name, 'icon-md')}
+          </div>
+          <div style="min-width:0;flex:1;display:flex;flex-direction:column;gap:4px;">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="p-wep-star-slab mono" data-rarity="${meta.rarity || 4}">${meta.rarity || 4}★</span>
+              ${investVal ? `<span class="mono" style="font-size:12.5px;font-weight:700;color:var(--p-text);">${esc(investVal)}</span>` : `<span class="mono muted" style="font-size:11.5px;">ARCHIVE</span>`}
+              ${isOwnedR5 ? '<span class="p-badge mono" style="color:var(--p-gold);">R5 MAX</span>' : ''}
+            </div>
+            ${lv90Line ? `<div class="mono" style="font-size:13px;color:var(--p-accent);font-weight:600;">${esc(lv90Line)}</div>` : ''}
+            ${custodyHtml ? `<div style="margin-top:2px;">${custodyHtml}</div>` : ''}
+          </div>
+        </section>
+
+        ${
+          upgrades.length > 1
+            ? `<div class="m-segmented" role="group" aria-label="Refinement Rank" style="margin:12px 0 10px;">
+                 ${upgrades
+                   .map((_, idx) => {
+                     const r = idx + 1;
+                     const isActive = activeRef === r;
+                     return `<button type="button" class="m-seg-btn mono ${isActive ? 'active' : ''}" data-p-wref="${r}" aria-pressed="${isActive}">R${r}</button>`;
+                   })
+                   .join('')}
+               </div>`
+            : ''
+        }
+
+        ${
+          stats && (stats.passiveName || passiveText)
+            ? `<section class="m-card" style="margin-top:10px;">
+                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                   <strong class="text-gold" style="font-size:14px;">${esc(stats.passiveName || 'Weapon Passive')}</strong>
+                   ${hasReactionBuff ? '<span class="p-stamp p-stamp-mint mono">REACTION</span>' : ''}
+                 </div>
+                 <p class="p-kit-desc" style="margin:0;font-size:13px;line-height:1.5;">${formatGenshinRichText(passiveText)}</p>
+               </section>`
+            : ''
+        }
+
+        ${
+          siblingsHtml
+            ? `<section class="m-card" style="margin-top:10px;">
+                 <div class="mono muted" style="font-size:10.5px;margin-bottom:6px;">OTHER COPIES</div>
+                 ${siblingsHtml}
+               </section>`
+            : ''
+        }
+
+        ${
+          mobileProvRows.length
+            ? `<section class="m-wep-prov-grid" style="margin-top:10px;">
+                 ${mobileProvRows
+                   .map(
+                     ([lbl, val]) => `
+                     <div class="m-wep-prov-cell">
+                       <span class="mono muted" style="font-size:10px;text-transform:uppercase;">${lbl}</span>
+                       <strong style="font-size:12.5px;color:var(--p-text);">${val}</strong>
+                     </div>`
+                   )
+                   .join('')}
+               </section>`
+            : ''
+        }
+
+        ${
+          stats?.description
+            ? `<p class="muted" style="font-size:12px;line-height:1.48;margin:12px 2px 4px;font-style:italic;">${formatGenshinRichText(stats.description)}</p>`
+            : ''
+        }
+
+        ${
+          isDrawer && drawerList && drawerList.length > 1
+            ? `<div class="m-wep-pager mono" style="margin-top:12px;">
+                 <button type="button" class="p-btn p-btn-outline p-btn-sm mono" id="p-drawer-prev">← Prev</button>
+                 <span class="muted" aria-live="polite">${drawerIdx + 1} / ${drawerList.length}</span>
+                 <button type="button" class="p-btn p-btn-outline p-btn-sm mono" id="p-drawer-next">Next →</button>
+               </div>`
+            : ''
+        }
+      `;
+      bodyEl.scrollTop = 0;
+    } else {
     bodyEl.innerHTML = `
+      ${drawerNavHtml}
       ${
         onBack
-          ? `<div>
+          ? `<div style="margin-bottom:10px;">
                <button type="button" class="p-btn p-btn-ghost p-btn-sm" id="p-wep-back-rank">← Back to Weapon Rankings</button>
              </div>`
           : ''
       }
-      <div class="p-wep-hero">
-        <div class="p-row-left">
-          ${renderAssetIcon('weapons', w.key, meta.name, 'icon-md')}
-          <div>
-            <div class="p-row-title">${esc(meta.weaponType)} · <span class="mono text-gold">${meta.rarity || 4}★</span> · ${
-              isOwned
-                ? `<span class="mono">Lv.${ownedLv || 1} R${ownedRef}</span>`
-                : '<span class="muted">Catalog Preview</span>'
-            }</div>
-            <div class="p-row-sub">${
-              isOwned
-                ? w.location
-                  ? `Held by ${esc(getCharacterMeta(w.location).name)}`
-                  : 'Unassigned in Armory'
-                : 'Unowned · Lv.90 Max Projection'
-            }</div>
+      <div class="p-rom-split">
+        <dl class="p-rom-ledger">
+          ${ledgerRows
+            .map(
+              ([lbl, val, isMono]) => `
+              <div class="p-rom-row">
+                <dt>${lbl}</dt>
+                <dd class="${isMono ? 'mono' : ''}">${val}</dd>
+              </div>`
+            )
+            .join('')}
+        </dl>
+
+        <div class="p-rom-specimen-col">
+          <div class="p-rom-specimen-bar mono" data-rarity="${meta.rarity || 4}">
+            <span>${catalogId ? `FIG. ${esc(catalogId)}` : 'SPECIMEN'}</span>
+            <span>${esc((meta.type || 'WEAPON').toUpperCase())}</span>
           </div>
-        </div>
-        <div class="p-wep-hero-stat">
-          <span class="p-control-label">Lv.90 Max</span>
-          <strong class="mono text-gold">${esc(lv90Line)}</strong>
+          <div class="p-rom-specimen-plate" data-rarity="${meta.rarity || 4}" data-weapon-type="${esc(meta.type || '')}">
+            <span class="p-rom-attached-stamp mono" aria-hidden="true">SPECIMEN ATTACHED</span>
+            <span class="p-crop p-crop-tl" aria-hidden="true">+</span>
+            <span class="p-crop p-crop-tr" aria-hidden="true">+</span>
+            <span class="p-crop p-crop-bl" aria-hidden="true">+</span>
+            <span class="p-crop p-crop-br" aria-hidden="true">+</span>
+            <div class="p-rom-specimen-stage">
+              ${renderWeaponSplash(w.key, meta.name, 'p-rom-specimen-splash', meta.type || '')}
+              <span class="p-rom-contact-shadow" aria-hidden="true"></span>
+            </div>
+            ${FISHING_WEAPON_KEYS.has(w.key) ? '<span class="p-overprint-stamp is-fishing is-modal-stamp mono" aria-hidden="true">FISHING</span>' : isOwnedR5 ? '<span class="p-overprint-stamp is-r5 is-modal-stamp mono" aria-hidden="true">R5 MAX</span>' : ''}
+            <div class="p-rom-ruler mono" aria-hidden="true">
+              <span>0</span><span>10</span><span>20</span><span>30mm</span>
+            </div>
+          </div>
+          ${
+            upgrades.length > 1
+              ? `<div class="p-filter-pills p-rom-ref-strip" role="group" aria-label="Refinement Rank">
+                   ${upgrades
+                     .map((_, idx) => {
+                       const r = idx + 1;
+                       const isActive = activeRef === r;
+                       const isOwnedRank = isOwned && ownedRef === r;
+                       return `<button type="button" class="p-pill-btn mono ${isActive ? 'active' : ''} ${isOwnedRank ? 'is-owned-rank' : ''}" data-p-wref="${r}" aria-pressed="${isActive}" title="${isOwnedRank ? 'Owned Refinement Rank' : `Preview R${r}`}">R${r}</button>`;
+                     })
+                     .join('')}
+                 </div>`
+              : ''
+          }
         </div>
       </div>
 
       ${
-        showUpgradeSplit
-          ? `<div class="p-wep-scale-grid">
-               <div class="p-wep-scale-box">
-                 <span class="p-row-sub">Lv.80 Milestone</span>
-                 <strong class="mono">${esc(lv80Line)}</strong>
+        stats && (stats.passiveName || passiveText)
+          ? `<section class="p-rom-passive-band">
+               <div class="p-rom-band-lbl mono">PASSIVE</div>
+               <div class="p-rom-band-body">
+                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                   <strong class="text-gold" style="font-size:14.5px;">${esc(stats.passiveName || 'Weapon Passive')}</strong>
+                   ${hasReactionBuff ? '<span class="p-stamp p-stamp-mint mono">REACTION BUFF</span>' : ''}
+                 </div>
+                 <p class="p-kit-desc">${formatGenshinRichText(passiveText)}</p>
                </div>
-               <div class="p-wep-scale-box is-max">
-                 <span class="p-row-sub">Lv.90 Max</span>
-                 <strong class="mono text-gold">${esc(lv90Line)}</strong>
-               </div>
-             </div>`
-          : ''
+             </section>`
+          : !stats
+            ? `<section class="p-rom-passive-band">
+                 <div class="p-rom-band-lbl mono">PASSIVE</div>
+                 <div class="p-rom-band-body muted" style="font-size:13px;">Live passive &amp; lore unavailable offline — showing local provenance &amp; Lv.90 stats from catalog index.</div>
+               </section>`
+            : ''
       }
 
       ${
-        stats.passiveName || passiveText
-          ? `<section class="p-wep-passive">
-               <div class="p-wep-passive-head">
-                 <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                   <strong class="text-gold" style="font-size:14.5px;">${esc(stats.passiveName || 'Weapon Passive')}</strong>
-                   ${hasReactionBuff ? '<span class="p-badge mono p-badge-rxn">Reaction Buff</span>' : ''}
-                 </div>
-                 ${
-                   upgrades.length > 1
-                     ? `<div class="p-filter-pills" role="group" aria-label="Refinement Rank">
-                          ${upgrades
-                            .map((_, idx) => {
-                              const r = idx + 1;
-                              const isActive = activeRef === r;
-                              const showActiveTag = isOwned && ownedRef === r;
-                              return `<button type="button" class="p-pill-btn mono ${isActive ? 'active' : ''}" data-p-wref="${r}" aria-pressed="${isActive}">R${r}${showActiveTag ? ' · Active' : ''}</button>`;
-                            })
-                            .join('')}
-                        </div>`
-                     : ''
-                 }
-               </div>
-               <p class="p-kit-desc">${formatGenshinRichText(passiveText)}</p>
-             </section>`
+        stats?.description
+          ? `<div class="p-rom-marginalia">${formatGenshinRichText(stats.description)}</div>`
           : ''
       }
-
-      ${stats.description ? `<div class="p-wep-lore"><p>${formatGenshinRichText(stats.description)}</p></div>` : ''}
+      ${
+        customNote
+          ? `<div class="p-rom-marginalia">${esc(customNote)}</div>`
+          : ''
+      }
     `;
+    }
+
+    // Interactive vitrine specimen tilt & museum-glass specular reflection
+    const plateEl = bodyEl.querySelector('.p-rom-specimen-plate');
+    if (plateEl && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let rafId = 0;
+      plateEl.addEventListener('pointermove', (ev) => {
+        if (ev.pointerType === 'touch') return;
+        const rect = plateEl.getBoundingClientRect();
+        const nx = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
+        const ny = ((ev.clientY - rect.top) / rect.height) * 2 - 1;
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(() => {
+          plateEl.style.setProperty('--rx', `${(-ny * 6.5).toFixed(2)}deg`);
+          plateEl.style.setProperty('--ry', `${(nx * 7.5).toFixed(2)}deg`);
+          plateEl.style.setProperty('--sx', `${(-nx * 6).toFixed(1)}px`);
+          plateEl.style.setProperty('--mx', `${(((nx + 1) / 2) * 100).toFixed(1)}%`);
+          plateEl.style.setProperty('--my', `${(((ny + 1) / 2) * 100).toFixed(1)}%`);
+        });
+      });
+      plateEl.addEventListener('pointerleave', () => {
+        if (rafId) cancelAnimationFrame(rafId);
+        plateEl.style.setProperty('--rx', '0deg');
+        plateEl.style.setProperty('--ry', '0deg');
+        plateEl.style.setProperty('--sx', '0px');
+        plateEl.style.setProperty('--mx', '50%');
+        plateEl.style.setProperty('--my', '42%');
+      });
+    }
 
     bodyEl.querySelectorAll('[data-p-wref]').forEach((btn) => {
       btn.addEventListener('click', () => {
         activeRef = Number(btn.dataset.pWref) || 1;
-        renderWeaponModalBody(stats, false);
+        renderWeaponModalBody(stats, false, `[data-p-wref="${activeRef}"]`);
+        const nextPlate = bodyEl.querySelector('.p-rom-specimen-plate');
+        if (nextPlate) {
+          nextPlate.classList.add('is-ref-pulse');
+          setTimeout(() => nextPlate.classList.remove('is-ref-pulse'), 220);
+        }
       });
     });
     if (onBack) {
       document.getElementById('p-wep-back-rank')?.addEventListener('click', () => onBack());
+    }
+    document.getElementById('p-drawer-prev')?.addEventListener('click', () => stepDrawerFile(-1, '#p-drawer-prev'));
+    document.getElementById('p-drawer-next')?.addEventListener('click', () => stepDrawerFile(1, '#p-drawer-next'));
+    const bindSiblingHandlers = (scopeEl) => {
+      scopeEl.querySelectorAll('[data-p-sib-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextIdx = Number(btn.dataset.pSibIdx);
+          if (!drawerList || Number.isNaN(nextIdx) || nextIdx < 0 || nextIdx >= drawerList.length) return;
+          opts?.onSelectIndex?.(nextIdx);
+          openWeaponInspector(drawerList[nextIdx], triggerEl, null, {
+            ...opts,
+            index: nextIdx,
+            focusSelector: '#proto-close-weapon'
+          });
+        });
+      });
+      scopeEl.querySelectorAll('[data-p-sib-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const wrap = btn.closest('[data-p-sib-wrap]');
+          if (!wrap) return;
+          const nextExpanded = btn.dataset.pSibToggle === '1';
+          wrap.innerHTML = renderSiblingsInner(nextExpanded);
+          bindSiblingHandlers(wrap);
+        });
+      });
+    };
+    bindSiblingHandlers(bodyEl);
+    bodyEl.querySelector('[data-p-drawer-char]')?.addEventListener('click', (e) => {
+      const charKey = e.currentTarget.dataset.pDrawerChar;
+      modal._closeModal?.();
+      state.inspectedCharKey = charKey;
+      setActiveTab('roster');
+    });
+
+    const targetFocusSel = restoreFocusSel || opts?.focusSelector || '';
+    if (targetFocusSel && !modal.hidden) {
+      const targetEl = modal.querySelector(targetFocusSel);
+      targetEl?.focus?.();
     }
   };
 
@@ -3584,10 +4110,17 @@ function renderArmoryView(container, account) {
     { id: 'owned', label: 'Owned' },
     { id: 'unowned', label: 'Unowned' }
   ];
+  const custodyTabs = [
+    { id: 'all', label: 'All' },
+    { id: 'issued', label: 'Issued' },
+    { id: 'vault', label: 'In Vault' }
+  ];
   const rarityTabs = ['All', '5★', '4★'];
   const classTabs = ['All', 'Sword', 'Claymore', 'Polearm', 'Bow', 'Catalyst'];
   if (!state.armoryRarity) state.armoryRarity = 'All';
+  if (!state.armoryCustody) state.armoryCustody = 'all';
   if (!classTabs.includes(state.armoryFilter)) state.armoryFilter = 'All';
+  if (state.armoryView !== 'ledger' && state.armoryView !== 'sheet') state.armoryView = 'sheet';
 
   container.innerHTML = `
     <div class="p-toolbar p-armory-toolbar">
@@ -3599,6 +4132,17 @@ function renderArmoryView(container, account) {
               .map(
                 (o) =>
                   `<button type="button" class="p-pill-btn ${state.armoryOwnership === o.id ? 'active' : ''}" data-p-aown="${o.id}" aria-pressed="${state.armoryOwnership === o.id}">${o.label}</button>`
+              )
+              .join('')}
+          </div>
+        </div>
+        <div class="p-filter-cluster">
+          <span class="p-filter-lbl mono">CUSTODY</span>
+          <div class="p-filter-pills" role="group" aria-label="Weapon custody filter">
+            ${custodyTabs
+              .map(
+                (c) =>
+                  `<button type="button" class="p-pill-btn ${state.armoryCustody === c.id ? 'active' : ''}" data-p-acust="${c.id}" aria-pressed="${state.armoryCustody === c.id}">${c.label}</button>`
               )
               .join('')}
           </div>
@@ -3626,20 +4170,32 @@ function renderArmoryView(container, account) {
           </div>
         </div>
       </div>
-      <input type="search" id="p-armory-search" class="proto-search" style="max-width:240px;" placeholder="Filter weapons or holder..." aria-label="Filter weapons or holder" value="${esc(state.armorySearch)}" />
+      <div class="p-armory-toolbar-right">
+        <span id="p-armory-count" class="p-armory-count mono" aria-live="polite"></span>
+        <div class="p-filter-pills" role="group" aria-label="Armory display mode">
+          <button type="button" class="p-pill-btn mono ${state.armoryView === 'sheet' ? 'active' : ''}" data-p-aview="sheet" aria-pressed="${state.armoryView === 'sheet'}" title="Grouped Specimen Sheet">SHEET</button>
+          <button type="button" class="p-pill-btn mono ${state.armoryView === 'ledger' ? 'active' : ''}" data-p-aview="ledger" aria-pressed="${state.armoryView === 'ledger'}" title="Ruled Accession Ledger">LEDGER</button>
+        </div>
+        <input type="search" id="p-armory-search" class="proto-search" style="max-width:220px;" placeholder="Filter weapons or holder..." aria-label="Filter weapons or holder" value="${esc(state.armorySearch)}" />
+      </div>
     </div>
 
-    <div id="p-armory-grid" class="p-armory-grid"></div>
+    <div id="p-armory-stage" class="p-armory-stage"></div>
   `;
 
   const renderWeaponCards = () => {
-    const grid = document.getElementById('p-armory-grid');
-    if (!grid) return;
+    const stage = document.getElementById('p-armory-stage');
+    if (!stage) return;
     const q = state.armorySearch.trim().toLowerCase();
     const filtered = allWeapons
       .filter((w) => {
         if (state.armoryOwnership === 'owned') return w.owned;
         if (state.armoryOwnership === 'unowned') return !w.owned;
+        return true;
+      })
+      .filter((w) => {
+        if (state.armoryCustody === 'issued') return w.owned && Boolean(w.location);
+        if (state.armoryCustody === 'vault') return w.owned && !w.location;
         return true;
       })
       .filter((w) => {
@@ -3655,74 +4211,315 @@ function renderArmoryView(container, account) {
       })
       .sort((a, b) => Number(b.owned) - Number(a.owned) || (b.level || 0) - (a.level || 0) || (getWeaponMeta(b.key).rarity || 0) - (getWeaponMeta(a.key).rarity || 0) || getWeaponMeta(a.key).name.localeCompare(getWeaponMeta(b.key).name));
 
-    const wepIdx = getWeaponsIndex() || {};
-    grid.innerHTML = filtered.length
-      ? filtered
-          .map((w, idx) => {
-            const meta = getWeaponMeta(w.key);
-            const holderMeta = w.owned && w.location ? getCharacterMeta(w.location) : null;
-            const wStats = wepIdx[w.key] || null;
-            const baseAtk = wStats?.baseAtk90 ? Math.round(wStats.baseAtk90) : null;
-            const subText = wStats?.subStat ? formatWeaponSubstat(wStats.subStat, wStats.subVal90) : '';
-            const serial = String(idx + 1).padStart(2, '0');
-            return `
-              <article class="p-weapon-card p-wep-specimen ${w.owned ? '' : 'is-unowned'}" data-rarity="${meta.rarity || 4}" data-p-winspect="${idx}" tabindex="0" role="button" aria-label="Inspect ${esc(meta.name)}">
-                <div class="p-wep-spec-top mono">
-                  <span class="p-wep-spec-idx">№ ${serial} · ${esc(meta.weaponType || '').toUpperCase()}</span>
-                  <span class="${w.owned && Number(meta.rarity) === 5 ? 'p-wep-star-slab' : 'text-gold'}">${meta.rarity || 4}★</span>
-                </div>
-                <div class="p-weapon-head p-wep-spec-body">
-                  <div class="p-wep-spec-icon">${renderAssetIcon('weapons', w.key, meta.name, 'icon-md')}</div>
-                  <div style="min-width:0;flex:1;">
-                    <div class="p-wep-spec-name">${esc(meta.name)}</div>
-                    ${
-                      baseAtk || subText
-                        ? `<div class="p-wep-spec-stats mono">${baseAtk ? `ATK ${baseAtk}` : ''}${baseAtk && subText ? ' · ' : ''}${esc(subText)}</div>`
-                        : `<div class="p-wep-spec-stats mono muted">${esc(meta.weaponType)}</div>`
-                    }
-                  </div>
-                </div>
-                <div class="p-weapon-foot p-wep-spec-foot">
-                  <span class="mono ${w.owned ? 'p-wep-lv-pill' : 'muted'}">${w.owned ? `LV.${w.level || 1} · R${w.refinement || 1}` : 'UNOWNED'}</span>
-                  ${
-                    holderMeta
-                      ? `<button type="button" class="p-holder-chip" data-p-jump-char="${esc(w.location)}">
-                           ${renderAssetIcon('characters', w.location, holderMeta.name, 'icon-xs')}
-                           <span>${esc(holderMeta.name)}</span>
-                         </button>`
-                      : `<span class="mono muted" style="font-size:11px;">${w.owned ? 'STASHED' : 'ARCHIVE'}</span>`
-                  }
-                </div>
-              </article>`;
-          })
-          .join('')
-      : '<div class="p-panel muted" style="grid-column:1/-1;">No weapons match your filter.</div>';
+    const countEl = document.getElementById('p-armory-count');
+    if (countEl) {
+      countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'RECORD' : 'RECORDS'}`;
+    }
 
-    grid.querySelectorAll('[data-p-winspect]').forEach((card) => {
-      const open = () => openWeaponInspector(filtered[Number(card.dataset.pWinspect)], card);
-      card.addEventListener('click', (e) => {
-        if (e.target.closest('[data-p-jump-char]')) return;
-        open();
+    if (!filtered.length) {
+      stage.innerHTML = `
+        <div class="p-panel p-armory-empty">
+          <span class="muted">No weapons match your current filter combination.</span>
+          <button type="button" id="p-armory-reset" class="p-btn p-btn-ghost p-btn-sm mono">Reset Filters</button>
+        </div>`;
+      document.getElementById('p-armory-reset')?.addEventListener('click', () => {
+        state.armoryOwnership = 'owned';
+        state.armoryCustody = 'all';
+        state.armoryRarity = 'All';
+        state.armoryFilter = 'All';
+        state.armorySearch = '';
+        renderArmoryView(container, account);
       });
-      card.addEventListener('keydown', (e) => {
-        if (e.target.closest('[data-p-jump-char]')) return;
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          open();
+      return;
+    }
+
+    const wepIdxRaw = getWeaponsIndex();
+    const wepIdxList = Array.isArray(wepIdxRaw) ? wepIdxRaw : Array.isArray(wepIdxRaw?.weapons) ? wepIdxRaw.weapons : [];
+    const wepIdxMap = new Map(wepIdxList.map((entry) => [normalizeAssetKey(entry.key), entry]));
+
+    const copyTotalMap = new Map();
+    for (const ow of ownedWeapons) {
+      copyTotalMap.set(ow.key, (copyTotalMap.get(ow.key) || 0) + 1);
+    }
+
+    // Build visual display order FIRST so № serials and Drawer Prev/Next match visible layout
+    let sheetGroups = null;
+    let displayWeapons = filtered;
+    if (state.armoryView === 'sheet') {
+      sheetGroups = [];
+      if (state.armoryFilter === 'All') {
+        CLASS_ORDER.forEach((cls) => {
+          const items = filtered.filter((w) => getWeaponMeta(w.key).weaponType === cls);
+          if (items.length) sheetGroups.push({ title: CLASS_PLURAL[cls] || cls.toUpperCase(), weapons: items });
+        });
+        const leftovers = filtered.filter((w) => !CLASS_ORDER.includes(getWeaponMeta(w.key).weaponType));
+        if (leftovers.length) sheetGroups.push({ title: 'OTHER WEAPONS', weapons: leftovers });
+      } else {
+        [5, 4, 3].forEach((rar) => {
+          const items = filtered.filter((w) => Number(getWeaponMeta(w.key).rarity || 4) === rar);
+          if (items.length) sheetGroups.push({ title: `${rar}★ RARITY`, weapons: items });
+        });
+      }
+      displayWeapons = sheetGroups.flatMap((g) => g.weapons);
+    }
+
+    const copyOrdMap = new Map();
+    const enriched = displayWeapons.map((w, idx) => {
+      const meta = getWeaponMeta(w.key);
+      const holderMeta = w.owned && w.location ? getCharacterMeta(w.location) : null;
+      const wStats = wepIdxMap.get(normalizeAssetKey(w.key)) || null;
+      const baseAtk = wStats?.baseAtk90 ? Math.round(wStats.baseAtk90) : null;
+      const subText = wStats?.substatKey
+        ? formatWeaponSubstat(wStats.substatKey, wStats.substatVal90)
+        : wStats?.subStat
+          ? formatWeaponSubstat(wStats.subStat, wStats.subVal90)
+          : '';
+      const serial = String(idx + 1).padStart(2, '0');
+      const isFishing = FISHING_WEAPON_KEYS.has(w.key);
+      const isR5 = w.owned && Number(w.refinement) >= 5;
+      const copyTotal = w.owned ? copyTotalMap.get(w.key) || 1 : 0;
+      const copyOrd = w.owned ? (copyOrdMap.get(w.key) || 0) + 1 : 0;
+      if (w.owned) copyOrdMap.set(w.key, copyOrd);
+      return {
+        w,
+        meta,
+        holderMeta,
+        wStats,
+        baseAtk,
+        subText,
+        serial,
+        isFishing,
+        isR5,
+        copyOrd,
+        copyTotal,
+        flatIdx: idx
+      };
+    });
+
+    const renderSlipCard = (item) => {
+      const { w, meta, holderMeta, wStats, baseAtk, subText, serial, isFishing, isR5, copyOrd, copyTotal, flatIdx } = item;
+      const shortCode = CLASS_SHORT_CODES[meta.weaponType] || 'WEP';
+      const regionShort = (wStats?.originRegion || '').toUpperCase();
+      const rarity = Number(meta.rarity) || 4;
+      return `
+        <article class="p-weapon-card p-wep-specimen p-wep-slip ${w.owned ? '' : 'is-unowned'}" data-rarity="${rarity}" data-p-card-idx="${flatIdx}">
+          ${
+            isFishing
+              ? '<span class="p-overprint-stamp is-fishing mono" aria-hidden="true">FISHING</span>'
+              : isR5
+                ? '<span class="p-overprint-stamp is-r5 mono" aria-hidden="true">R5 MAX</span>'
+                : ''
+          }
+          <div class="p-wep-spec-top mono">
+            <div class="p-wep-spec-head-left">
+              <span class="p-wep-serial-tag">№ ${serial}</span>
+              <span class="p-wep-class-tag">${shortCode}${regionShort ? ` · ${esc(regionShort)}` : ''}</span>
+            </div>
+            <div class="p-wep-spec-head-right">
+              ${copyTotal > 1 ? `<span class="p-dup-pill mono">COPY ${copyOrd}/${copyTotal}</span>` : ''}
+              <span class="p-wep-star-slab" data-rarity="${rarity}">${rarity}★</span>
+            </div>
+          </div>
+          <div class="p-weapon-head p-wep-spec-body">
+            <div class="p-wep-spec-icon">${renderAssetIcon('weapons', w.key, meta.name, 'icon-md')}</div>
+            <div style="min-width:0;flex:1;">
+              <button type="button" class="p-wep-open-btn p-wep-spec-name" data-p-winspect="${flatIdx}" aria-label="Inspect ${esc(meta.name)}">${esc(meta.name)}</button>
+              ${
+                baseAtk || subText
+                  ? `<div class="p-wep-spec-stats mono">${baseAtk ? `ATK ${baseAtk}` : ''}${baseAtk && subText ? ' · ' : ''}${esc(subText)}</div>`
+                  : `<div class="p-wep-spec-stats mono muted">${esc(meta.weaponType)}</div>`
+              }
+              ${
+                w.owned
+                  ? `<div class="p-wep-ref-row mono">
+                       <span>LV.${w.level || 1}</span>
+                       ${renderRefinementPips(w.refinement || 1)}
+                     </div>`
+                  : ''
+              }
+            </div>
+          </div>
+          <div class="p-weapon-foot p-wep-spec-foot">
+            ${
+              holderMeta
+                ? `<span class="p-foot-lbl mono">ISSUED TO</span>
+                   <button type="button" class="p-holder-chip" data-p-jump-char="${esc(w.location)}" aria-label="Inspect ${esc(holderMeta.name)} in Characters">
+                     ${renderAssetIcon('characters', w.location, holderMeta.name, 'icon-xs')}
+                     <span>${esc(holderMeta.name)}</span>
+                   </button>`
+                : `<span class="p-vault-tag ${w.owned ? 'is-vault' : 'is-archive'} mono">${w.owned ? 'IN VAULT' : 'ARCHIVE'}</span>
+                   <span class="p-foot-origin mono">${esc(wStats?.originRegion || '')}</span>`
+            }
+          </div>
+        </article>`;
+    };
+
+    if (state.armoryView === 'ledger') {
+      stage.innerHTML = `
+        <div class="p-armory-ledger-wrap">
+          <table class="p-armory-ledger">
+            <thead>
+              <tr>
+                <th scope="col">№</th>
+                <th scope="col">SPECIMEN</th>
+                <th scope="col">CLASS</th>
+                <th scope="col">LV.90 STATS</th>
+                <th scope="col">INVESTMENT</th>
+                <th scope="col">CUSTODY</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${enriched
+                .map((item) => {
+                  const { w, meta, holderMeta, wStats, baseAtk, subText, serial, isFishing, isR5, copyOrd, copyTotal, flatIdx } = item;
+                  const rarity = Number(meta.rarity) || 4;
+                  const shortCode = CLASS_SHORT_CODES[meta.weaponType] || 'WEP';
+                  return `
+                    <tr class="p-ledger-row ${w.owned ? '' : 'is-unowned'}" data-rarity="${rarity}" data-p-card-idx="${flatIdx}">
+                      <td class="mono p-ledger-serial">№ ${serial}</td>
+                      <td>
+                        <div class="p-ledger-spec-cell">
+                          ${renderAssetIcon('weapons', w.key, meta.name, 'icon-xs')}
+                          <button type="button" class="p-ledger-open-btn p-ledger-name" data-p-winspect="${flatIdx}" aria-label="Inspect ${esc(meta.name)}">${esc(meta.name)}</button>
+                          ${isFishing ? '<span class="p-fish-stamp-sm mono">FISHING</span>' : isR5 ? '<span class="p-ledger-r5-tag mono">R5 MAX</span>' : ''}
+                          ${copyTotal > 1 ? `<span class="p-dup-pill mono">${copyOrd}/${copyTotal}</span>` : ''}
+                        </div>
+                      </td>
+                      <td class="mono">
+                        <span class="p-class-code">${shortCode}</span>
+                        <span class="p-wep-star-slab" data-rarity="${rarity}">${rarity}★</span>
+                      </td>
+                      <td class="mono p-ledger-stats">${baseAtk ? `ATK ${baseAtk}` : '—'}${subText ? ` · ${esc(subText)}` : ''}</td>
+                      <td class="mono">
+                        ${w.owned ? `<span class="p-ledger-inv"><span>LV.${w.level || 1}</span>${renderRefinementPips(w.refinement || 1)}</span>` : '<span class="muted">—</span>'}
+                      </td>
+                      <td>
+                        <div class="p-ledger-custody">
+                          ${
+                            holderMeta
+                              ? `<button type="button" class="p-holder-chip" data-p-jump-char="${esc(w.location)}" aria-label="Inspect ${esc(holderMeta.name)} in Characters">
+                                   ${renderAssetIcon('characters', w.location, holderMeta.name, 'icon-xs')}
+                                   <span>${esc(holderMeta.name)}</span>
+                                 </button>`
+                              : `<span class="p-vault-tag ${w.owned ? 'is-vault' : 'is-archive'} mono">${w.owned ? 'IN VAULT' : 'ARCHIVE'}</span>`
+                          }
+                          ${wStats?.originRegion ? `<span class="p-ledger-region mono">${esc(wStats.originRegion)}</span>` : ''}
+                        </div>
+                      </td>
+                    </tr>`;
+                })
+                .join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    } else {
+      let cursor = 0;
+      stage.innerHTML = sheetGroups
+        .map((grp, gIdx) => {
+          const secNum = String(gIdx + 1).padStart(2, '0');
+          const grpItems = enriched.slice(cursor, cursor + grp.weapons.length);
+          cursor += grp.weapons.length;
+          const issuedCnt = grpItems.filter((it) => Boolean(it.holderMeta)).length;
+          return `
+            <section class="p-armory-section">
+              <header class="p-armory-sec-head">
+                <h3 class="p-armory-sec-title"><span class="mono p-sec-idx">${secNum} //</span> ${esc(grp.title)}</h3>
+                <span class="p-armory-sec-rule" aria-hidden="true"></span>
+                <span class="p-armory-sec-meta mono">${grpItems.length} ${grpItems.length === 1 ? 'ITEM' : 'ITEMS'}${issuedCnt ? ` · ${issuedCnt} ISSUED` : ''}</span>
+              </header>
+              <div class="p-armory-grid">
+                ${grpItems.map(renderSlipCard).join('')}
+              </div>
+            </section>`;
+        })
+        .join('');
+    }
+
+    const openAtIdx = (idx, triggerBtn) => {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      stage.querySelectorAll('.is-active-file').forEach((n) => n.classList.remove('is-active-file'));
+      const activeCard = stage.querySelector(`[data-p-card-idx="${idx}"]`);
+      activeCard?.classList.add('is-active-file');
+      openWeaponInspector(displayWeapons[idx], triggerBtn, null, {
+        drawer: true,
+        list: displayWeapons,
+        allOwned: ownedWeapons,
+        index: idx,
+        onSelectIndex: (nextIdx) => {
+          stage.querySelectorAll('.is-active-file').forEach((n) => n.classList.remove('is-active-file'));
+          const nextCard = stage.querySelector(`[data-p-card-idx="${nextIdx}"]`);
+          const nextBtn = stage.querySelector(`[data-p-winspect="${nextIdx}"]`);
+          if (nextCard) {
+            nextCard.classList.add('is-active-file');
+            nextCard.scrollIntoView({ block: 'nearest', behavior: reducedMotion ? 'auto' : 'smooth' });
+          }
+          const modalEl = document.getElementById('proto-weapon-modal');
+          if (nextBtn) modalEl?._setLastTrigger?.(nextBtn);
+        },
+        onClose: () => {
+          stage.querySelectorAll('.is-active-file').forEach((n) => n.classList.remove('is-active-file'));
         }
       });
+    };
+
+    stage.querySelectorAll('[data-p-winspect]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openAtIdx(Number(btn.dataset.pWinspect), btn);
+      });
     });
-    grid.querySelectorAll('[data-p-jump-char]').forEach((btn) => {
+    // Allow mouse click anywhere on a Ledger row (outside holder jump button) to open file
+    stage.querySelectorAll('.p-ledger-row[data-p-card-idx]').forEach((row) => {
+      row.addEventListener('click', (e) => {
+        if (e.target.closest('[data-p-jump-char], [data-p-winspect]')) return;
+        const idx = Number(row.dataset.pCardIdx);
+        const btn = row.querySelector('[data-p-winspect]');
+        openAtIdx(idx, btn || row);
+      });
+    });
+    stage.querySelectorAll('[data-p-jump-char]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         state.inspectedCharKey = btn.dataset.pJumpChar;
         setActiveTab('roster');
       });
     });
-    attachCardTilt(grid);
+    if (state.armoryView === 'sheet') {
+      attachCardTilt(stage);
+    }
   };
 
   renderWeaponCards();
+
+  container.querySelectorAll('[data-p-acust]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.armoryCustody = btn.dataset.pAcust;
+      container.querySelectorAll('[data-p-acust]').forEach((b) => {
+        const active = b.dataset.pAcust === state.armoryCustody;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      renderWeaponCards();
+    });
+  });
+
+  container.querySelectorAll('[data-p-aview]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.armoryView = btn.dataset.pAview;
+      try {
+        localStorage.setItem('aaru_armory_view', state.armoryView);
+      } catch {
+        // ignore storage restrictions
+      }
+      container.querySelectorAll('[data-p-aview]').forEach((b) => {
+        const active = b.dataset.pAview === state.armoryView;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      renderWeaponCards();
+    });
+  });
 
   container.querySelectorAll('[data-p-aown]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -3759,9 +4556,10 @@ function renderArmoryView(container, account) {
       renderWeaponCards();
     });
   });
+  const debouncedArmoryRender = debounce(renderWeaponCards, 110);
   document.getElementById('p-armory-search')?.addEventListener('input', (e) => {
     state.armorySearch = e.target.value;
-    renderWeaponCards();
+    debouncedArmoryRender();
   });
 }
 
@@ -4394,13 +5192,13 @@ function renderTeamsView(container, account) {
                                 ${audit.duplicateWarnings.map((dw) => `<span class="p-stamp p-stamp-coral mono">${esc(dw)}</span>`).join('')}
                               </div>
                             </div>
-                            <div class="p-reel-audit-cell">
-                              <span class="p-filter-lbl mono">SHOWCASE REALITY CHECK</span>
-                              <div class="p-row-sub" style="font-size:12px;">
+                            <details class="p-reel-audit-cell p-reel-diag-details" ${window.innerWidth > 768 ? 'open' : ''}>
+                              <summary class="p-filter-lbl mono p-reel-diag-summary">▾ TEAM DIAGNOSTICS</summary>
+                              <div class="p-row-sub" style="font-size:12px;margin-top:4px;">
                                 Your Carry: <strong class="mono text-gold">${esc(audit.leadBadge)}</strong> · ${audit.buffTags.length} buff set${audit.buffTags.length === 1 ? '' : 's'}
                                 ${audit.bottlenecks.length ? ' — support levels, buff talents &amp; shred explain most 2–3× showcase gaps.' : ' — full team foundation is ready for endgame clears.'}
                               </div>
-                            </div>
+                            </details>
                           </div>
 
                           ${
@@ -4414,9 +5212,20 @@ function renderTeamsView(container, account) {
 
                           ${
                             t.testLab?.rotationFeel || !readOnly
-                              ? `<div class="p-reel-rot-row">
-                                   <span class="p-filter-lbl mono">ROTATION</span>
-                                   <input type="text" class="p-input p-reel-rot-input" placeholder="e.g. Support EQ → Shred E → Buffer EQ → Carry Combo..." value="${esc(t.testLab?.rotationFeel || '')}" data-p-team-note="${esc(t.id)}" ${readOnly ? 'disabled' : ''} />
+                              ? `<div class="p-reel-rot-wrap">
+                                   ${
+                                     !readOnly && audit.frames.length
+                                       ? `<div class="p-rot-chips" aria-label="Quick rotation step chips">
+                                            ${audit.frames
+                                              .map((f) => `<button type="button" class="p-rot-chip mono" data-p-rot-add="${esc(f.cm.name)} ${f.role === 'CARRY' ? 'E' : 'EQ'}" data-p-rot-team="${esc(t.id)}">+ ${esc(f.cm.name)} ${f.role === 'CARRY' ? 'E' : 'EQ'}</button>`)
+                                              .join('')}
+                                          </div>`
+                                       : ''
+                                   }
+                                   <div class="p-reel-rot-row">
+                                     <span class="p-filter-lbl mono">ROTATION</span>
+                                     <input type="text" class="p-input p-reel-rot-input" placeholder="e.g. Support EQ → Shred E → Buffer EQ → Carry Combo..." value="${esc(t.testLab?.rotationFeel || '')}" data-p-team-note="${esc(t.id)}" ${readOnly ? 'disabled' : ''} />
+                                   </div>
                                  </div>`
                               : ''
                           }
@@ -4428,6 +5237,19 @@ function renderTeamsView(container, account) {
           </div>`
     }
   `;
+
+  container.querySelectorAll('[data-p-rot-add]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (readOnly) return;
+      const step = btn.dataset.pRotAdd;
+      const teamId = btn.dataset.pRotTeam;
+      const input = container.querySelector(`[data-p-team-note="${CSS.escape(teamId)}"]`);
+      if (!input || !step) return;
+      const prev = input.value.trim();
+      input.value = prev ? `${prev} → ${step}` : step;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  });
 
   container.querySelectorAll('[data-tm-tab]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -5068,10 +5890,36 @@ function renderVaultView(container, account) {
     state.vaultSortKey = e.target.value;
     renderVaultGrid();
   });
+  const debouncedVaultRender = debounce(renderVaultGrid, 110);
   document.getElementById('p-vault-search')?.addEventListener('input', (e) => {
     state.vaultSearch = e.target.value;
-    renderVaultGrid();
+    debouncedVaultRender();
   });
+}
+
+let mobileAppPromise = null;
+function isMobileAppMode() {
+  return document.documentElement.dataset.aaruMode === 'mobile';
+}
+
+function renderDesktopView(container, account) {
+  if (state.activeTab === 'hud') {
+    renderTodayView(container, account);
+    animateTodayEntrance(container);
+  } else if (state.activeTab === 'prefarm') {
+    renderPrefarmView(container, account);
+    animatePrefarmEntrance(container);
+  } else if (state.activeTab === 'roster') {
+    renderRosterView(container, account);
+    if (state.inspectedCharKey) animateDossierHero(container);
+  } else if (state.activeTab === 'armory') {
+    renderArmoryView(container, account);
+  } else if (state.activeTab === 'teams') {
+    renderTeamsView(container, account);
+    animateTeamsEntrance(container);
+  } else if (state.activeTab === 'vault') {
+    renderVaultView(container, account);
+  }
 }
 
 function renderActiveView() {
@@ -5079,23 +5927,98 @@ function renderActiveView() {
   const account = getActiveAccount();
   if (!container || !account) return;
 
+  if (isMobileAppMode()) {
+    const targetTab = state.activeTab;
+    const ctx = {
+      state,
+      esc,
+      formatCompact,
+      formatShortStatKey,
+      splitPascalSet,
+      renderRefinementPips,
+      openWeaponInspector,
+      debounce,
+      setActiveTab,
+      showToast,
+      renderActiveView,
+      readOnly: isReadOnly(),
+      classifyVaultCategory,
+      getMaterialMeta,
+      getMaterialDetails,
+      commitInventoryItem: async (key, nextCount) => {
+        if (isReadOnly()) return;
+        const clean = Math.max(0, Number(nextCount || 0));
+        const prev = account.inventory[key];
+        account.inventory[key] = prev && typeof prev === 'object' ? { ...prev, count: clean } : { count: clean };
+        if (state.isPreviewDemo) return;
+        try {
+          await saveAccountSection(state.sessionUser, 'inventory', account.inventory);
+          recordDataStamp('edit', 'VAULT');
+        } catch (err) {
+          showToast(`Vault save failed: ${err.message}`);
+        }
+      },
+      commitQueue: (nextQueue, { debounceMs = 0 } = {}) => {
+        account.prefarmQueue = nextQueue;
+        renderActiveView();
+        if (state.isPreviewDemo) return;
+        const persist = async () => {
+          try {
+            await saveAccountSection(state.sessionUser, 'prefarmQueue', account.prefarmQueue);
+          } catch (err) {
+            showToast(`Prefarm save failed: ${err.message}`);
+          }
+        };
+        if (debounceMs > 0) {
+          clearTimeout(state.prefarmSaveTimer);
+          state.prefarmSaveTimer = setTimeout(persist, debounceMs);
+        } else {
+          clearTimeout(state.prefarmSaveTimer);
+          persist();
+        }
+      },
+      renderDesktopFallback: () => renderDesktopView(container, account),
+      refreshAccountData: async () => {
+        if (state.isPreviewDemo || isOfflineMode() || !state.sessionUser) {
+          renderActiveView();
+          showToast('Archive refreshed');
+          return;
+        }
+        try {
+          if (state.viewingPartner && state.partnerUser) {
+            const partnerAcc = await fetchPartnerAccount(state.partnerUser);
+            state.partnerAccount = partnerAcc?.account || partnerAcc;
+          } else {
+            const fresh = await restoreAccountSession(state.sessionUser);
+            if (fresh?.account) await applySession(fresh);
+          }
+          updateChrome();
+          renderActiveView();
+          showToast('Archive synced');
+        } catch (err) {
+          if (isSessionExpiredError(err)) {
+            handleSessionExpired('Your session expired (6h limit). Please sign in again.');
+            return;
+          }
+          showToast(`Refresh failed: ${err.message}`, { isError: true });
+        }
+      }
+    };
+    mobileAppPromise ||= import('./mobile-app.js?v=20261128m6');
+    mobileAppPromise
+      .then((mod) => {
+        if (state.activeTab !== targetTab) return;
+        mod.renderMobileView(targetTab, container, account, ctx);
+      })
+      .catch((err) => {
+        console.error('Mobile Web-App render failed, falling back to desktop view:', err);
+        renderDesktopView(container, account);
+      });
+    return;
+  }
+
   try {
-    if (state.activeTab === 'hud') {
-      renderTodayView(container, account);
-      animateTodayEntrance(container);
-    } else if (state.activeTab === 'prefarm') {
-      renderPrefarmView(container, account);
-      animatePrefarmEntrance(container);
-    } else if (state.activeTab === 'roster') {
-      renderRosterView(container, account);
-      if (state.inspectedCharKey) animateDossierHero(container);
-    }
-    else if (state.activeTab === 'armory') renderArmoryView(container, account);
-    else if (state.activeTab === 'teams') {
-      renderTeamsView(container, account);
-      animateTeamsEntrance(container);
-    }
-    else if (state.activeTab === 'vault') renderVaultView(container, account);
+    renderDesktopView(container, account);
   } catch (err) {
     console.error('Prototype view render failed:', err);
     container.innerHTML = `<div class="p-panel text-coral">Render error in ${esc(state.activeTab)}: ${esc(err.message)}</div>`;
@@ -5203,15 +6126,27 @@ function setupModals() {
       lastTrigger = trigger || document.activeElement;
       if (onOpen) onOpen();
       modal.hidden = false;
+      const body = modal.querySelector('.p-modal-body');
+      if (body) body.scrollTop = 0;
       const focusTarget = modal.querySelector('button, input, select, textarea, [href]');
-      focusTarget?.focus();
+      focusTarget?.focus({ preventScroll: true });
     };
     const close = () => {
       modal.hidden = true;
+      modal.classList.remove('is-file-drawer');
+      if (modal._drawerKeyHandler) {
+        document.removeEventListener('keydown', modal._drawerKeyHandler);
+        modal._drawerKeyHandler = null;
+      }
+      modal._onCloseHook?.();
+      modal._onCloseHook = null;
       lastTrigger?.focus?.();
     };
     modal._openModal = open;
     modal._closeModal = close;
+    modal._setLastTrigger = (el) => {
+      if (el) lastTrigger = el;
+    };
     ids.forEach((id) => {
       document.getElementById(id)?.addEventListener('click', (e) => open(e.currentTarget));
     });
@@ -5264,6 +6199,14 @@ function setupModals() {
       <button type="button" id="p-refresh-cat" class="p-btn p-btn-outline">Refresh Live Catalog</button>
       <div style="border-top:1px solid var(--p-border);padding-top:12px;display:flex;flex-direction:column;gap:8px;">
         <label class="proto-field">
+          <span>Interface Mode</span>
+          <select id="p-modal-view-mode" class="proto-select">
+            <option value="auto" ${(localStorage.getItem('aaru_view_mode') || 'auto') === 'auto' ? 'selected' : ''}>Auto (Phone / Touch)</option>
+            <option value="mobile" ${localStorage.getItem('aaru_view_mode') === 'mobile' ? 'selected' : ''}>Mobile App</option>
+            <option value="desktop" ${localStorage.getItem('aaru_view_mode') === 'desktop' ? 'selected' : ''}>Desktop Observatory</option>
+          </select>
+        </label>
+        <label class="proto-field">
           <span>Account View</span>
           <select id="p-modal-acct-select" class="proto-select">${acctOpts}</select>
         </label>
@@ -5274,6 +6217,17 @@ function setupModals() {
         </div>
       </div>
   `;
+    document.getElementById('p-modal-view-mode')?.addEventListener('change', (e) => {
+      const nextMode = e.target.value;
+      try {
+        localStorage.setItem('aaru_view_mode', nextMode);
+      } catch {
+        // ignore storage errors
+      }
+      const url = new URL(window.location.href);
+      url.searchParams.delete('view');
+      window.location.href = url.toString();
+    });
     document.getElementById('p-refresh-cat')?.addEventListener('click', async (e) => {
       const btn = e.currentTarget;
       btn.disabled = true;
@@ -5425,6 +6379,13 @@ async function bootstrap() {
     showToast(`Catalog load warning: ${err.message}`);
   }
 
+  document.getElementById('proto-brand-home')?.addEventListener('click', () => {
+    state.inspectedCharKey = null;
+    setActiveTab('hud');
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+  });
+
   document.querySelectorAll('[data-ptab]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.inspectedCharKey = null;
@@ -5490,6 +6451,7 @@ async function bootstrap() {
     state.partnerUser = null;
     state.inspectedCharKey = null;
     logoutAccount();
+    localStorage.removeItem(SESSION_KEY);
     sessionStorage.removeItem(SESSION_KEY);
     document.getElementById('proto-shell').hidden = true;
     document.getElementById('proto-login').hidden = false;
@@ -5532,6 +6494,7 @@ async function bootstrap() {
       state.isPreviewDemo = false;
       const res = await loginAccount(user, pass);
       const userKey = res.account?.user || res.user || user;
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ user: userKey }));
       sessionStorage.setItem(SESSION_KEY, JSON.stringify({ user: userKey }));
       await applySession(res);
     } catch (err) {
@@ -5550,7 +6513,7 @@ async function bootstrap() {
   // Restore real session first; only fall back to ?preview=1 demo if not signed in
   const params = new URLSearchParams(window.location.search);
   try {
-    const saved = sessionStorage.getItem(SESSION_KEY);
+    const saved = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
     if (saved) {
       const { user } = JSON.parse(saved);
       if (user) {
@@ -5576,6 +6539,7 @@ async function bootstrap() {
       }
     }
   } catch {
+    localStorage.removeItem(SESSION_KEY);
     sessionStorage.removeItem(SESSION_KEY);
   }
 

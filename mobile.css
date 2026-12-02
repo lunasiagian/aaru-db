@@ -1,0 +1,1178 @@
+/* ==========================================================================
+   AaruDB Dedicated Mobile Web-App Stylesheet (mobile.css)
+   Scoped strictly to html[data-aaru-mode="mobile"] — zero desktop leakage.
+   Preserves Obsidian Slate (#060812 / #0C1120 / #121A2F), Antique Gold (#D4AF37),
+   Ley-Line Cyan (#5EEAD4), Nanum Myeongjo, Albert Sans, Barlow Condensed & Special Elite.
+   ========================================================================== */
+
+html[data-aaru-mode="mobile"],
+html[data-aaru-mode="mobile"] body {
+  background: #060812 !important;
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html[data-aaru-mode="mobile"] button,
+html[data-aaru-mode="mobile"] a,
+html[data-aaru-mode="mobile"] .proto-nav-item,
+html[data-aaru-mode="mobile"] .m-chip,
+html[data-aaru-mode="mobile"] .m-step-btn {
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+html[data-aaru-mode="mobile"] input,
+html[data-aaru-mode="mobile"] select,
+html[data-aaru-mode="mobile"] textarea {
+  font-size: 16px !important;
+}
+
+html[data-aaru-mode="mobile"] body::after {
+  display: none !important;
+}
+
+html[data-aaru-mode="mobile"] .proto-shell {
+  padding: 0 12px calc(86px + env(safe-area-inset-bottom, 0px)) !important;
+  max-width: 100vw !important;
+  overflow-x: clip;
+}
+
+/* ---------- 1. Native iOS UINavigationBar (Top Bar) ---------- */
+html[data-aaru-mode="mobile"] .proto-command-bar {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 40 !important;
+  height: calc(52px + env(safe-area-inset-top, 0px)) !important;
+  min-height: calc(52px + env(safe-area-inset-top, 0px)) !important;
+  margin: 0 -12px 12px !important;
+  padding: env(safe-area-inset-top, 0px) 12px 0 !important;
+  border-radius: 0 !important;
+  border: none !important;
+  border-bottom: 0.5px solid rgba(212, 175, 55, 0.28) !important;
+  background: rgba(6, 8, 18, 0.94) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transform: none !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+
+html[data-aaru-mode="mobile"] .proto-command-bar.is-detail-nav .proto-cmd-left,
+html[data-aaru-mode="mobile"] .proto-command-bar.is-detail-nav .proto-cmd-right {
+  display: none !important;
+}
+
+html[data-aaru-mode="mobile"] .m-ios-detail-bar {
+  display: grid;
+  grid-template-columns: minmax(84px, auto) 1fr minmax(72px, auto);
+  align-items: center;
+  width: 100%;
+  gap: 6px;
+}
+
+html[data-aaru-mode="mobile"] .m-ios-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 0 4px 0 0;
+  border: none;
+  background: transparent;
+  color: var(--p-gold);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  justify-self: start;
+}
+
+html[data-aaru-mode="mobile"] .m-ios-back-btn:active {
+  opacity: 0.55;
+}
+
+html[data-aaru-mode="mobile"] .m-ios-detail-title {
+  text-align: center;
+  font-family: var(--p-font-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #F4F7FD;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+html[data-aaru-mode="mobile"] .m-ios-detail-meta {
+  justify-self: end;
+  font-size: 11px;
+  color: #9BAAC6;
+  white-space: nowrap;
+}
+
+html[data-aaru-mode="mobile"] .proto-cmd-left {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+}
+
+html[data-aaru-mode="mobile"] .proto-cmd-right {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex-shrink: 0 !important;
+}
+
+html[data-aaru-mode="mobile"] .proto-hide-mobile,
+html[data-aaru-mode="mobile"] .proto-acct-pill,
+html[data-aaru-mode="mobile"] .proto-search-wrap,
+html[data-aaru-mode="mobile"] #proto-open-system,
+html[data-aaru-mode="mobile"] #proto-logout {
+  display: none !important;
+}
+
+html[data-aaru-mode="mobile"] .p-mobile-menu-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 36px;
+}
+
+html[data-aaru-mode="mobile"] .proto-stage-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  margin: 4px 0 10px !important;
+  padding: 0 !important;
+}
+
+html[data-aaru-mode="mobile"] #proto-view-title {
+  font-size: 20px !important;
+  letter-spacing: 0.08em !important;
+}
+
+/* ---------- 2. Native iOS Frosted UITabBar (6-Tab Bottom Dock) ---------- */
+html[data-aaru-mode="mobile"] .proto-nav {
+  position: fixed !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 45 !important;
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  gap: 0 !important;
+  min-height: 58px !important;
+  padding: 4px 4px max(8px, env(safe-area-inset-bottom, 0px)) !important;
+  background: rgba(10, 14, 26, 0.84) !important;
+  backdrop-filter: saturate(180%) blur(20px) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(20px) !important;
+  border: none !important;
+  border-top: 0.5px solid rgba(255, 255, 255, 0.14) !important;
+}
+
+html[data-aaru-mode="mobile"] .proto-nav-item {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  min-height: 46px !important;
+  min-width: 44px !important;
+  padding: 4px 2px !important;
+  border-radius: 8px !important;
+  font-size: 10px !important;
+  font-weight: 500 !important;
+  line-height: 1.1 !important;
+  color: #8E9DB8 !important;
+  background: transparent !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  transition: transform 0.14s cubic-bezier(0.25, 0.46, 0.45, 0.94), color 0.14s ease !important;
+}
+
+html[data-aaru-mode="mobile"] .proto-nav-item:active {
+  transform: scale(0.90) !important;
+}
+
+html[data-aaru-mode="mobile"] .proto-nav-item svg {
+  display: block !important;
+  width: 20px !important;
+  height: 20px !important;
+  flex-shrink: 0 !important;
+}
+
+html[data-aaru-mode="mobile"] .proto-nav-item.active {
+  color: var(--p-gold) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-weight: 600 !important;
+}
+
+/* ---------- 3. Native-Feel iOS Slide-Up Bottom Sheets ---------- */
+@keyframes mSheetSlideUp {
+  from {
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes mSheetBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+html[data-aaru-mode="mobile"] .p-modal-backdrop {
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  background: rgba(4, 6, 14, 0.62) !important;
+  backdrop-filter: blur(4px) !important;
+  -webkit-backdrop-filter: blur(4px) !important;
+  animation: mSheetBackdropIn 0.22s ease-out both;
+}
+
+html[data-aaru-mode="mobile"] .p-modal-backdrop[hidden] {
+  display: none !important;
+}
+
+html[data-aaru-mode="mobile"] .p-modal,
+html[data-aaru-mode="mobile"] .p-modal-lg,
+html[data-aaru-mode="mobile"] #proto-weapon-modal .p-modal,
+html[data-aaru-mode="mobile"] #proto-weapon-modal.is-file-drawer .p-modal,
+html[data-aaru-mode="mobile"] #proto-artifact-modal .p-modal,
+html[data-aaru-mode="mobile"] #proto-vault-modal .p-modal {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100vw !important;
+  max-width: 100vw !important;
+  height: auto !important;
+  max-height: 86dvh !important;
+  border-radius: 20px 20px 0 0 !important;
+  border: none !important;
+  border-top: 0.5px solid rgba(212, 175, 55, 0.42) !important;
+  background: var(--p-surface, #0C1120) !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  box-shadow: 0 -18px 48px rgba(2, 4, 10, 0.85) !important;
+  animation: mSheetSlideUp 0.34s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+html[data-aaru-mode="mobile"] .p-modal.m-sheet-dragging {
+  animation: none !important;
+  transition: none !important;
+  will-change: transform;
+}
+
+html[data-aaru-mode="mobile"] .p-modal::before {
+  content: '' !important;
+  position: absolute !important;
+  top: 8px !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: translateX(-50%) !important;
+  width: 42px !important;
+  height: 4px !important;
+  border-radius: 999px !important;
+  background: rgba(212, 175, 55, 0.48) !important;
+  opacity: 1 !important;
+  mix-blend-mode: normal !important;
+  background-image: none !important;
+  z-index: 6 !important;
+}
+
+html[data-aaru-mode="mobile"] .p-modal::after {
+  display: none !important;
+}
+
+html[data-aaru-mode="mobile"] .p-modal .p-modal-head {
+  flex: 0 0 auto !important;
+  padding: 20px 16px 12px !important;
+  margin: 0 !important;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.24) !important;
+  background: rgba(10, 15, 29, 0.98) !important;
+}
+
+html[data-aaru-mode="mobile"] .p-modal .p-modal-head button {
+  min-width: 38px !important;
+  min-height: 38px !important;
+}
+
+html[data-aaru-mode="mobile"] .p-modal .p-modal-body {
+  flex: 1 1 auto !important;
+  overflow-y: auto !important;
+  padding: 12px 16px calc(24px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+html[data-aaru-mode="mobile"] .p-rom-split {
+  grid-template-columns: 1fr !important;
+}
+
+html[data-aaru-mode="mobile"] .p-rom-specimen-col {
+  border-left: 0 !important;
+  border-top: 1px solid var(--p-border) !important;
+  padding: 12px 0 0 !important;
+}
+
+/* ---------- 4. Dedicated Mobile View Primitives (.m-*) ---------- */
+.m-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.m-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 4px 0 2px;
+}
+
+.m-section-title {
+  margin: 0;
+  font-family: var(--p-font-display);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #F0F3FA;
+}
+
+.m-card {
+  background: var(--p-surface, #0C1120);
+  border: 0.5px solid rgba(212, 175, 55, 0.24);
+  border-radius: 14px;
+  padding: 13px 14px;
+}
+
+/* Non-scrolling 3-column Armory Filter Dropdowns */
+.m-armory-selects {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.m-ios-select {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 0.5px solid rgba(255, 255, 255, 0.12);
+  background: var(--p-surface-2, #121A2F);
+  color: var(--p-text, #F0F3FA);
+  font-size: 13px !important;
+  font-weight: 600;
+}
+
+/* Mobile-First Weapon Inspector Sheet */
+.m-wep-sheet-hero {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 0.5px solid rgba(212, 175, 55, 0.28);
+  background: var(--p-surface-2, #121A2F);
+}
+
+.m-wep-sheet-icon {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  border: 1px solid rgba(212, 175, 55, 0.36);
+  background: var(--p-bg, #060812);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.m-wep-prov-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.m-wep-prov-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 0.5px solid rgba(255, 255, 255, 0.10);
+  background: var(--p-surface-2, #121A2F);
+}
+
+.m-wep-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 0.5px solid rgba(255, 255, 255, 0.10);
+  font-size: 12px;
+}
+
+/* Native iOS Pull-to-Refresh (UIRefreshControl) */
+.m-ptr-indicator {
+  position: fixed;
+  top: calc(54px + env(safe-area-inset-top, 0px));
+  left: 50%;
+  z-index: 38;
+  pointer-events: none;
+  transform: translate3d(-50%, -48px, 0);
+  opacity: 0;
+  transition: transform 0.22s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.18s ease;
+}
+
+.m-ptr-indicator.is-dragging {
+  transition: none;
+  will-change: transform, opacity;
+}
+
+.m-ptr-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(18, 26, 47, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 0.5px solid rgba(212, 175, 55, 0.36);
+  color: var(--p-text-secondary, #B2BED6);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  white-space: nowrap;
+}
+
+.m-ptr-indicator.is-ready .m-ptr-pill,
+.m-ptr-indicator.is-loading .m-ptr-pill {
+  border-color: var(--p-gold);
+  color: var(--p-gold);
+}
+
+.m-ptr-spinner {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid rgba(212, 175, 55, 0.25);
+  border-top-color: var(--p-gold);
+  transition: transform 0.14s ease;
+}
+
+.m-ptr-indicator.is-loading .m-ptr-spinner {
+  animation: pSpin 0.72s linear infinite;
+}
+
+/* Native iOS Segmented Control */
+.m-segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 0.5px solid rgba(255, 255, 255, 0.08);
+  gap: 2px;
+}
+
+.m-seg-btn {
+  min-height: 32px;
+  padding: 4px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #9BAAC6;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
+}
+
+.m-seg-btn:active {
+  transform: scale(0.96);
+}
+
+.m-seg-btn.active {
+  background: #1B2744;
+  color: var(--p-gold);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+/* Native iOS Search Field */
+.m-ios-search {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 12px;
+  border-radius: 10px !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.12) !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: #F4F7FD !important;
+}
+
+/* Tactile Press Feedback across Mobile Cards & Rows */
+.m-char-card,
+.m-wep-row,
+.m-wep-card,
+.m-party-slot,
+.m-vault-tile,
+.m-step-btn,
+.m-chip {
+  transition: transform 0.12s ease, opacity 0.12s ease, background 0.14s ease;
+}
+
+.m-char-card:active,
+.m-wep-row:active,
+.m-wep-card:active,
+.m-party-slot:active,
+.m-vault-tile:active {
+  transform: scale(0.975);
+  opacity: 0.86;
+}
+
+.m-step-btn:active,
+.m-chip:active {
+  transform: scale(0.92);
+}
+
+/* Dedicated Mobile Vault 2-Column Inset Grid */
+.m-vault-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.m-vault-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 11px;
+  border-radius: 12px;
+  border: 0.5px solid rgba(255, 255, 255, 0.10);
+  border-top: 2px solid rgba(212, 175, 55, 0.32);
+  background: var(--p-surface, #0C1120);
+  color: var(--p-text, #F0F3FA);
+  text-align: left;
+  cursor: pointer;
+  content-visibility: auto;
+  contain-intrinsic-size: 98px;
+}
+
+.m-vault-tile.is-deficit {
+  border-top-color: var(--p-coral, #F87171);
+  background: linear-gradient(180deg, rgba(248, 113, 113, 0.08), var(--p-surface, #0C1120) 45%);
+}
+
+.m-vault-tile-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10.5px;
+}
+
+.m-vault-tile-mid {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.m-vault-tile-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.m-vault-tile-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 6px;
+  border-top: 0.5px solid rgba(255, 255, 255, 0.08);
+  font-size: 11px;
+}
+
+.m-chip-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 2px 2px 4px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.m-chip-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.m-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 4px 10px;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: 2px;
+  background: #0C1120;
+  color: #B8C5DF;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.m-chip.active {
+  background: var(--p-gold);
+  border-color: var(--p-gold);
+  color: #060812;
+}
+
+/* ---------- 5. Mobile Today — Compact Cinematic Ticket (~145px) ---------- */
+.m-hero-ticket {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(212, 175, 55, 0.36);
+  border-top: 2px solid var(--el-ink, var(--p-gold));
+  border-radius: 3px;
+  background: #0C1120;
+}
+
+.m-hero-art-band {
+  position: relative;
+  min-height: 142px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px 14px;
+  overflow: hidden;
+}
+
+.m-hero-art-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.m-hero-art-bg .ed-gacha-splash-wrap {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.m-hero-art-bg .ed-gacha-splash-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 54% 18%;
+  opacity: 0.78;
+}
+
+.m-hero-art-band::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(6, 8, 18, 0.35) 0%, rgba(12, 17, 32, 0.86) 68%, rgba(12, 17, 32, 0.98) 100%);
+  pointer-events: none;
+}
+
+.m-hero-ticket::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0.36;
+  mix-blend-mode: soft-light;
+  background-image: url('./assets/textures/crumpled-paper.webp');
+  background-size: 480px 480px;
+}
+
+.m-hero-top-row,
+.m-hero-lockup {
+  position: relative;
+  z-index: 3;
+}
+
+.m-hero-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.m-hero-title {
+  margin: 0;
+  font-family: var(--p-font-display);
+  font-size: clamp(26px, 7.5vw, 34px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.02;
+  color: #F4F7FD;
+}
+
+.m-hero-cast {
+  margin-top: 3px;
+  font-size: 11.5px;
+  letter-spacing: 0.12em;
+  color: var(--el-ink, var(--p-gold));
+}
+
+.m-hero-stub {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px;
+  background: rgba(6, 8, 18, 0.94);
+  border-top: 1px dashed rgba(212, 175, 55, 0.52);
+}
+
+.m-hero-stub::before,
+.m-hero-stub::after {
+  content: '';
+  position: absolute;
+  top: -6px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #060812;
+  border: 1px solid rgba(212, 175, 55, 0.42);
+}
+
+.m-hero-stub::before {
+  left: -6px;
+}
+
+.m-hero-stub::after {
+  right: -6px;
+}
+
+.m-hero-countdown {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--p-gold);
+  letter-spacing: 0.03em;
+}
+
+.m-hero-resin {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: #D2DDF0;
+}
+
+/* 3-Column Mobile Currency Glance Strip */
+.m-res-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: 3px;
+  background: #0E1528;
+  overflow: hidden;
+}
+
+.m-res-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 8px;
+  border-right: 1px solid rgba(212, 175, 55, 0.20);
+  min-width: 0;
+}
+
+.m-res-cell:last-child {
+  border-right: none;
+}
+
+.m-res-lbl {
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  color: #9BAAC6;
+  text-transform: uppercase;
+}
+
+.m-res-val {
+  font-size: 16px;
+  font-weight: 700;
+  color: #F4F7FD;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.m-res-sub {
+  font-size: 10px;
+  color: #B2BED6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.m-queue-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.m-queue-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.m-queue-pill {
+  flex: 0 0 184px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: 3px;
+  background: #0E1528;
+  color: #F0F3FA;
+  text-align: left;
+  cursor: pointer;
+}
+
+.m-queue-pill.is-focused {
+  border-color: var(--p-gold);
+  background: #16203A;
+}
+
+/* ---------- 6. Mobile Prefarm ---------- */
+.m-pf-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.m-pf-bar {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(6, 8, 18, 0.72);
+  border: 0.5px solid rgba(212, 175, 55, 0.28);
+  overflow: hidden;
+}
+
+.m-pf-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--p-mint);
+}
+
+.m-pf-bar.is-short .m-pf-bar-fill {
+  background: var(--p-coral);
+}
+
+.m-pf-cats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+  margin-top: 8px;
+  font-size: 11.5px;
+}
+
+.m-step-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.m-step-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 4px 6px;
+  border: 0.5px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  background: rgba(6, 8, 18, 0.58);
+}
+
+.m-step-btn {
+  min-width: 36px;
+  min-height: 36px;
+  border: 0.5px solid rgba(212, 175, 55, 0.26);
+  border-radius: 8px;
+  background: #162038;
+  color: #F4F7FD;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.m-mat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+
+/* ---------- 7. Mobile Characters & Vertical Dossier ---------- */
+.m-char-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.m-char-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 6px;
+  border: 0.5px solid rgba(255, 255, 255, 0.10);
+  border-top: 2px solid var(--el-ink, var(--p-gold));
+  border-radius: 12px;
+  background: #0E1528;
+  color: #F4F7FD;
+  text-align: center;
+  cursor: pointer;
+}
+
+.m-char-card.is-storage {
+  opacity: 0.62;
+  border-style: dashed;
+}
+
+.m-dossier-head {
+  position: relative;
+  overflow: hidden;
+  border: 0.5px solid rgba(255, 255, 255, 0.12);
+  border-top: 2px solid var(--el-ink, var(--p-gold));
+  border-radius: 14px;
+  background: #0E1528;
+  padding: 14px;
+}
+
+html[data-aaru-mode="mobile"] .icon-lg,
+.m-dossier-head img.icon-lg {
+  width: 72px !important;
+  height: 72px !important;
+  min-width: 72px !important;
+  flex-shrink: 0 !important;
+  border-radius: 12px !important;
+  object-fit: cover !important;
+  border: 1px solid rgba(212, 175, 55, 0.34) !important;
+  background: #080D1B !important;
+}
+
+.m-dossier-title {
+  margin: 0;
+  font-family: var(--p-font-display);
+  font-size: clamp(1.35rem, 6.2vw, 2rem);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.08;
+  color: #F4F7FD;
+  overflow-wrap: anywhere;
+}
+
+.m-stat-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.m-stat-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 9px 11px;
+  border: 0.5px solid rgba(255, 255, 255, 0.10);
+  border-radius: 10px;
+  background: #0E1528;
+  font-size: 13px;
+}
+
+.m-art-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.m-art-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 7px 2px;
+  border: 0.5px solid rgba(255, 255, 255, 0.10);
+  border-radius: 10px;
+  background: #0E1528;
+  font-size: 10px;
+  text-align: center;
+  min-width: 0;
+}
+
+.m-art-tile img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+/* ---------- 8. Mobile Armory (1-Col Touch List + 2-Col Grid) ---------- */
+.m-armory-list {
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  border: 0.5px solid rgba(255, 255, 255, 0.10);
+  overflow: hidden;
+  background: #0E1528;
+}
+
+.m-wep-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 0;
+  border-bottom: 0.5px solid rgba(255, 255, 255, 0.08);
+  background: transparent;
+  color: var(--p-text, #F0F3FA);
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+  content-visibility: auto;
+  contain-intrinsic-size: 62px;
+}
+
+.m-wep-row:last-child {
+  border-bottom: 0;
+}
+
+/* Mobile Synergy Lab single-column adaptation */
+html[data-aaru-mode="mobile"] .p-teams-grid,
+html[data-aaru-mode="mobile"] .p-synergy-grid,
+html[data-aaru-mode="mobile"] .p-team-editor-grid {
+  grid-template-columns: 1fr !important;
+}
+
+/* Reduced Motion Accessibility (WCAG 2.1 SC 2.3.3) */
+@media (prefers-reduced-motion: reduce) {
+  html[data-aaru-mode="mobile"] .p-modal,
+  html[data-aaru-mode="mobile"] .p-modal-lg,
+  html[data-aaru-mode="mobile"] #proto-weapon-modal .p-modal,
+  html[data-aaru-mode="mobile"] #proto-artifact-modal .p-modal {
+    animation: mSheetBackdropIn 0.12s ease-out both !important;
+  }
+
+  html[data-aaru-mode="mobile"] .proto-nav-item:active,
+  html[data-aaru-mode="mobile"] .m-char-card:active,
+  html[data-aaru-mode="mobile"] .m-wep-row:active,
+  html[data-aaru-mode="mobile"] .m-wep-card:active,
+  html[data-aaru-mode="mobile"] .m-party-slot:active,
+  html[data-aaru-mode="mobile"] .m-vault-tile:active,
+  html[data-aaru-mode="mobile"] .m-step-btn:active,
+  html[data-aaru-mode="mobile"] .m-chip:active,
+  html[data-aaru-mode="mobile"] .m-seg-btn:active {
+    transform: none !important;
+  }
+}
+
+.m-wep-row.is-unowned {
+  opacity: 0.74;
+}
+
+.m-wep-row:active {
+  background: #16203A;
+}
+
+.m-armory-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.m-wep-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  border-radius: 2px;
+  background: #10172B;
+  color: #F4F7FD;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* ---------- 9. Mobile Teams Lab & Vault ---------- */
+.m-party-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.m-party-slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  border-top: 2px solid var(--el-ink, var(--p-gold));
+  border-radius: 2px;
+  background: #121A2F;
+  color: #F4F7FD;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.m-vault-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.m-vault-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 6px;
+  border: 1px solid rgba(212, 175, 55, 0.24);
+  border-top: 2px solid var(--nat-ink, var(--p-gold));
+  border-radius: 2px;
+  background: #0E1528;
+  color: #F4F7FD;
+  text-align: center;
+  cursor: pointer;
+}

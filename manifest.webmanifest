@@ -1,0 +1,19 @@
+{
+  "name": "AaruDB",
+  "short_name": "AaruDB",
+  "description": "Tactical Genshin Impact Planner & Prefarm Archive",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#060812",
+  "theme_color": "#060812",
+  "icons": [
+    {
+      "src": "./favicon.png?v=20261113ad",
+      "sizes": "360x360",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
