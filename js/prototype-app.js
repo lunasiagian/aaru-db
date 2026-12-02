@@ -3441,10 +3441,12 @@ function renderRosterView(container, account) {
       const defaultName = activeSets.length
         ? `${activeSets[0].count >= 4 ? '4pc' : '2pc'} ${splitPascalSet(activeSets[0].setKey).split(' ')[0]}`
         : `Loadout ${savedLoadouts.length + 1}`;
-      const wepTxt = liveWeapon ? getWeaponMeta(liveWeapon.key).name : 'No weapon';
+      const gearTxt = liveWeapon
+        ? `equipped weapon and ${liveArtifacts.length} artifact${liveArtifacts.length === 1 ? '' : 's'}`
+        : `${liveArtifacts.length} equipped artifact${liveArtifacts.length === 1 ? '' : 's'}`;
       openProtoDialog({
         title: `Save ${char.meta.name} Build`,
-        message: `Archives ${wepTxt} and ${liveArtifacts.length} equipped artifact${liveArtifacts.length === 1 ? '' : 's'} with live custody tracking.`,
+        message: `Save ${char.meta.name}'s ${gearTxt} as a loadout so you can track where each piece goes after future swaps.`,
         inputLabel: 'Loadout Name',
         inputValue: defaultName,
         inputPlaceholder: 'e.g. HP-centric build',

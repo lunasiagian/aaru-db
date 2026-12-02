@@ -2156,10 +2156,14 @@ function renderApp() {
     const liveA = acctA.length ? acctA : (ow?.equippedArtifacts || []);
     const existing = getCharLoadouts(account, ck);
     const defaultName = `Loadout ${existing.length + 1}`;
+    const charName = getCharacterMeta(ck).name;
+    const gearTxt = liveW
+      ? `equipped weapon and ${liveA.length} artifact${liveA.length === 1 ? '' : 's'}`
+      : `${liveA.length} equipped artifact${liveA.length === 1 ? '' : 's'}`;
     openSheet({
-      title: `Save ${getCharacterMeta(ck).name} Build`,
+      title: `Save ${charName} Build`,
       html: `
-        <p class="text-muted" style="margin:0;font-size:13.5px;">Archives current equipped weapon (${liveW ? esc(getWeaponMeta(liveW.key).name) : 'None'}) and ${liveA.length} artifact piece${liveA.length === 1 ? '' : 's'} with live custody tracking.</p>
+        <p class="text-muted" style="margin:0;font-size:13.5px;">Save ${esc(charName)}'s ${gearTxt} as a loadout so you can track where each piece goes after future swaps.</p>
         <label class="ios-field">
           <span class="ios-field-label">Loadout Name</span>
           <input id="ios-ld-name" class="ios-input" type="text" maxlength="36" value="${esc(defaultName)}" />
