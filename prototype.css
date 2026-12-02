@@ -7637,6 +7637,25 @@ button.p-sibling-chip:hover {
   color: var(--p-muted, #94A3B8);
 }
 
+.p-modal.p-dialog-modal {
+  max-width: 420px;
+  border-radius: 3px;
+  border-top: 2px solid var(--p-gold, #D4AF37);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+}
+
+.p-btn-danger {
+  background: rgba(248, 113, 113, 0.16);
+  color: #FCA5A5;
+  border: 1px solid rgba(248, 113, 113, 0.42);
+}
+
+.p-btn-danger:hover {
+  background: rgba(248, 113, 113, 0.28);
+  border-color: #F87171;
+  color: #FFF;
+}
+
 @media (max-width: 640px) {
   #proto-weapon-modal.is-file-drawer .p-modal {
     width: 100vw;

@@ -41,7 +41,7 @@
         document.documentElement.dataset.aaruMode = isMobile ? 'mobile' : 'desktop';
         var l = document.createElement('link');
         l.rel = 'stylesheet';
-        l.href = isMobile ? './css/mobile-ios.css?v=20261202v6' : './prototype.css?v=20261202p145';
+        l.href = isMobile ? './css/mobile-ios.css?v=20261202v6' : './prototype.css?v=20261202p146';
         document.head.appendChild(l);
       } catch (e) {
         document.documentElement.dataset.aaruMode = 'desktop';
@@ -327,7 +327,7 @@
       s.type = 'module';
       s.src = document.documentElement.dataset.aaruMode === 'mobile'
         ? './js/mobile-ios-app.js?v=20261202v9'
-        : './js/prototype-app.js?v=20261202p145';
+        : './js/prototype-app.js?v=20261202p146';
       document.body.appendChild(s);
     })();
   </script>

@@ -3365,58 +3365,159 @@ function renderRosterView(container, account) {
       });
     });
 
-    document.getElementById('p-loadout-save')?.addEventListener('click', async () => {
+    const openProtoDialog = ({
+      title,
+      message = '',
+      inputLabel = '',
+      inputValue = '',
+      inputPlaceholder = '',
+      confirmLabel = 'Confirm',
+      danger = false,
+      onConfirm
+    }) => {
+      const prevFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      const backdrop = document.createElement('div');
+      backdrop.className = 'p-modal-backdrop';
+      backdrop.innerHTML = `
+        <div class="p-modal p-dialog-modal" role="dialog" aria-modal="true" aria-labelledby="p-dlg-title">
+          <div class="p-modal-head">
+            <h2 id="p-dlg-title">${esc(title)}</h2>
+            <button type="button" class="p-btn p-btn-ghost p-btn-sm" data-dlg-close aria-label="Close">Close</button>
+          </div>
+          <form class="p-modal-body" id="p-dlg-form">
+            ${message ? `<p class="muted" style="margin:0;font-size:13.5px;line-height:1.5;">${esc(message)}</p>` : ''}
+            ${
+              inputLabel
+                ? `<label class="proto-field">
+                     <span>${esc(inputLabel)}</span>
+                     <input id="p-dlg-input" type="text" maxlength="36" placeholder="${esc(inputPlaceholder)}" value="${esc(inputValue)}" required />
+                   </label>`
+                : ''
+            }
+            <div class="p-modal-foot" style="gap:8px;margin-top:4px;">
+              <button type="button" class="p-btn p-btn-outline p-btn-sm" data-dlg-close>Cancel</button>
+              <button type="submit" class="p-btn ${danger ? 'p-btn-danger' : 'p-btn-primary'} p-btn-sm">${esc(confirmLabel)}</button>
+            </div>
+          </form>
+        </div>
+      `;
+      document.body.appendChild(backdrop);
+
+      const close = () => {
+        document.removeEventListener('keydown', onKey);
+        backdrop.remove();
+        prevFocus?.focus?.();
+      };
+      const onKey = (ev) => {
+        if (ev.key === 'Escape') {
+          ev.preventDefault();
+          close();
+        }
+      };
+      document.addEventListener('keydown', onKey);
+      backdrop.addEventListener('click', (ev) => {
+        if (ev.target === backdrop) close();
+      });
+      backdrop.querySelectorAll('[data-dlg-close]').forEach((b) => b.addEventListener('click', close));
+
+      const inp = backdrop.querySelector('#p-dlg-input');
+      if (inp) {
+        inp.focus();
+        inp.select();
+      } else {
+        backdrop.querySelector('button[type="submit"]')?.focus();
+      }
+
+      backdrop.querySelector('#p-dlg-form')?.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        const val = inp ? inp.value.trim() : true;
+        close();
+        await onConfirm?.(val);
+      });
+    };
+
+    document.getElementById('p-loadout-save')?.addEventListener('click', () => {
       if (readOnly) return;
       const defaultName = activeSets.length
         ? `${activeSets[0].count >= 4 ? '4pc' : '2pc'} ${splitPascalSet(activeSets[0].setKey).split(' ')[0]}`
         : `Loadout ${savedLoadouts.length + 1}`;
-      const chosen = window.prompt(`Name this build loadout for ${char.meta.name}:`, defaultName);
-      if (chosen === null) return;
-      const cleanName = chosen.trim() || defaultName;
-      try {
-        const liveCombat = activeLoadout
-          ? computeCharacterCombatStats(char, liveWeapon, liveArtifacts, kitData, liveWeapon ? getWeaponStats(liveWeapon.key) : null, effectiveExplicitLens, sandboxCtx?.effectiveSubstatWeights || null)
-          : combat;
-        const snap = createLoadoutSnapshot({ name: cleanName, weapon: liveWeapon, artifacts: liveArtifacts, combat: liveCombat });
-        const nextWallet = upsertCharLoadout(account, char.key, snap);
-        state.selectedLoadoutByChar[char.key] = snap.id;
-        await persistLoadoutWallet(nextWallet, `Saved "${snap.name}" for ${char.meta.name}`);
-      } catch (err) {
-        showToast(err.message, { isError: true });
-      }
+      const wepTxt = liveWeapon ? getWeaponMeta(liveWeapon.key).name : 'No weapon';
+      openProtoDialog({
+        title: `Save ${char.meta.name} Build`,
+        message: `Archives ${wepTxt} and ${liveArtifacts.length} equipped artifact${liveArtifacts.length === 1 ? '' : 's'} with live custody tracking.`,
+        inputLabel: 'Loadout Name',
+        inputValue: defaultName,
+        inputPlaceholder: 'e.g. HP-centric build',
+        confirmLabel: 'Save Build',
+        onConfirm: async (chosen) => {
+          const cleanName = String(chosen || '').trim() || defaultName;
+          try {
+            const liveCombat = activeLoadout
+              ? computeCharacterCombatStats(char, liveWeapon, liveArtifacts, kitData, liveWeapon ? getWeaponStats(liveWeapon.key) : null, effectiveExplicitLens, sandboxCtx?.effectiveSubstatWeights || null)
+              : combat;
+            const snap = createLoadoutSnapshot({ name: cleanName, weapon: liveWeapon, artifacts: liveArtifacts, combat: liveCombat });
+            const nextWallet = upsertCharLoadout(account, char.key, snap);
+            state.selectedLoadoutByChar[char.key] = snap.id;
+            await persistLoadoutWallet(nextWallet, `Saved "${snap.name}" for ${char.meta.name}`);
+          } catch (err) {
+            showToast(err.message, { isError: true });
+          }
+        }
+      });
     });
 
-    document.getElementById('p-loadout-rename')?.addEventListener('click', async () => {
+    document.getElementById('p-loadout-rename')?.addEventListener('click', () => {
       if (readOnly || !activeLoadout) return;
-      const nextName = window.prompt('Rename loadout:', activeLoadout.name);
-      if (nextName === null || !nextName.trim()) return;
-      try {
-        const nextWallet = renameCharLoadout(account, char.key, activeLoadout.id, nextName.trim());
-        await persistLoadoutWallet(nextWallet, `Renamed loadout to "${nextName.trim()}"`);
-      } catch (err) {
-        showToast(err.message, { isError: true });
-      }
+      openProtoDialog({
+        title: 'Rename Loadout',
+        inputLabel: 'Loadout Name',
+        inputValue: activeLoadout.name,
+        inputPlaceholder: 'Enter loadout name',
+        confirmLabel: 'Save Name',
+        onConfirm: async (nextName) => {
+          if (!nextName) return;
+          try {
+            const nextWallet = renameCharLoadout(account, char.key, activeLoadout.id, nextName);
+            await persistLoadoutWallet(nextWallet, `Renamed loadout to "${nextName}"`);
+          } catch (err) {
+            showToast(err.message, { isError: true });
+          }
+        }
+      });
     });
 
-    document.getElementById('p-loadout-update')?.addEventListener('click', async () => {
+    document.getElementById('p-loadout-update')?.addEventListener('click', () => {
       if (readOnly || !activeLoadout) return;
-      if (!window.confirm(`Overwrite "${activeLoadout.name}" with ${char.meta.name}'s current live weapon & artifacts?`)) return;
-      try {
-        const liveCombat = computeCharacterCombatStats(char, liveWeapon, liveArtifacts, kitData, liveWeapon ? getWeaponStats(liveWeapon.key) : null, effectiveExplicitLens, sandboxCtx?.effectiveSubstatWeights || null);
-        const snap = createLoadoutSnapshot({ id: activeLoadout.id, name: activeLoadout.name, weapon: liveWeapon, artifacts: liveArtifacts, combat: liveCombat });
-        const nextWallet = upsertCharLoadout(account, char.key, snap);
-        await persistLoadoutWallet(nextWallet, `Updated "${snap.name}" to current live build`);
-      } catch (err) {
-        showToast(err.message, { isError: true });
-      }
+      openProtoDialog({
+        title: `Update "${activeLoadout.name}"?`,
+        message: `Overwrite this saved loadout with ${char.meta.name}'s current live equipped weapon and ${liveArtifacts.length} artifact${liveArtifacts.length === 1 ? '' : 's'}?`,
+        confirmLabel: 'Overwrite with Live',
+        onConfirm: async () => {
+          try {
+            const liveCombat = computeCharacterCombatStats(char, liveWeapon, liveArtifacts, kitData, liveWeapon ? getWeaponStats(liveWeapon.key) : null, effectiveExplicitLens, sandboxCtx?.effectiveSubstatWeights || null);
+            const snap = createLoadoutSnapshot({ id: activeLoadout.id, name: activeLoadout.name, weapon: liveWeapon, artifacts: liveArtifacts, combat: liveCombat });
+            const nextWallet = upsertCharLoadout(account, char.key, snap);
+            await persistLoadoutWallet(nextWallet, `Updated "${snap.name}" to current live build`);
+          } catch (err) {
+            showToast(err.message, { isError: true });
+          }
+        }
+      });
     });
 
-    document.getElementById('p-loadout-delete')?.addEventListener('click', async () => {
+    document.getElementById('p-loadout-delete')?.addEventListener('click', () => {
       if (readOnly || !activeLoadout) return;
-      if (!window.confirm(`Delete saved loadout "${activeLoadout.name}"?`)) return;
-      const nextWallet = deleteCharLoadout(account, char.key, activeLoadout.id);
-      delete state.selectedLoadoutByChar[char.key];
-      await persistLoadoutWallet(nextWallet, `Deleted "${activeLoadout.name}"`);
+      openProtoDialog({
+        title: `Delete "${activeLoadout.name}"?`,
+        message: 'This removes the archived build snapshot from your account. Your live equipped artifacts are unaffected.',
+        confirmLabel: 'Delete Loadout',
+        danger: true,
+        onConfirm: async () => {
+          const nextWallet = deleteCharLoadout(account, char.key, activeLoadout.id);
+          delete state.selectedLoadoutByChar[char.key];
+          await persistLoadoutWallet(nextWallet, `Deleted "${activeLoadout.name}"`);
+        }
+      });
     });
 
     container.querySelectorAll('[data-p-open-weapon-rank]').forEach((btn) => {
