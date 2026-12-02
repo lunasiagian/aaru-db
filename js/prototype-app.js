@@ -1306,9 +1306,6 @@ function updateChrome() {
   if (syncDot) syncDot.classList.toggle('is-offline', offline);
   if (syncLabel) syncLabel.textContent = offline ? 'Local Preview' : 'Apps Script Sync';
 
-  const inviteBtn = document.getElementById('proto-create-invite');
-  if (inviteBtn) inviteBtn.hidden = !state.sessionUser || !isAdminUser();
-
   const roPill = document.getElementById('proto-readonly-pill');
   if (roPill) roPill.hidden = !isReadOnly();
 
@@ -6554,10 +6551,6 @@ async function bootstrap() {
 
   setupQuickJump();
   setupModals();
-
-  document.getElementById('proto-create-invite')?.addEventListener('click', (e) => {
-    handleCreateInviteClick(e.currentTarget);
-  });
 
   // Check for ?invite=<token> registration link before normal session restore
   const params = new URLSearchParams(window.location.search);
