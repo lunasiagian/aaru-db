@@ -3329,18 +3329,16 @@ function renderRosterView(container, account) {
                   : isInStorage
                     ? '<span class="p-char-wear-tag is-storage mono">IN STORAGE</span>'
                     : '';
-            const overprintStamp = isCrowned
-              ? '<span class="p-overprint-stamp is-crowned mono" aria-hidden="true">CROWNED</span>'
-              : isInStorage
-                ? '<span class="p-overprint-stamp is-storage mono" aria-hidden="true">IN STORAGE</span>'
-                : '';
+            const overprintStamp = isInStorage
+              ? '<span class="p-overprint-stamp is-storage mono" aria-hidden="true">IN STORAGE</span>'
+              : '';
             return `
-            <button type="button" class="p-char-tile p-char-accession ${c.owned ? '' : 'is-unowned'} ${isInStorage ? 'is-in-storage' : ''} ${isCrowned ? 'is-crowned-plate' : ''}" data-el="${esc(elAttr)}" data-rarity="${c.meta.rarity || 4}" data-p-char="${esc(c.key)}">
+            <button type="button" class="p-char-tile p-char-accession ${c.owned ? '' : 'is-unowned'} ${isInStorage ? 'is-in-storage' : ''}" data-el="${esc(elAttr)}" data-rarity="${c.meta.rarity || 4}" data-p-char="${esc(c.key)}">
               ${c.owned ? `<span class="p-char-scale-ghost mono" aria-hidden="true">${c.level || 1}</span>` : ''}
               ${overprintStamp}
               <div class="p-char-acc-top mono">
                 <span class="p-char-frame-idx">${frameCode}</span>
-                ${!isCrowned && !isInStorage ? wearTag : ''}
+                ${!isInStorage ? wearTag : ''}
               </div>
               ${renderAssetIcon('characters', c.key, c.meta.name, '')}
               <span class="p-char-name">${esc(c.meta.name)}</span>
