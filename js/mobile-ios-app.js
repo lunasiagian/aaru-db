@@ -45,6 +45,15 @@ import {
   sortAndLabelPrefarmQueue
 } from './calculations.js?v=20261128p127';
 import { computeCharacterCombatStats, getArtifactMainStatValue } from './build-science.js?v=20261127p114';
+import {
+  MAX_LOADOUTS_PER_CHAR,
+  createLoadoutSnapshot,
+  deleteCharLoadout,
+  getCharLoadouts,
+  renameCharLoadout,
+  resolveLoadoutProvenance,
+  upsertCharLoadout
+} from './artifact-loadouts.js?v=20261202p145';
 import { commitGoodImport, computeGoodImportDiff, validateGoodV3 } from './good-importer.js?v=20261128p134';
 import { MOCK_ACCOUNTS, cloneMockAccount } from './mock-data.js';
 
@@ -85,6 +94,7 @@ const state = {
   })(),
   vaultSearch: '',
   vaultCategory: 'All',
+  selectedLoadoutByChar: {},
   prefarmSaveTimer: null
 };
 
@@ -1385,14 +1395,23 @@ function renderDossierScreen(account, charKey) {
   const owned = (account.characters || []).find((c) => c.key === charKey) || null;
   const meta = getCharacterMeta(charKey);
   const elAttr = String(meta.element || '').toLowerCase();
-  const eqWep = owned ? (account.weapons || []).find((w) => w.location === charKey) || owned.equippedWeapon || null : null;
+  const liveWep = owned ? (account.weapons || []).find((w) => w.location === charKey) || owned.equippedWeapon || null : null;
   const acctArts = owned ? (account.artifacts || []).filter((a) => a.location === charKey) : [];
-  const eqArts = acctArts.length ? acctArts : (owned?.equippedArtifacts || []);
+  const liveArts = acctArts.length ? acctArts : (owned?.equippedArtifacts || []);
+  const savedLoadouts = owned ? getCharLoadouts(account, charKey) : [];
+  const selectedId = state.selectedLoadoutByChar[charKey] || null;
+  const activeLoadout = selectedId ? savedLoadouts.find((l) => l.id === selectedId) || null : null;
+  if (selectedId && !activeLoadout) delete state.selectedLoadoutByChar[charKey];
+  const activeProv = activeLoadout ? resolveLoadoutProvenance(activeLoadout, charKey, account) : null;
+
+  const eqWep = activeLoadout ? (activeLoadout.weapon || null) : liveWep;
+  const eqArts = activeLoadout ? (activeLoadout.artifacts || []) : liveArts;
   const wepMeta = eqWep ? getWeaponMeta(eqWep.key) : null;
   const kitData = getCharacterKit(charKey);
   const wepStats = eqWep ? getWeaponStats(eqWep.key) : null;
   const combat = owned ? computeCharacterCombatStats(owned, eqWep, eqArts, kitData, wepStats) : null;
   if (!kitData) ensureCharacterKitAndStats(charKey).then((k) => { if (k && state.pushedView?.charKey === charKey) renderApp(); });
+  if (activeLoadout && eqWep?.key && !wepStats) ensureWeaponStats(eqWep.key).then((s) => { if (s && state.pushedView?.charKey === charKey) renderApp(); });
 
   const setCounts = {};
   eqArts.forEach((a) => { if (a.setKey) setCounts[a.setKey] = (setCounts[a.setKey] || 0) + 1; });
@@ -1403,6 +1422,14 @@ function renderDossierScreen(account, charKey) {
 
   const slotOrder = ['flower', 'plume', 'sands', 'goblet', 'circlet'];
   const slotNames = { flower: 'Flower', plume: 'Plume', sands: 'Sands', goblet: 'Goblet', circlet: 'Circlet' };
+
+  const renderWepProvPill = () => {
+    if (!activeProv?.weaponStatus) return '';
+    const ws = activeProv.weaponStatus;
+    if (ws.status === 'equipped') return `<span class="ios-prov-pill is-ok num">On ${esc(meta.name)} ✓</span>`;
+    if (ws.status === 'robbed') return `<button type="button" class="ios-prov-pill is-robbed num" data-open-char="${esc(ws.holderKey)}">Held by ${esc(getCharacterMeta(ws.holderKey).name)} →</button>`;
+    return `<span class="ios-prov-pill is-bag num">In Vault</span>`;
+  };
 
   return `
     <section class="ios-dossier-hero" data-el="${esc(elAttr)}">
@@ -1422,9 +1449,49 @@ function renderDossierScreen(account, charKey) {
     </section>
 
     ${
+      owned
+        ? `<div class="ios-section-head">
+             <h2 class="ios-section-title">Saved Loadouts</h2>
+             ${
+               !isReadOnly()
+                 ? `<button type="button" class="ios-back-btn" id="ios-loadout-save" style="font-size:13.5px;min-height:32px;" ${savedLoadouts.length >= MAX_LOADOUTS_PER_CHAR || (!liveArts.length && !liveWep) ? 'disabled' : ''}>+ Save (${savedLoadouts.length}/${MAX_LOADOUTS_PER_CHAR})</button>`
+                 : ''
+             }
+           </div>
+           <div class="ios-card">
+             <div class="ios-loadout-wrap">
+               <button type="button" class="ios-loadout-pill num ${!activeLoadout ? 'active' : ''}" data-ios-loadout="">Live Build</button>
+               ${savedLoadouts
+                 .map((l) => {
+                   const pr = resolveLoadoutProvenance(l, charKey, account);
+                   const isSel = activeLoadout?.id === l.id;
+                   const tagCls = pr.robbedCount > 0 ? 'is-robbed' : pr.onOwnerCount === pr.totalPieces && pr.totalPieces > 0 ? 'is-ok' : 'is-bag';
+                   const tagTxt = pr.robbedCount > 0 ? `${pr.robbedCount} robbed` : `${pr.onOwnerCount}/${pr.totalPieces}${pr.onOwnerCount === pr.totalPieces && pr.totalPieces > 0 ? ' ✓' : ''}`;
+                   return `<button type="button" class="ios-loadout-pill num ${isSel ? 'active' : ''}" data-ios-loadout="${esc(l.id)}">
+                     <span>${esc(l.name)}</span>
+                     <span class="ios-prov-pill ${tagCls}">${esc(tagTxt)}</span>
+                   </button>`;
+                 })
+                 .join('')}
+             </div>
+             ${
+               activeLoadout && activeProv
+                 ? `<div class="ios-loadout-banner">
+                      <div class="num text-muted" style="font-size:12.5px;">
+                        <strong class="text-gold">${esc(activeLoadout.name)}</strong> · ${activeProv.onOwnerCount}/${activeProv.totalPieces} on ${esc(meta.name)}${activeProv.robbedCount ? ` · ${activeProv.robbedCount} robbed` : ''}${activeProv.bagCount ? ` · ${activeProv.bagCount} in Bag` : ''}
+                      </div>
+                      ${!isReadOnly() ? `<button type="button" class="ios-btn ios-btn-secondary ios-btn-sm" id="ios-loadout-manage">Manage</button>` : ''}
+                    </div>`
+                 : ''
+             }
+           </div>`
+        : ''
+    }
+
+    ${
       combat
         ? `<div class="ios-section-head">
-             <h2 class="ios-section-title">Combat Attributes</h2>
+             <h2 class="ios-section-title">${activeLoadout ? `Archived Stats · ${esc(activeLoadout.name)}` : 'Combat Attributes'}</h2>
              <span class="ios-badge num text-gold">${(combat.subCv || 0).toFixed(1)} CV</span>
            </div>
            <section class="ios-stat-grid">
@@ -1440,22 +1507,24 @@ function renderDossierScreen(account, charKey) {
 
     ${
       eqWep && wepMeta
-        ? `<div class="ios-section-head"><h2 class="ios-section-title">Equipped Weapon</h2></div>
+        ? `<div class="ios-section-head"><h2 class="ios-section-title">${activeLoadout ? 'Archived Weapon' : 'Equipped Weapon'}</h2></div>
            <div class="ios-group">
-             <button type="button" class="ios-row" id="ios-dossier-wep">
-               ${renderAssetIcon('weapons', eqWep.key, wepMeta.name, 'icon-sm')}
-               <div style="min-width:0;flex:1;">
-                 <div style="font-weight:600;font-size:15px;">${esc(wepMeta.name)}</div>
-                 <div class="num text-muted" style="font-size:13px;">LV.${eqWep.level || 1} · R${eqWep.refinement || 1}</div>
-               </div>
-               <span class="text-gold" style="font-size:18px;">›</span>
-             </button>
+             <div class="ios-row" style="justify-content:space-between;">
+               <button type="button" id="ios-dossier-wep" style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;border:none;background:transparent;color:inherit;padding:0;text-align:left;cursor:pointer;">
+                 ${renderAssetIcon('weapons', eqWep.key, wepMeta.name, 'icon-sm')}
+                 <div style="min-width:0;flex:1;">
+                   <div style="font-weight:600;font-size:15px;">${esc(wepMeta.name)}</div>
+                   <div class="num text-muted" style="font-size:13px;">LV.${eqWep.level || 1} · R${eqWep.refinement || 1}</div>
+                 </div>
+               </button>
+               ${activeLoadout ? renderWepProvPill() : '<span class="text-gold" style="font-size:18px;">›</span>'}
+             </div>
            </div>`
         : ''
     }
 
     <div class="ios-section-head">
-      <h2 class="ios-section-title">Equipped Artifacts</h2>
+      <h2 class="ios-section-title">${activeLoadout ? 'Archived Artifacts' : 'Equipped Artifacts'}</h2>
       <span class="num text-muted" style="font-size:12.5px;">${eqArts.length} / 5</span>
     </div>
     <div class="ios-group">
@@ -1471,6 +1540,14 @@ function renderDossierScreen(account, charKey) {
             .map((s) => `${shortStat(s.key)} ${fmtStatVal(s.key, s.value)}`)
             .join(' · ');
           const cv = (art.substats || []).reduce((acc, s) => acc + (s.key === 'critRate_' ? (Number(s.value) || 0) * 2 : s.key === 'critDMG_' ? Number(s.value) || 0 : 0), 0);
+          const pStat = activeProv ? activeProv.pieceStatus.get(slot) : null;
+          const provPill = pStat
+            ? pStat.status === 'equipped'
+              ? `<span class="ios-prov-pill is-ok num">On ${esc(meta.name)} ✓</span>`
+              : pStat.status === 'robbed'
+                ? `<button type="button" class="ios-prov-pill is-robbed num" data-open-char="${esc(pStat.holderKey)}">Held by ${esc(getCharacterMeta(pStat.holderKey).name)} →</button>`
+                : `<span class="ios-prov-pill is-bag num">In Bag</span>`
+            : '';
           return `
             <div class="ios-row ios-row-static" style="align-items:flex-start;">
               ${icon ? `<img src="${icon}" alt="${esc(slotNames[slot])}" class="ios-icon-sm" loading="lazy" />` : `<div style="width:40px;"></div>`}
@@ -1481,6 +1558,7 @@ function renderDossierScreen(account, charKey) {
                 </div>
                 <div class="text-muted" style="font-size:12px;margin-top:2px;">${esc(slotNames[slot])} · ${esc(splitPascal(art.setKey))}</div>
                 ${subs ? `<div class="num" style="font-size:12px;color:var(--ios-text-2);margin-top:4px;line-height:1.35;">${esc(subs)}</div>` : ''}
+                ${provPill ? `<div style="margin-top:6px;">${provPill}</div>` : ''}
               </div>
             </div>`;
         })
@@ -2035,8 +2113,124 @@ function renderApp() {
   main.querySelector('#ios-dossier-wep')?.addEventListener('click', () => {
     const ck = state.pushedView?.charKey;
     const ow = (account.characters || []).find((c) => c.key === ck);
-    const w = (account.weapons || []).find((x) => x.location === ck) || ow?.equippedWeapon;
+    const selId = state.selectedLoadoutByChar[ck];
+    const activeL = selId ? getCharLoadouts(account, ck).find((l) => l.id === selId) : null;
+    const w = activeL ? activeL.weapon : (account.weapons || []).find((x) => x.location === ck) || ow?.equippedWeapon;
     if (w) openWeaponSheet({ ...w, owned: true });
+  });
+
+  // Mobile Artifact Loadouts handlers
+  const persistMobileWallet = async (nextWallet, toastMsg) => {
+    account.wallet = nextWallet;
+    renderApp();
+    if (state.isPreviewDemo) {
+      showToast(toastMsg);
+      return;
+    }
+    try {
+      await saveAccountSection(state.sessionUser, 'wallet', account.wallet);
+      showToast(toastMsg);
+    } catch (err) {
+      if (isSessionExpiredError(err)) return handleSessionExpired();
+      showToast(`Loadout sync failed: ${err.message}`, { isError: true });
+    }
+  };
+
+  main.querySelectorAll('[data-ios-loadout]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const ck = state.pushedView?.charKey;
+      if (!ck) return;
+      const lid = b.dataset.iosLoadout || '';
+      if (lid) state.selectedLoadoutByChar[ck] = lid;
+      else delete state.selectedLoadoutByChar[ck];
+      renderApp();
+    })
+  );
+
+  main.querySelector('#ios-loadout-save')?.addEventListener('click', () => {
+    const ck = state.pushedView?.charKey;
+    if (!ck || isReadOnly()) return;
+    const ow = (account.characters || []).find((c) => c.key === ck);
+    const liveW = (account.weapons || []).find((x) => x.location === ck) || ow?.equippedWeapon || null;
+    const acctA = (account.artifacts || []).filter((a) => a.location === ck);
+    const liveA = acctA.length ? acctA : (ow?.equippedArtifacts || []);
+    const existing = getCharLoadouts(account, ck);
+    const defaultName = `Loadout ${existing.length + 1}`;
+    openSheet({
+      title: `Save ${getCharacterMeta(ck).name} Build`,
+      html: `
+        <p class="text-muted" style="margin:0;font-size:13.5px;">Archives current equipped weapon (${liveW ? esc(getWeaponMeta(liveW.key).name) : 'None'}) and ${liveA.length} artifact piece${liveA.length === 1 ? '' : 's'} with live custody tracking.</p>
+        <label class="ios-field">
+          <span class="ios-field-label">Loadout Name</span>
+          <input id="ios-ld-name" class="ios-input" type="text" maxlength="36" value="${esc(defaultName)}" />
+        </label>
+        <button type="button" id="ios-ld-confirm" class="ios-btn ios-btn-primary">Save Loadout</button>
+      `,
+      onMount: (body) => {
+        body.querySelector('#ios-ld-confirm')?.addEventListener('click', async () => {
+          const name = (body.querySelector('#ios-ld-name')?.value || '').trim() || defaultName;
+          try {
+            const kit = getCharacterKit(ck);
+            const ws = liveW ? getWeaponStats(liveW.key) : null;
+            const combat = ow ? computeCharacterCombatStats(ow, liveW, liveA, kit, ws) : null;
+            const snap = createLoadoutSnapshot({ name, weapon: liveW, artifacts: liveA, combat });
+            const nextWallet = upsertCharLoadout(account, ck, snap);
+            state.selectedLoadoutByChar[ck] = snap.id;
+            closeSheet();
+            await persistMobileWallet(nextWallet, `Saved "${snap.name}"`);
+          } catch (err) {
+            showToast(err.message, { isError: true });
+          }
+        });
+      }
+    });
+  });
+
+  main.querySelector('#ios-loadout-manage')?.addEventListener('click', () => {
+    const ck = state.pushedView?.charKey;
+    const selId = state.selectedLoadoutByChar[ck];
+    const activeL = selId ? getCharLoadouts(account, ck).find((l) => l.id === selId) : null;
+    if (!ck || !activeL || isReadOnly()) return;
+    openSheet({
+      title: activeL.name,
+      html: `
+        <label class="ios-field">
+          <span class="ios-field-label">Rename Loadout</span>
+          <input id="ios-ld-rename-inp" class="ios-input" type="text" maxlength="36" value="${esc(activeL.name)}" />
+        </label>
+        <button type="button" id="ios-ld-rename-go" class="ios-btn ios-btn-primary">Save Name</button>
+        <button type="button" id="ios-ld-update-go" class="ios-btn ios-btn-secondary">Update to Current Live Build</button>
+        <button type="button" id="ios-ld-del-go" class="ios-btn ios-btn-danger">Delete Loadout</button>
+      `,
+      onMount: (body) => {
+        body.querySelector('#ios-ld-rename-go')?.addEventListener('click', async () => {
+          const nextName = (body.querySelector('#ios-ld-rename-inp')?.value || '').trim();
+          if (!nextName) return;
+          const nextWallet = renameCharLoadout(account, ck, activeL.id, nextName);
+          closeSheet();
+          await persistMobileWallet(nextWallet, `Renamed to "${nextName}"`);
+        });
+        body.querySelector('#ios-ld-update-go')?.addEventListener('click', async () => {
+          const ow = (account.characters || []).find((c) => c.key === ck);
+          const liveW = (account.weapons || []).find((x) => x.location === ck) || ow?.equippedWeapon || null;
+          const acctA = (account.artifacts || []).filter((a) => a.location === ck);
+          const liveA = acctA.length ? acctA : (ow?.equippedArtifacts || []);
+          const kit = getCharacterKit(ck);
+          const ws = liveW ? getWeaponStats(liveW.key) : null;
+          const combat = ow ? computeCharacterCombatStats(ow, liveW, liveA, kit, ws) : null;
+          const snap = createLoadoutSnapshot({ id: activeL.id, name: activeL.name, weapon: liveW, artifacts: liveA, combat });
+          const nextWallet = upsertCharLoadout(account, ck, snap);
+          closeSheet();
+          await persistMobileWallet(nextWallet, `Updated "${snap.name}"`);
+        });
+        body.querySelector('#ios-ld-del-go')?.addEventListener('click', async () => {
+          const nextWallet = deleteCharLoadout(account, ck, activeL.id);
+          delete state.selectedLoadoutByChar[ck];
+          closeSheet();
+          await persistMobileWallet(nextWallet, `Deleted "${activeL.name}"`);
+        });
+      }
+    });
   });
 
   // Armory events (isolated search results update — keeps iOS keyboard open!)

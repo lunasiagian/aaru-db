@@ -67,6 +67,15 @@ import {
   validateInviteToken
 } from './api.js?v=20261128p134';
 import { computeCharacterCombatStats, evaluateErComfort } from './build-science.js?v=20261127p114';
+import {
+  MAX_LOADOUTS_PER_CHAR,
+  createLoadoutSnapshot,
+  deleteCharLoadout,
+  getCharLoadouts,
+  renameCharLoadout,
+  resolveLoadoutProvenance,
+  upsertCharLoadout
+} from './artifact-loadouts.js?v=20261202p145';
 import { extractKitScaling } from './science/kit-taxonomy.js';
 import { computeSubstatWeights } from './science/stat-math.js';
 import {
@@ -114,6 +123,7 @@ const state = {
   kitSectionFilter: 'talents',
   kitTextMode: 'razor',
   buildLensByChar: {},
+  selectedLoadoutByChar: {},
   activeModeByChar: {},
   priorityDialByChar: {},
   withFurinaByChar: {},
@@ -2536,9 +2546,22 @@ function renderRosterView(container, account) {
   if (state.inspectedCharKey) {
     const char = chars.find((c) => c.key === state.inspectedCharKey) || chars[0];
     const kitData = getCharacterKit(char.key);
-    const weapon = char.equippedWeapon;
+    const savedLoadouts = char.owned ? getCharLoadouts(account, char.key) : [];
+    const selectedLoadoutId = state.selectedLoadoutByChar[char.key] || null;
+    const activeLoadout = selectedLoadoutId ? savedLoadouts.find((l) => l.id === selectedLoadoutId) || null : null;
+    if (selectedLoadoutId && !activeLoadout) delete state.selectedLoadoutByChar[char.key];
+    const activeProv = activeLoadout ? resolveLoadoutProvenance(activeLoadout, char.key, account) : null;
+    const liveWeapon = char.equippedWeapon;
+    const liveArtifacts = char.equippedArtifacts || [];
+    const weapon = activeLoadout ? (activeLoadout.weapon || null) : liveWeapon;
+    const displayArtifacts = activeLoadout ? (activeLoadout.artifacts || []) : liveArtifacts;
     const weaponMeta = weapon ? getWeaponMeta(weapon.key) : null;
     const weaponStats = weapon ? getWeaponStats(weapon.key) : null;
+    if (activeLoadout && weapon?.key && !weaponStats) {
+      ensureWeaponStats(weapon.key).then((s) => {
+        if (s && state.inspectedCharKey === char.key) renderRosterView(container, account);
+      });
+    }
     const selectedLens = state.buildLensByChar[char.key] || '';
     const selectedModeId = state.activeModeByChar[char.key] || '';
     const priorityDial = state.priorityDialByChar[char.key] ?? 50;
@@ -2567,7 +2590,7 @@ function renderRosterView(container, account) {
     const combat = computeCharacterCombatStats(
       char,
       weapon,
-      char.equippedArtifacts || [],
+      displayArtifacts,
       kitData,
       weaponStats,
       effectiveExplicitLens,
@@ -2611,7 +2634,7 @@ function renderRosterView(container, account) {
     const currSetList = recSets.map((r) => r.set);
     state.lastDossierSnap = { charKey: char.key, wrv: currWrv, erReq: effectiveErReq, subTiers: currSubTiers, sets: currSetList };
     const slotOrder = { flower: 0, plume: 1, sands: 2, goblet: 3, circlet: 4 };
-    const sortedArts = [...(char.equippedArtifacts || [])].sort((a, b) => (slotOrder[a.slotKey] ?? 9) - (slotOrder[b.slotKey] ?? 9));
+    const sortedArts = [...displayArtifacts].sort((a, b) => (slotOrder[a.slotKey] ?? 9) - (slotOrder[b.slotKey] ?? 9));
     const setCounts = {};
     sortedArts.forEach((a) => {
       if (a.setKey) setCounts[a.setKey] = (setCounts[a.setKey] || 0) + 1;
@@ -2971,11 +2994,82 @@ function renderRosterView(container, account) {
                </div>
              </section>
              ${
-               sortedArts.length
-                 ? `<section class="p-panel">
+               char.owned
+                 ? (() => {
+                     const renderLoadoutPills = () => {
+                       const livePill = `<button type="button" class="p-loadout-pill mono ${!activeLoadout ? 'active' : ''}" data-p-loadout-sel="">Live Build</button>`;
+                       const savedPills = savedLoadouts
+                         .map((l) => {
+                           const pr = resolveLoadoutProvenance(l, char.key, account);
+                           const isSel = activeLoadout?.id === l.id;
+                           const tagCls = pr.robbedCount > 0 ? 'is-robbed' : pr.onOwnerCount === pr.totalPieces && pr.totalPieces > 0 ? 'is-ok' : 'is-bag';
+                           const tagTxt =
+                             pr.robbedCount > 0
+                               ? `${pr.robbedCount} robbed`
+                               : pr.onOwnerCount === pr.totalPieces && pr.totalPieces > 0
+                                 ? `${pr.onOwnerCount}/${pr.totalPieces} ✓`
+                                 : `${pr.onOwnerCount}/${pr.totalPieces}`;
+                           return `<button type="button" class="p-loadout-pill mono ${isSel ? 'active' : ''}" data-p-loadout-sel="${esc(l.id)}">
+                             <span>${esc(l.name)}</span>
+                             <span class="p-loadout-pill-tag ${tagCls}">${esc(tagTxt)}</span>
+                           </button>`;
+                         })
+                         .join('');
+                       const canSave = !readOnly && savedLoadouts.length < MAX_LOADOUTS_PER_CHAR && (liveArtifacts.length > 0 || Boolean(liveWeapon));
+                       const saveBtn = !readOnly
+                         ? `<button type="button" class="p-loadout-save mono" id="p-loadout-save" ${canSave ? '' : 'disabled'} title="${savedLoadouts.length >= MAX_LOADOUTS_PER_CHAR ? `Max ${MAX_LOADOUTS_PER_CHAR} loadouts reached` : 'Archive current equipped weapon & artifacts'}">+ Save Build (${savedLoadouts.length}/${MAX_LOADOUTS_PER_CHAR})</button>`
+                         : '';
+                       return `${livePill}${savedPills}${saveBtn}`;
+                     };
+
+                     const renderWeaponProv = () => {
+                       if (!activeLoadout || !activeLoadout.weapon?.key || !activeProv?.weaponStatus) return '';
+                       const wm = getWeaponMeta(activeLoadout.weapon.key);
+                       const ws = activeProv.weaponStatus;
+                       const wLabel = `${wm.name} Lv.${activeLoadout.weapon.level} R${activeLoadout.weapon.refinement}`;
+                       if (ws.status === 'equipped') {
+                         return `<span class="p-prov-badge is-ok mono">⚔ ${esc(wLabel)} · On ${esc(char.meta.name)} ✓</span>`;
+                       }
+                       if (ws.status === 'robbed') {
+                         const hName = getCharacterMeta(ws.holderKey).name;
+                         return `<button type="button" class="p-prov-badge is-robbed mono" data-p-prov-char="${esc(ws.holderKey)}" title="Jump to ${esc(hName)}">⚔ ${esc(wLabel)} · Held by ${esc(hName)} →</button>`;
+                       }
+                       return `<span class="p-prov-badge is-bag mono">⚔ ${esc(wLabel)} · In Vault</span>`;
+                     };
+
+                     const bannerHtml = activeLoadout && activeProv
+                       ? `<div class="p-loadout-banner">
+                            <div class="p-loadout-banner-info">
+                              <div class="p-loadout-banner-title">
+                                <strong class="text-gold">${esc(activeLoadout.name)}</strong>
+                                <span class="mono muted" style="font-size:12px;">
+                                  ${activeProv.onOwnerCount}/${activeProv.totalPieces} on ${esc(char.meta.name)}${activeProv.robbedCount ? ` · ${activeProv.robbedCount} robbed` : ''}${activeProv.bagCount ? ` · ${activeProv.bagCount} in Bag` : ''}
+                                </span>
+                              </div>
+                              ${renderWeaponProv()}
+                            </div>
+                            <div class="p-loadout-banner-actions">
+                              ${
+                                !readOnly
+                                  ? `<button type="button" class="p-btn p-btn-ghost p-btn-sm mono" id="p-loadout-rename">Rename</button>
+                                     <button type="button" class="p-btn p-btn-ghost p-btn-sm mono" id="p-loadout-update" title="Overwrite this loadout with ${esc(char.meta.name)}'s current live gear">Update to Live</button>
+                                     <button type="button" class="p-btn p-btn-ghost p-btn-sm mono" id="p-loadout-delete" style="color:var(--p-coral);">Delete</button>`
+                                  : ''
+                              }
+                              <button type="button" class="p-btn p-btn-outline p-btn-sm mono" data-p-loadout-sel="">Back to Live</button>
+                            </div>
+                          </div>`
+                       : '';
+
+                     return `<section class="p-panel">
+                      <div class="p-loadout-strip" role="region" aria-label="Saved Artifact Loadouts">
+                        <span class="p-control-label mono" style="flex-shrink:0;">LOADOUTS</span>
+                        <div class="p-loadout-pills">${renderLoadoutPills()}</div>
+                      </div>
+                      ${bannerHtml}
                       <div class="p-panel-head" style="flex-wrap:wrap;gap:8px 14px;">
                         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-                          <h2 class="p-panel-title">Equipped Artifact Rolls</h2>
+                          <h2 class="p-panel-title">${activeLoadout ? `Archived Artifact Rolls · ${esc(activeLoadout.name)}` : 'Equipped Artifact Rolls'}</h2>
                           ${
                             combat?.wrvPct
                               ? `<span class="p-badge p-badge-mint mono ${wrvChanged ? 'is-changed' : ''}" title="Weighted Roll Value: artifact substat efficiency against this character's scaling stats (100% = top-tier rolls)">Artifact ${Math.round(combat.wrvPct)}% wRV</span>`
@@ -2991,11 +3085,15 @@ function renderRosterView(container, account) {
                               ? activeSets
                                   .map((s) => `<span class="p-badge p-badge-mint">${esc(splitPascalSet(s.setKey))} · ${esc(s.bonus)} (${s.count}/5)</span>`)
                                   .join('')
-                              : '<span class="p-badge">Rainbow (No 2pc Set)</span>'
+                              : sortedArts.length
+                                ? '<span class="p-badge">Rainbow (No 2pc Set)</span>'
+                                : '<span class="p-badge">No Artifacts Equipped</span>'
                           }
                         </div>
                       </div>
-                      <div class="p-art-specimen-grid">
+                      ${
+                        sortedArts.length
+                          ? `<div class="p-art-specimen-grid">
                         ${(() => {
                           const zeroEn = Boolean(staticProfile?.features?.zero_energy);
                           const scored = sortedArts.map((a, idx) => ({
@@ -3022,6 +3120,14 @@ function renderRosterView(container, account) {
                               const slotCode = String(idx + 1).padStart(2, '0');
                               const slotName = String(a.slotKey || '').toUpperCase();
                               const setLabel = splitPascalSet(a.setKey);
+                              const pStat = activeProv ? activeProv.pieceStatus.get(a.slotKey) : null;
+                              const provHtml = pStat
+                                ? pStat.status === 'equipped'
+                                  ? `<div class="p-art-prov-row"><span class="p-prov-badge is-ok mono">On ${esc(char.meta.name)} ✓${pStat.leveledUp ? ' (Leveled)' : ''}</span></div>`
+                                  : pStat.status === 'robbed'
+                                    ? `<div class="p-art-prov-row"><button type="button" class="p-prov-badge is-robbed mono" data-p-prov-char="${esc(pStat.holderKey)}" title="Jump to ${esc(getCharacterMeta(pStat.holderKey).name)}">Held by ${esc(getCharacterMeta(pStat.holderKey).name)} →</button></div>`
+                                    : `<div class="p-art-prov-row"><span class="p-prov-badge is-bag mono">In Bag (Unequipped)</span></div>`
+                                : '';
                               const subsHtml = (a.substats || [])
                                 .map((s) => {
                                   const rel = classifySubstatRelevance(s, substatWeights);
@@ -3043,6 +3149,7 @@ function renderRosterView(container, account) {
                                     <span class="mono p-art-spec-idx">${slotCode} · ${esc(slotName)}</span>
                                     <span class="mono text-gold">+${a.level ?? 20}</span>
                                   </div>
+                                  ${provHtml}
                                   <div class="p-art-spec-main">
                                     ${icon ? `<img src="${esc(icon)}" alt="${esc(slotName)}" class="p-art-spec-icon" loading="lazy" />` : ''}
                                     <div style="min-width:0;flex:1;">
@@ -3068,8 +3175,11 @@ function renderRosterView(container, account) {
                             })
                             .join('');
                         })()}
-                      </div>
-                    </section>`
+                      </div>`
+                          : `<div class="muted" style="font-size:13px;padding:12px 0;">No artifacts currently equipped on ${esc(char.meta.name)}.${savedLoadouts.length ? ' Select a saved loadout above to trace where your pieces went.' : ''}</div>`
+                      }
+                    </section>`;
+                   })()
                  : ''
              }
 
@@ -3217,6 +3327,96 @@ function renderRosterView(container, account) {
 
     container.querySelectorAll('[data-p-artset]').forEach((btn) => {
       btn.addEventListener('click', () => openArtifactSetInspector(btn.dataset.pArtset, btn));
+    });
+
+    // Artifact Loadouts & Piece Provenance handlers
+    const persistLoadoutWallet = async (nextWallet, toastMsg) => {
+      account.wallet = nextWallet;
+      renderRosterView(container, account);
+      if (state.isPreviewDemo) {
+        showToast(toastMsg);
+        return;
+      }
+      try {
+        await saveAccountSection(state.sessionUser, 'wallet', account.wallet);
+        showToast(toastMsg);
+      } catch (err) {
+        if (isSessionExpiredError(err)) return handleSessionExpired();
+        showToast(`Loadout sync failed: ${err.message}`, { isError: true });
+      }
+    };
+
+    container.querySelectorAll('[data-p-loadout-sel]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const lid = btn.dataset.pLoadoutSel || '';
+        if (lid) state.selectedLoadoutByChar[char.key] = lid;
+        else delete state.selectedLoadoutByChar[char.key];
+        renderRosterView(container, account);
+      });
+    });
+
+    container.querySelectorAll('[data-p-prov-char]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetChar = btn.dataset.pProvChar;
+        if (!targetChar) return;
+        state.inspectedCharKey = targetChar;
+        renderRosterView(container, account);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    document.getElementById('p-loadout-save')?.addEventListener('click', async () => {
+      if (readOnly) return;
+      const defaultName = activeSets.length
+        ? `${activeSets[0].count >= 4 ? '4pc' : '2pc'} ${splitPascalSet(activeSets[0].setKey).split(' ')[0]}`
+        : `Loadout ${savedLoadouts.length + 1}`;
+      const chosen = window.prompt(`Name this build loadout for ${char.meta.name}:`, defaultName);
+      if (chosen === null) return;
+      const cleanName = chosen.trim() || defaultName;
+      try {
+        const liveCombat = activeLoadout
+          ? computeCharacterCombatStats(char, liveWeapon, liveArtifacts, kitData, liveWeapon ? getWeaponStats(liveWeapon.key) : null, effectiveExplicitLens, sandboxCtx?.effectiveSubstatWeights || null)
+          : combat;
+        const snap = createLoadoutSnapshot({ name: cleanName, weapon: liveWeapon, artifacts: liveArtifacts, combat: liveCombat });
+        const nextWallet = upsertCharLoadout(account, char.key, snap);
+        state.selectedLoadoutByChar[char.key] = snap.id;
+        await persistLoadoutWallet(nextWallet, `Saved "${snap.name}" for ${char.meta.name}`);
+      } catch (err) {
+        showToast(err.message, { isError: true });
+      }
+    });
+
+    document.getElementById('p-loadout-rename')?.addEventListener('click', async () => {
+      if (readOnly || !activeLoadout) return;
+      const nextName = window.prompt('Rename loadout:', activeLoadout.name);
+      if (nextName === null || !nextName.trim()) return;
+      try {
+        const nextWallet = renameCharLoadout(account, char.key, activeLoadout.id, nextName.trim());
+        await persistLoadoutWallet(nextWallet, `Renamed loadout to "${nextName.trim()}"`);
+      } catch (err) {
+        showToast(err.message, { isError: true });
+      }
+    });
+
+    document.getElementById('p-loadout-update')?.addEventListener('click', async () => {
+      if (readOnly || !activeLoadout) return;
+      if (!window.confirm(`Overwrite "${activeLoadout.name}" with ${char.meta.name}'s current live weapon & artifacts?`)) return;
+      try {
+        const liveCombat = computeCharacterCombatStats(char, liveWeapon, liveArtifacts, kitData, liveWeapon ? getWeaponStats(liveWeapon.key) : null, effectiveExplicitLens, sandboxCtx?.effectiveSubstatWeights || null);
+        const snap = createLoadoutSnapshot({ id: activeLoadout.id, name: activeLoadout.name, weapon: liveWeapon, artifacts: liveArtifacts, combat: liveCombat });
+        const nextWallet = upsertCharLoadout(account, char.key, snap);
+        await persistLoadoutWallet(nextWallet, `Updated "${snap.name}" to current live build`);
+      } catch (err) {
+        showToast(err.message, { isError: true });
+      }
+    });
+
+    document.getElementById('p-loadout-delete')?.addEventListener('click', async () => {
+      if (readOnly || !activeLoadout) return;
+      if (!window.confirm(`Delete saved loadout "${activeLoadout.name}"?`)) return;
+      const nextWallet = deleteCharLoadout(account, char.key, activeLoadout.id);
+      delete state.selectedLoadoutByChar[char.key];
+      await persistLoadoutWallet(nextWallet, `Deleted "${activeLoadout.name}"`);
     });
 
     container.querySelectorAll('[data-p-open-weapon-rank]').forEach((btn) => {

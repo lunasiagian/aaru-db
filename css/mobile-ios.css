@@ -1220,6 +1220,74 @@ textarea:focus-visible,
   cursor: pointer;
 }
 
+/* Artifact Loadouts & Piece Provenance */
+.ios-loadout-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ios-loadout-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 0.5px solid var(--ios-hairline);
+  background: var(--ios-surface-2);
+  color: var(--ios-text-2);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ios-loadout-pill.active {
+  border-color: var(--ios-gold);
+  background: rgba(212, 175, 55, 0.14);
+  color: var(--ios-gold);
+}
+
+.ios-loadout-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 0.5px solid var(--ios-hairline);
+}
+
+.ios-prov-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border: 0.5px solid transparent;
+  flex-shrink: 0;
+}
+
+.ios-prov-pill.is-ok {
+  background: rgba(52, 211, 153, 0.14);
+  border-color: rgba(52, 211, 153, 0.34);
+  color: var(--ios-mint);
+}
+
+.ios-prov-pill.is-robbed {
+  background: rgba(248, 113, 113, 0.16);
+  border-color: rgba(248, 113, 113, 0.42);
+  color: var(--ios-coral-soft);
+  cursor: pointer;
+}
+
+.ios-prov-pill.is-bag {
+  background: rgba(148, 163, 184, 0.14);
+  border-color: rgba(148, 163, 184, 0.28);
+  color: var(--ios-text-2);
+}
+
 /* ---------- Pull-to-Refresh, Toast & Loading Overlay ---------- */
 .ios-ptr {
   position: fixed;
