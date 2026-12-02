@@ -51,7 +51,7 @@ import {
   getServerResetInfo,
   SERVER_REGIONS,
   sortAndLabelPrefarmQueue
-} from './calculations.js?v=20261128p127';
+} from './calculations.js?v=20261202p144';
 import {
   createInviteLink,
   fetchPartnerAccount,
@@ -1472,8 +1472,12 @@ function renderTodayView(container, account) {
           }
         </div>
         <div class="p-hud-poster-lockup">
-          <h2 class="p-hud-hero-title">${esc(patchCal.nextLabel)}</h2>
-          ${patchCal.nextBannerNote ? `<div class="p-hero-poster-cast mono">${esc(patchCal.nextBannerNote).toUpperCase()}</div>` : ''}
+          <h2 class="p-hud-hero-title">${esc(patchCal.nextPatchTitle || patchCal.nextLabel)}</h2>
+          <div class="p-hero-poster-cast mono">
+            ${patchCal.nextPatchTitle ? `<span class="p-hero-poster-phase">${esc(patchCal.nextLabel).toUpperCase()}</span>` : ''}
+            ${patchCal.nextPatchTitle && patchCal.nextBannerNote ? '<span class="p-hero-poster-sep" aria-hidden="true">·</span>' : ''}
+            ${patchCal.nextBannerNote ? `<span class="p-hero-poster-names">${esc(patchCal.nextBannerNote).toUpperCase()}</span>` : ''}
+          </div>
         </div>
         <div class="p-hero-domain-ledger mono" title="Remaining domain days before ${esc(patchCal.nextLabel)}">
           <span class="p-hero-local-time">DROPS ${esc(patchCal.nextLocalTimeText || patchCal.nextDualTzText)}</span>
