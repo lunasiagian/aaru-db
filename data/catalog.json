@@ -954,7 +954,7 @@
       { "name": "Tower of Abject Pride", "region": "Sumeru", "domainType": "Weapon", "rewards": [{ "key": "OasisGardensTruth", "name": "Oasis Garden" }] },
       { "name": "Echoes of the Deep Tides", "region": "Fontaine", "domainType": "Weapon", "rewards": [{ "key": "EssenceOfPureSacredDewdrop", "name": "Pure Sacred Dewdrop" }] },
       { "name": "Ancient Watchtower", "region": "Natlan", "domainType": "Weapon", "rewards": [{ "key": "DeliriousDivinityOfTheSacredLord", "name": "Delirious Decadence" }] },
-      { "name": "Lost Mooncourt", "region": "Nod-Krai", "domainType": "Weapon", "rewards": [{ "key": "AfterglowOfLongNightFlint", "name": "Long Night Flint" }] },
+      { "name": "Lost Mooncourt", "region": "Nod-Krai", "domainType": "Weapon", "rewards": [{ "key": "BlazeOfLongNightFlint", "name": "Long Night Flint" }] },
       { "name": "Frozen Citadel", "region": "Snezhnaya", "domainType": "Weapon", "rewards": [{ "key": "RevelryOfTheCellaredSpiritualNectar", "name": "Spiritual Nectar" }] }
     ],
     "Wednesday": [
@@ -972,7 +972,7 @@
       { "name": "Tower of Abject Pride", "region": "Sumeru", "domainType": "Weapon", "rewards": [{ "key": "OldenDaysOfScorchingMight", "name": "Scorching Might" }] },
       { "name": "Echoes of the Deep Tides", "region": "Fontaine", "domainType": "Weapon", "rewards": [{ "key": "GoldenGobletOfThePristineSea", "name": "Pristine Sea" }] },
       { "name": "Ancient Watchtower", "region": "Natlan", "domainType": "Weapon", "rewards": [{ "key": "NightWindsMysticRevelation", "name": "Night-Wind's Mystic" }] },
-      { "name": "Lost Mooncourt", "region": "Nod-Krai", "domainType": "Weapon", "rewards": [{ "key": "OblationOfTheFarNorthScions", "name": "Far-North Scions" }] },
+      { "name": "Lost Mooncourt", "region": "Nod-Krai", "domainType": "Weapon", "rewards": [{ "key": "AureateRadianceOfTheFarNorthScions", "name": "Far-North Scions" }] },
       { "name": "Frozen Citadel", "region": "Snezhnaya", "domainType": "Weapon", "rewards": [{ "key": "TheFrostEmperorsFarewell", "name": "Frost Emperor" }] }
     ],
     "Thursday": [
@@ -1008,7 +1008,7 @@
       { "name": "Tower of Abject Pride", "region": "Sumeru", "domainType": "Weapon", "rewards": [{ "key": "OasisGardensTruth", "name": "Oasis Garden" }] },
       { "name": "Echoes of the Deep Tides", "region": "Fontaine", "domainType": "Weapon", "rewards": [{ "key": "EssenceOfPureSacredDewdrop", "name": "Pure Sacred Dewdrop" }] },
       { "name": "Ancient Watchtower", "region": "Natlan", "domainType": "Weapon", "rewards": [{ "key": "DeliriousDivinityOfTheSacredLord", "name": "Delirious Decadence" }] },
-      { "name": "Lost Mooncourt", "region": "Nod-Krai", "domainType": "Weapon", "rewards": [{ "key": "AfterglowOfLongNightFlint", "name": "Long Night Flint" }] },
+      { "name": "Lost Mooncourt", "region": "Nod-Krai", "domainType": "Weapon", "rewards": [{ "key": "BlazeOfLongNightFlint", "name": "Long Night Flint" }] },
       { "name": "Frozen Citadel", "region": "Snezhnaya", "domainType": "Weapon", "rewards": [{ "key": "RevelryOfTheCellaredSpiritualNectar", "name": "Spiritual Nectar" }] }
     ],
     "Saturday": [
@@ -1026,7 +1026,7 @@
       { "name": "Tower of Abject Pride", "region": "Sumeru", "domainType": "Weapon", "rewards": [{ "key": "OldenDaysOfScorchingMight", "name": "Scorching Might" }] },
       { "name": "Echoes of the Deep Tides", "region": "Fontaine", "domainType": "Weapon", "rewards": [{ "key": "GoldenGobletOfThePristineSea", "name": "Pristine Sea" }] },
       { "name": "Ancient Watchtower", "region": "Natlan", "domainType": "Weapon", "rewards": [{ "key": "NightWindsMysticRevelation", "name": "Night-Wind's Mystic" }] },
-      { "name": "Lost Mooncourt", "region": "Nod-Krai", "domainType": "Weapon", "rewards": [{ "key": "OblationOfTheFarNorthScions", "name": "Far-North Scions" }] },
+      { "name": "Lost Mooncourt", "region": "Nod-Krai", "domainType": "Weapon", "rewards": [{ "key": "AureateRadianceOfTheFarNorthScions", "name": "Far-North Scions" }] },
       { "name": "Frozen Citadel", "region": "Snezhnaya", "domainType": "Weapon", "rewards": [{ "key": "TheFrostEmperorsFarewell", "name": "Frost Emperor" }] }
     ],
     "Sunday": [
@@ -1044,7 +1044,7 @@
       { "name": "Tower of Abject Pride", "region": "Sumeru", "domainType": "Weapon", "rewards": [{ "key": "GoldenTalismanOfTheForestDew", "name": "Forest Dew" }, { "key": "OasisGardensTruth", "name": "Oasis Garden" }, { "key": "OldenDaysOfScorchingMight", "name": "Scorching Might" }] },
       { "name": "Echoes of the Deep Tides", "region": "Fontaine", "domainType": "Weapon", "rewards": [{ "key": "EchoOfAnAncientChord", "name": "Ancient Chord" }, { "key": "EssenceOfPureSacredDewdrop", "name": "Pure Sacred Dewdrop" }, { "key": "GoldenGobletOfThePristineSea", "name": "Pristine Sea" }] },
       { "name": "Ancient Watchtower", "region": "Natlan", "domainType": "Weapon", "rewards": [{ "key": "BlazingSacrificialHeartsSplendor", "name": "Blazing Sacrificial Heart" }, { "key": "DeliriousDivinityOfTheSacredLord", "name": "Delirious Decadence" }, { "key": "NightWindsMysticRevelation", "name": "Night-Wind's Mystic" }] },
-      { "name": "Lost Mooncourt", "region": "Nod-Krai", "domainType": "Weapon", "rewards": [{ "key": "ArtfulDeviceWish", "name": "Artful Device" }, { "key": "AfterglowOfLongNightFlint", "name": "Long Night Flint" }, { "key": "OblationOfTheFarNorthScions", "name": "Far-North Scions" }] },
+      { "name": "Lost Mooncourt", "region": "Nod-Krai", "domainType": "Weapon", "rewards": [{ "key": "ArtfulDeviceWish", "name": "Artful Device" }, { "key": "BlazeOfLongNightFlint", "name": "Long Night Flint" }, { "key": "AureateRadianceOfTheFarNorthScions", "name": "Far-North Scions" }] },
       { "name": "Frozen Citadel", "region": "Snezhnaya", "domainType": "Weapon", "rewards": [{ "key": "TriumphOfThePaleStarArmy", "name": "Pale Star Army" }, { "key": "RevelryOfTheCellaredSpiritualNectar", "name": "Spiritual Nectar" }, { "key": "TheFrostEmperorsFarewell", "name": "Frost Emperor" }] }
     ]
   },
