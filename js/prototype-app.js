@@ -1415,9 +1415,16 @@ function renderTodayView(container, account) {
       const rewardNames = new Set((dom.rewards || []).map((r) => r.name));
       const matches = [];
       for (const t of queue) {
-        const cm = getCharacterMeta(t.characterKey);
-        if (rewardNorms.has(cm.domainMatKey) || rewardNames.has(cm.talentBook)) {
-          matches.push({ badge: t.tierLabel, name: cm.name, characterKey: t.characterKey });
+        if (dom.domainType === 'Talent' && t.characterKey) {
+          const cm = getCharacterMeta(t.characterKey);
+          if (rewardNorms.has(cm.domainMatKey) || rewardNames.has(cm.talentBook)) {
+            matches.push({ badge: t.tierLabel, name: cm.name, characterKey: t.characterKey });
+          }
+        } else if (dom.domainType === 'Weapon' && t.weaponKey) {
+          const wm = getWeaponMeta(t.weaponKey);
+          if (rewardNorms.has(wm.domainMatKey)) {
+            matches.push({ badge: t.tierLabel, name: wm.name, characterKey: t.characterKey || '' });
+          }
         }
       }
       return { ...dom, matches };
@@ -1736,7 +1743,7 @@ function renderTodayView(container, account) {
                 <span class="p-badge">${esc(dom.domainType)}</span>
               </div>`;
             const priorityDoms = enrichedDomains.filter((d) => d.matches.length > 0);
-            const otherDoms = enrichedDomains.filter((d) => d.matches.length === 0).slice(0, 8);
+            const otherDoms = enrichedDomains.filter((d) => d.matches.length === 0);
             if (!priorityDoms.length) {
               return otherDoms.map(renderDomRow).join('');
             }

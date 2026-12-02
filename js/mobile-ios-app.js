@@ -1108,7 +1108,7 @@ function renderTodayScreen(account) {
           (d) => `
           <div class="ios-row ios-row-static">
             <div style="min-width:0;flex:1;">
-              <div style="font-weight:600;font-size:14.5px;">${esc(d.domain)}</div>
+              <div style="font-weight:600;font-size:14.5px;">${esc(d.name || d.domain || '')}</div>
               <div class="text-muted" style="font-size:12.5px;">${esc((d.rewardLabels || []).join(' · '))}</div>
             </div>
             ${d.isQueued ? '<span class="ios-badge num text-mint">QUEUED</span>' : `<span class="ios-badge">${esc(d.region || d.domainType || '')}</span>`}
@@ -1127,7 +1127,7 @@ function renderTodayScreen(account) {
                        (d) => `
                        <div class="ios-row ios-row-static" style="opacity:0.82;">
                          <div style="min-width:0;flex:1;">
-                           <div style="font-weight:600;font-size:14px;">${esc(d.domain)}</div>
+                           <div style="font-weight:600;font-size:14px;">${esc(d.name || d.domain || '')}</div>
                            <div class="text-muted" style="font-size:12px;">${esc((d.rewardLabels || []).join(' · '))}</div>
                          </div>
                          <span class="ios-badge">${esc(d.region || d.domainType || '')}</span>
