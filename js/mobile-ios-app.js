@@ -1,12 +1,15 @@
 import {
+  createInviteLink,
   fetchPartnerAccount,
   getCachedAccountSession,
   isOfflineMode,
   loginAccount,
   logoutAccount,
+  registerWithInvite,
   restoreAccountSession,
   saveAccountSection,
-  setReadOnlyViewState
+  setReadOnlyViewState,
+  validateInviteToken
 } from './api.js?v=20261128p134';
 import { renderAssetIcon, renderGachaSplash } from './assets.js?v=20261127p120';
 import {
@@ -144,6 +147,8 @@ const fmtStatVal = (k, v) => {
 
 const getActiveAccount = () => (state.viewingPartner ? state.partnerAccount : state.ownAccount);
 const isReadOnly = () => Boolean(state.viewingPartner);
+const isAdminUser = () =>
+  String(state.sessionUser || state.ownAccount?.user || '').trim().toLowerCase() === 'almondeluna';
 
 function classifyMatCategory(meta, key) {
   const raw = String(meta?.category || '').toLowerCase();
@@ -827,6 +832,7 @@ function openProfileSheet() {
         </label>
       </div>
 
+      ${isAdminUser() ? `<button type="button" id="ios-create-invite" class="ios-btn ios-btn-secondary">+ Generate Invite Link (48h)</button>` : ''}
       ${!isReadOnly() ? `<button type="button" id="ios-open-good" class="ios-btn ios-btn-primary">+ Import GOOD v3 JSON</button>` : ''}
       <button type="button" id="ios-refresh-cat" class="ios-btn ios-btn-secondary">Refresh Live Catalog (${esc(st.lunarisVer || 'snapshot')})</button>
 
@@ -890,6 +896,31 @@ function openProfileSheet() {
         const url = new URL(window.location.href);
         url.searchParams.delete('view');
         window.location.href = url.toString();
+      });
+
+      body.querySelector('#ios-create-invite')?.addEventListener('click', async (e) => {
+        if (!isAdminUser()) return;
+        const b = e.currentTarget;
+        const orig = b.textContent;
+        b.disabled = true;
+        b.textContent = 'Generating...';
+        try {
+          const res = await createInviteLink();
+          if (!res?.token) throw new Error('Server did not return an invite token.');
+          const inviteUrl = `${window.location.origin}/?invite=${encodeURIComponent(res.token)}`;
+          try {
+            await navigator.clipboard.writeText(inviteUrl);
+            showToast('One-time invite link copied (valid 48h)');
+          } catch {
+            window.prompt('Copy your one-time invite link (valid 48h):', inviteUrl);
+          }
+        } catch (err) {
+          if (isSessionExpiredError(err)) return handleSessionExpired();
+          showToast(err?.message || 'Failed to create invite link', { isError: true });
+        } finally {
+          b.disabled = false;
+          b.textContent = orig;
+        }
       });
 
       body.querySelector('#ios-open-good')?.addEventListener('click', openGoodImportSheet);
@@ -2069,6 +2100,123 @@ function renderApp() {
   });
 }
 
+function renderInviteRegisterScreen(inviteToken) {
+  const root = document.getElementById('ios-app');
+  if (!root) return;
+  shellMounted = false;
+  root.hidden = false;
+  const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
+  const stripInvite = () => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('invite')) {
+      url.searchParams.delete('invite');
+      window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+    }
+  };
+  root.innerHTML = `
+    <main class="ios-auth-screen">
+      <section class="ios-auth-card">
+        <div class="ios-auth-brand">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5" opacity="0.5"/>
+            <polygon points="12 3 20 12 12 21 4 12"/>
+            <circle cx="12" cy="12" r="2" fill="currentColor"/>
+          </svg>
+          <span>AARUDB</span>
+        </div>
+        <h1 class="ios-auth-title">Create your archive</h1>
+        <p class="text-muted" style="margin:0;font-size:14px;">You've been invited to AaruDB. Choose your username and password to get started.</p>
+        <form id="ios-reg-form" style="display:flex;flex-direction:column;gap:12px;">
+          <label class="ios-field">
+            <span class="ios-field-label">Username</span>
+            <input id="ios-reg-user" class="ios-input" type="text" autocomplete="username" placeholder="e.g. traveler_01" required />
+            <small id="ios-reg-hint" class="num text-muted" style="font-size:11.5px;">3–20 chars: lowercase letters, numbers, or underscores</small>
+          </label>
+          <label class="ios-field">
+            <span class="ios-field-label">Display Name</span>
+            <input id="ios-reg-display" class="ios-input" type="text" autocomplete="name" placeholder="How your name appears" required />
+          </label>
+          <label class="ios-field">
+            <span class="ios-field-label">Password</span>
+            <input id="ios-reg-pass" class="ios-input" type="password" autocomplete="new-password" placeholder="At least 6 characters" required />
+          </label>
+          <label class="ios-field">
+            <span class="ios-field-label">Confirm Password</span>
+            <input id="ios-reg-confirm" class="ios-input" type="password" autocomplete="new-password" placeholder="Repeat password" required />
+          </label>
+          <div id="ios-reg-err" class="text-coral" style="font-size:13px;min-height:18px;" role="alert"></div>
+          <button type="submit" id="ios-reg-btn" class="ios-btn ios-btn-primary">Create Account</button>
+          <button type="button" id="ios-reg-cancel" class="ios-btn ios-btn-secondary">Back to Sign In</button>
+        </form>
+      </section>
+    </main>
+  `;
+  const userInp = document.getElementById('ios-reg-user');
+  const hintEl = document.getElementById('ios-reg-hint');
+  userInp?.addEventListener('input', () => {
+    const val = userInp.value.trim().toLowerCase();
+    if (!hintEl) return;
+    if (!val) {
+      hintEl.textContent = '3–20 chars: lowercase letters, numbers, or underscores';
+      hintEl.className = 'num text-muted';
+    } else if (USERNAME_RE.test(val)) {
+      hintEl.textContent = `Valid username: ${val}`;
+      hintEl.className = 'num text-mint';
+    } else {
+      hintEl.textContent = 'Use 3–20 lowercase letters, numbers, or _ only';
+      hintEl.className = 'num text-coral';
+    }
+  });
+  document.getElementById('ios-reg-cancel')?.addEventListener('click', () => {
+    stripInvite();
+    renderAuthScreen();
+  });
+  document.getElementById('ios-reg-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const errEl = document.getElementById('ios-reg-err');
+    const btn = document.getElementById('ios-reg-btn');
+    errEl.textContent = '';
+    const username = (userInp?.value || '').trim().toLowerCase();
+    const displayName = (document.getElementById('ios-reg-display')?.value || '').trim();
+    const password = document.getElementById('ios-reg-pass')?.value || '';
+    const confirmPassword = document.getElementById('ios-reg-confirm')?.value || '';
+    if (!USERNAME_RE.test(username)) {
+      errEl.textContent = 'Username must be 3–20 lowercase letters, numbers, or underscores.';
+      return;
+    }
+    if (!displayName) {
+      errEl.textContent = 'Display Name is required.';
+      return;
+    }
+    if (password.length < 6) {
+      errEl.textContent = 'Password must be at least 6 characters.';
+      return;
+    }
+    if (password !== confirmPassword) {
+      errEl.textContent = 'Passwords do not match.';
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = 'Creating Account...';
+    try {
+      const res = await registerWithInvite({ token: inviteToken, username, displayName, password, confirmPassword });
+      const userKey = res.account?.user || res.user || username;
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ user: userKey }));
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({ user: userKey }));
+      } catch { /* ignore */ }
+      stripInvite();
+      applySessionData(res, true);
+      showToast(`Welcome to AaruDB, ${displayName}!`);
+    } catch (err) {
+      errEl.textContent = err?.message || 'Registration failed.';
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Create Account';
+    }
+  });
+}
+
 /* ---------- Bootstrap ---------- */
 async function bootstrapMobile() {
   // Hide desktop shell containers cleanly
@@ -2080,6 +2228,22 @@ async function bootstrapMobile() {
   await loadCatalog();
 
   const params = new URLSearchParams(window.location.search);
+  const inviteToken = (params.get('invite') || '').trim();
+  if (inviteToken) {
+    try {
+      const check = await validateInviteToken(inviteToken);
+      if (!check?.ok) throw new Error(check?.error || 'Invite link is invalid or expired.');
+      renderInviteRegisterScreen(inviteToken);
+      return;
+    } catch (err) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('invite');
+      window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+      renderAuthScreen('', err?.message || 'Invite link is invalid or expired.');
+      showToast(err?.message || 'Invite link is invalid or expired.', { isError: true });
+      return;
+    }
+  }
   try {
     const saved = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
     if (saved) {

@@ -53,15 +53,18 @@ import {
   sortAndLabelPrefarmQueue
 } from './calculations.js?v=20261128p127';
 import {
+  createInviteLink,
   fetchPartnerAccount,
   getCachedAccountSession,
   isOfflineMode,
   loginAccount,
   logoutAccount,
+  registerWithInvite,
   restoreAccountSession,
   saveAccountSection,
   setReadOnlyViewState,
-  upsertRosterRow
+  upsertRosterRow,
+  validateInviteToken
 } from './api.js?v=20261128p134';
 import { computeCharacterCombatStats, evaluateErComfort } from './build-science.js?v=20261127p114';
 import { extractKitScaling } from './science/kit-taxonomy.js';
@@ -1261,12 +1264,50 @@ function setActiveTab(tab) {
   });
 }
 
+function isAdminUser() {
+  return String(state.sessionUser || state.ownAccount?.user || '').trim().toLowerCase() === 'almondeluna';
+}
+
+async function handleCreateInviteClick(btn) {
+  if (!isAdminUser()) return;
+  const orig = btn?.textContent || '+ Invite';
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Generating...';
+  }
+  try {
+    const res = await createInviteLink();
+    if (!res?.token) throw new Error('Server did not return an invite token.');
+    const inviteUrl = `${window.location.origin}/?invite=${encodeURIComponent(res.token)}`;
+    try {
+      await navigator.clipboard.writeText(inviteUrl);
+      showToast('One-time invite link copied (valid 48h)');
+    } catch {
+      window.prompt('Copy your one-time invite link (valid 48h):', inviteUrl);
+    }
+  } catch (err) {
+    if (isSessionExpiredError(err)) {
+      handleSessionExpired();
+      return;
+    }
+    showToast(err?.message || 'Failed to create invite link', { isError: true });
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = orig;
+    }
+  }
+}
+
 function updateChrome() {
   const syncDot = document.getElementById('proto-sync-dot');
   const syncLabel = document.getElementById('proto-sync-label');
   const offline = isOfflineMode();
   if (syncDot) syncDot.classList.toggle('is-offline', offline);
   if (syncLabel) syncLabel.textContent = offline ? 'Local Preview' : 'Apps Script Sync';
+
+  const inviteBtn = document.getElementById('proto-create-invite');
+  if (inviteBtn) inviteBtn.hidden = !state.sessionUser || !isAdminUser();
 
   const roPill = document.getElementById('proto-readonly-pill');
   if (roPill) roPill.hidden = !isReadOnly();
@@ -6210,6 +6251,7 @@ function setupModals() {
           <span>Account View</span>
           <select id="p-modal-acct-select" class="proto-select">${acctOpts}</select>
         </label>
+        ${isAdminUser() ? '<button type="button" id="p-modal-create-invite-btn" class="p-btn p-btn-outline">+ Generate Invite Link (48h)</button>' : ''}
         <button type="button" id="p-modal-import-btn" class="p-btn p-btn-primary">+ Import GOOD</button>
         <div style="display:flex;gap:8px;">
           <a href="./legacy.html" class="p-btn p-btn-outline" style="flex:1;">Classic UI</a>
@@ -6227,6 +6269,9 @@ function setupModals() {
       const url = new URL(window.location.href);
       url.searchParams.delete('view');
       window.location.href = url.toString();
+    });
+    document.getElementById('p-modal-create-invite-btn')?.addEventListener('click', (e) => {
+      handleCreateInviteClick(e.currentTarget);
     });
     document.getElementById('p-refresh-cat')?.addEventListener('click', async (e) => {
       const btn = e.currentTarget;
@@ -6510,8 +6555,114 @@ async function bootstrap() {
   setupQuickJump();
   setupModals();
 
-  // Restore real session first; only fall back to ?preview=1 demo if not signed in
+  document.getElementById('proto-create-invite')?.addEventListener('click', (e) => {
+    handleCreateInviteClick(e.currentTarget);
+  });
+
+  // Check for ?invite=<token> registration link before normal session restore
   const params = new URLSearchParams(window.location.search);
+  const inviteToken = (params.get('invite') || '').trim();
+  if (inviteToken) {
+    const stripInvite = () => {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('invite')) {
+        url.searchParams.delete('invite');
+        window.history.replaceState({}, '', url.pathname + url.search + url.hash);
+      }
+    };
+    try {
+      const check = await validateInviteToken(inviteToken);
+      if (!check?.ok) throw new Error(check?.error || 'Invite link is invalid or expired.');
+      const modal = document.getElementById('proto-register-modal');
+      const form = document.getElementById('proto-register-form');
+      const userInp = document.getElementById('proto-reg-username');
+      const dispInp = document.getElementById('proto-reg-display-name');
+      const passInp = document.getElementById('proto-reg-password');
+      const confInp = document.getElementById('proto-reg-confirm-password');
+      const hintEl = document.getElementById('proto-reg-username-hint');
+      const errEl = document.getElementById('proto-register-error');
+      const submitBtn = document.getElementById('proto-reg-submit');
+      const closeBtn = document.getElementById('proto-close-register');
+      const USERNAME_RE = /^[a-z0-9_]{3,20}$/;
+
+      if (modal && form) {
+        document.getElementById('proto-login').hidden = false;
+        modal.hidden = false;
+        const closeReg = () => {
+          modal.hidden = true;
+          stripInvite();
+        };
+        closeBtn?.addEventListener('click', closeReg);
+        userInp?.addEventListener('input', () => {
+          const val = userInp.value.trim().toLowerCase();
+          if (!hintEl) return;
+          if (!val) {
+            hintEl.textContent = '3–20 chars: lowercase letters, numbers, or underscores';
+            hintEl.style.color = '';
+          } else if (USERNAME_RE.test(val)) {
+            hintEl.textContent = `Valid username: ${val}`;
+            hintEl.style.color = 'var(--p-mint, #34D399)';
+          } else {
+            hintEl.textContent = 'Use 3–20 lowercase letters, numbers, or _ only';
+            hintEl.style.color = 'var(--p-coral, #F87171)';
+          }
+        });
+        form.addEventListener('submit', async (ev) => {
+          ev.preventDefault();
+          if (errEl) errEl.textContent = '';
+          const username = (userInp?.value || '').trim().toLowerCase();
+          const displayName = (dispInp?.value || '').trim();
+          const password = passInp?.value || '';
+          const confirmPassword = confInp?.value || '';
+          if (!USERNAME_RE.test(username)) {
+            if (errEl) errEl.textContent = 'Username must be 3–20 lowercase letters, numbers, or underscores.';
+            return;
+          }
+          if (!displayName) {
+            if (errEl) errEl.textContent = 'Display Name is required.';
+            return;
+          }
+          if (password.length < 6) {
+            if (errEl) errEl.textContent = 'Password must be at least 6 characters.';
+            return;
+          }
+          if (password !== confirmPassword) {
+            if (errEl) errEl.textContent = 'Passwords do not match.';
+            return;
+          }
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Creating Account...';
+          }
+          try {
+            const res = await registerWithInvite({ token: inviteToken, username, displayName, password, confirmPassword });
+            const userKey = res.account?.user || res.user || username;
+            localStorage.setItem(SESSION_KEY, JSON.stringify({ user: userKey }));
+            sessionStorage.setItem(SESSION_KEY, JSON.stringify({ user: userKey }));
+            modal.hidden = true;
+            stripInvite();
+            await applySession(res);
+            showToast(`Welcome to AaruDB, ${displayName}!`);
+          } catch (regErr) {
+            if (errEl) errEl.textContent = regErr?.message || 'Registration failed.';
+          } finally {
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.textContent = 'Create Account';
+            }
+          }
+        });
+        return;
+      }
+    } catch (err) {
+      stripInvite();
+      const loginErr = document.getElementById('proto-login-error');
+      if (loginErr) loginErr.textContent = err?.message || 'Invite link is invalid or expired.';
+      showToast(err?.message || 'Invite link is invalid or expired.', { isError: true });
+    }
+  }
+
+  // Restore real session first; only fall back to ?preview=1 demo if not signed in
   try {
     const saved = localStorage.getItem(SESSION_KEY) || sessionStorage.getItem(SESSION_KEY);
     if (saved) {

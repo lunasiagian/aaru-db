@@ -167,6 +167,8 @@
           <div id="proto-jump-results" class="proto-jump-menu" role="listbox" hidden></div>
         </div>
         <button type="button" id="proto-server-btn" class="p-btn p-btn-outline p-btn-sm mono">NA · --h --m</button>
+        <button type="button" id="proto-create-invite" class="p-btn p-btn-outline p-btn-sm proto-hide-mobile" hidden>+
+          Invite</button>
         <button type="button" id="proto-open-import" class="p-btn p-btn-primary p-btn-sm proto-hide-mobile">+
           Import</button>
         <button type="button" id="proto-open-system" class="p-btn p-btn-ghost p-btn-sm proto-hide-mobile"
@@ -273,6 +275,39 @@
     </div>
   </div>
 
+  <!-- Invite Self-Service Registration Modal -->
+  <div id="proto-register-modal" class="p-modal-backdrop" hidden>
+    <div class="p-modal" role="dialog" aria-modal="true" aria-labelledby="proto-register-title">
+      <div class="p-modal-head">
+        <h2 id="proto-register-title">Create Account</h2>
+        <button type="button" id="proto-close-register" class="p-btn p-btn-ghost p-btn-sm"
+          aria-label="Close">Close</button>
+      </div>
+      <form id="proto-register-form" class="proto-form" style="padding:16px 20px 20px;">
+        <p class="muted" style="margin:0 0 6px;font-size:13px;">You've been invited to AaruDB. Choose a username and password to set up your archive.</p>
+        <label class="proto-field">
+          <span>Username</span>
+          <input id="proto-reg-username" type="text" autocomplete="username" placeholder="e.g. traveler_01" required />
+          <small id="proto-reg-username-hint" class="mono muted" style="font-size:11px;">3–20 chars: lowercase letters, numbers, or underscores</small>
+        </label>
+        <label class="proto-field">
+          <span>Display Name</span>
+          <input id="proto-reg-display-name" type="text" autocomplete="name" placeholder="How your name appears in AaruDB" required />
+        </label>
+        <label class="proto-field">
+          <span>Password</span>
+          <input id="proto-reg-password" type="password" autocomplete="new-password" placeholder="At least 6 characters" required />
+        </label>
+        <label class="proto-field">
+          <span>Confirm Password</span>
+          <input id="proto-reg-confirm-password" type="password" autocomplete="new-password" placeholder="Repeat password" required />
+        </label>
+        <div id="proto-register-error" class="proto-error" role="alert"></div>
+        <button type="submit" id="proto-reg-submit" class="p-btn p-btn-primary">Create Account</button>
+      </form>
+    </div>
+  </div>
+
   <div id="proto-toast" class="p-toast" role="status" aria-live="polite" hidden></div>
 
   <!-- Procedural SVG Rubber-Stamp Ink Filter (Zero Raster / Zero AI Art) -->
@@ -293,8 +328,8 @@
       var s = document.createElement('script');
       s.type = 'module';
       s.src = document.documentElement.dataset.aaruMode === 'mobile'
-        ? './js/mobile-ios-app.js?v=20261130v6'
-        : './js/prototype-app.js?v=20261201p140';
+        ? './js/mobile-ios-app.js?v=20261202v7'
+        : './js/prototype-app.js?v=20261202p141';
       document.body.appendChild(s);
     })();
   </script>
