@@ -5930,16 +5930,20 @@ body {
 
 .p-callout-note {
   position: relative;
+  margin-top: 16px;
   border-radius: 1px !important;
-  background: rgba(12, 17, 32, 0.55) !important;
-  border: none !important;
-  border-top: 1px dashed var(--p-border-strong) !important;
-  padding: 14px 10px 6px !important;
+  background:
+    linear-gradient(135deg, rgba(26, 31, 46, 0.82), rgba(16, 20, 34, 0.86)),
+    url('./assets/textures/torn-scrap.webp') center / cover no-repeat !important;
+  border: 1px dashed rgba(212, 175, 55, 0.34) !important;
+  border-left: 2px solid rgba(212, 175, 55, 0.65) !important;
+  padding: 15px 18px 13px 20px !important;
   font-family: var(--p-font-typewriter) !important;
   font-size: 13px !important;
   line-height: 1.55 !important;
   letter-spacing: 0.015em;
-  color: rgba(235, 228, 206, 0.9) !important;
+  color: rgba(237, 226, 194, 0.94) !important;
+  box-shadow: 0 10px 22px rgba(4, 6, 14, 0.52);
 }
 
 /* Archival masking-tape strip holding callout note to the ledger */
@@ -6434,7 +6438,7 @@ body::after {
   margin-top: 16px;
   padding: 16px 20px 14px 22px;
   background:
-    linear-gradient(135deg, rgba(22, 26, 38, 0.88), rgba(14, 18, 30, 0.92)),
+    linear-gradient(135deg, rgba(26, 31, 46, 0.82), rgba(16, 20, 34, 0.86)),
     url('./assets/textures/torn-scrap.webp') center / cover no-repeat;
   border: 1px dashed rgba(212, 175, 55, 0.34);
   border-left: 2px solid rgba(212, 175, 55, 0.65);
