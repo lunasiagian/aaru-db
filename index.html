@@ -41,7 +41,7 @@
         document.documentElement.dataset.aaruMode = isMobile ? 'mobile' : 'desktop';
         var l = document.createElement('link');
         l.rel = 'stylesheet';
-        l.href = isMobile ? './css/mobile-ios.css?v=20261202v6' : './prototype.css?v=20261202p146';
+        l.href = isMobile ? './css/mobile-ios.css?v=20261202v6' : './prototype.css?v=20261202p150';
         document.head.appendChild(l);
       } catch (e) {
         document.documentElement.dataset.aaruMode = 'desktop';
@@ -183,6 +183,7 @@
         <button type="button" id="proto-readonly-pill" class="p-badge p-badge-amber" style="cursor:pointer;" hidden
           title="Click to return to your account">Read-Only Partner View · Return</button>
       </div>
+      <div id="proto-scan-banner" class="p-scan-banner" hidden></div>
 
       <!-- Active View Container -->
       <main id="proto-main" class="proto-main"></main>
@@ -327,7 +328,7 @@
       s.type = 'module';
       s.src = document.documentElement.dataset.aaruMode === 'mobile'
         ? './js/mobile-ios-app.js?v=20261202v10'
-        : './js/prototype-app.js?v=20261202p149';
+        : './js/prototype-app.js?v=20261202p150';
       document.body.appendChild(s);
     })();
   </script>

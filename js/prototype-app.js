@@ -91,6 +91,18 @@ import {
   rankWeaponsByVector
 } from './science/context-engine.js?v=20261202p149';
 import { commitGoodImport, computeGoodImportDiff, validateGoodV3 } from './good-importer.js?v=20261128hotfix2';
+import {
+  clearFolderConfig,
+  clearFolderHandle,
+  evaluateAccountRosterMatch,
+  formatRelativeScanAge,
+  getFolderConfig,
+  isExportFolderSupported,
+  loadFolderHandle,
+  pickAndLinkExportFolder,
+  scanLinkedFolder,
+  setFolderConfig
+} from './export-folder-sync.js?v=20261202p150';
 import { cloneMockAccount, MOCK_ACCOUNTS } from './mock-data.js';
 
 const SESSION_KEY = 'genshin_sheet_session_v1';
@@ -1362,6 +1374,7 @@ async function applySession(res) {
   populateAccountSelect();
   updateChrome();
   renderActiveView();
+  checkExportFolderBanner({ requestPermission: false, quiet: true });
 }
 
 /* ---------- View 1: Today (HUD) ---------- */
@@ -6472,6 +6485,78 @@ function setupQuickJump() {
   });
 }
 
+let openImportWithTextFn = null;
+let lastFolderCheckMs = 0;
+
+async function checkExportFolderBanner({ requestPermission = false, quiet = true } = {}) {
+  const banner = document.getElementById('proto-scan-banner');
+  if (!banner) return;
+  if (!state.sessionUser || isReadOnly() || !isExportFolderSupported()) {
+    banner.hidden = true;
+    banner.innerHTML = '';
+    return;
+  }
+
+  lastFolderCheckMs = Date.now();
+  const res = await scanLinkedFolder(state.sessionUser, { requestPermission });
+
+  if (res.status === 'new_scan' && (!res.isDismissed || !quiet)) {
+    const age = formatRelativeScanAge(res.lastModified);
+    banner.hidden = false;
+    banner.innerHTML = `
+      <div class="p-scan-banner-info">
+        <span class="p-badge p-badge-mint mono">NEW SCAN</span>
+        <span><strong class="mono">${esc(res.fileName)}</strong> <span class="muted">(${esc(age)} in ${esc(res.folderName)})</span></span>
+      </div>
+      <div class="p-scan-banner-actions">
+        <button type="button" class="p-btn p-btn-primary p-btn-sm" id="p-scan-review-btn">Review &amp; Sync</button>
+        <button type="button" class="p-btn p-btn-ghost p-btn-sm" id="p-scan-dismiss-btn">Dismiss</button>
+      </div>
+    `;
+    banner.querySelector('#p-scan-review-btn')?.addEventListener('click', async () => {
+      try {
+        const text = await res.file.text();
+        openImportWithTextFn?.(text, { fileName: res.fileName, lastModified: res.lastModified });
+      } catch (err) {
+        showToast(`Could not read ${res.fileName}: ${err.message}`, { isError: true });
+      }
+    });
+    banner.querySelector('#p-scan-dismiss-btn')?.addEventListener('click', () => {
+      setFolderConfig(state.sessionUser, { dismissedMs: res.lastModified });
+      banner.hidden = true;
+    });
+    return;
+  }
+
+  if (res.status === 'needs_permission') {
+    banner.hidden = false;
+    banner.innerHTML = `
+      <div class="p-scan-banner-info">
+        <span class="p-badge mono">EXPORT FOLDER</span>
+        <span class="muted">Linked to <strong style="color:var(--p-text);">${esc(res.folderName)}</strong> — grant read access to check for new Irminsul scans.</span>
+      </div>
+      <div class="p-scan-banner-actions">
+        <button type="button" class="p-btn p-btn-outline p-btn-sm" id="p-scan-reauth-btn">Check Folder</button>
+        <button type="button" class="p-btn p-btn-ghost p-btn-sm" id="p-scan-hide-btn">Hide</button>
+      </div>
+    `;
+    banner.querySelector('#p-scan-reauth-btn')?.addEventListener('click', () => {
+      checkExportFolderBanner({ requestPermission: true, quiet: false });
+    });
+    banner.querySelector('#p-scan-hide-btn')?.addEventListener('click', () => {
+      banner.hidden = true;
+    });
+    return;
+  }
+
+  banner.hidden = true;
+  if (!quiet) {
+    if (res.status === 'up_to_date') showToast(`Export folder is up to date (${res.fileName})`);
+    else if (res.status === 'empty') showToast(res.filterText ? `No .json files matching "${res.filterText}" in ${res.folderName}` : `No .json files found in ${res.folderName}`);
+    else if (res.status === 'error') showToast(res.error || 'Could not read export folder', { isError: true });
+  }
+}
+
 function setupModals() {
   const bindBackdropModal = (modalId, openBtnIds, closeBtnId, onOpen) => {
     const modal = document.getElementById(modalId);
@@ -6542,12 +6627,15 @@ function setupModals() {
     });
   });
 
-  bindBackdropModal('proto-system-modal', ['proto-open-system', 'proto-mobile-menu-btn'], 'proto-close-system', () => {
+  bindBackdropModal('proto-system-modal', ['proto-open-system', 'proto-mobile-menu-btn'], 'proto-close-system', async () => {
     const st = getCatalogStatus();
     const body = document.getElementById('proto-system-body');
     if (!body) return;
     const acctOpts = document.getElementById('proto-account-select')?.innerHTML || '';
     const appVer = window.GENSHIN_SHEET_CONFIG?.APP_VERSION || 'v3.1.0';
+    const canLinkFolder = isExportFolderSupported() && !isReadOnly() && Boolean(state.sessionUser);
+    const linkedHandle = canLinkFolder ? await loadFolderHandle(state.sessionUser) : null;
+    const folderCfg = canLinkFolder ? getFolderConfig(state.sessionUser) : null;
     body.innerHTML = `
       <div class="p-row"><span>App Version</span><strong class="mono">${esc(appVer)}</strong></div>
       <div class="p-row"><span>Catalog Source</span><strong class="mono">${esc(st.source || 'snapshot')}</strong></div>
@@ -6566,6 +6654,30 @@ function setupModals() {
           <span>Account View</span>
           <select id="p-modal-acct-select" class="proto-select">${acctOpts}</select>
         </label>
+        ${
+          canLinkFolder
+            ? `<div class="p-folder-box">
+                 <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                   <span class="mono" style="font-size:11px;letter-spacing:0.06em;color:var(--p-gold);">IRMINSUL EXPORT FOLDER</span>
+                   ${linkedHandle ? `<span class="p-badge p-badge-mint mono">${esc(linkedHandle.name || 'Linked')}</span>` : `<span class="muted mono" style="font-size:11px;">Not linked</span>`}
+                 </div>
+                 ${
+                   linkedHandle
+                     ? `<label class="proto-field">
+                          <span>Filename Filter (optional, for shared PCs)</span>
+                          <input id="p-folder-filter" type="text" placeholder="e.g. luna or roy (blank = any .json)" value="${esc(folderCfg?.filterText || '')}" />
+                        </label>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                          <button type="button" id="p-folder-check" class="p-btn p-btn-primary p-btn-sm" style="flex:1;">Check Now</button>
+                          <button type="button" id="p-folder-change" class="p-btn p-btn-outline p-btn-sm">Change</button>
+                          <button type="button" id="p-folder-unlink" class="p-btn p-btn-ghost p-btn-sm" style="color:var(--p-coral);">Unlink</button>
+                        </div>`
+                     : `<p class="muted" style="margin:0;font-size:12px;line-height:1.4;">Link your local Irminsul output folder so AaruDB spots new scans automatically on login.</p>
+                        <button type="button" id="p-folder-link" class="p-btn p-btn-outline p-btn-sm">Link Export Folder</button>`
+                 }
+               </div>`
+            : ''
+        }
         ${isAdminUser() ? '<button type="button" id="p-modal-create-invite-btn" class="p-btn p-btn-outline">+ Generate Invite Link (48h)</button>' : ''}
         <button type="button" id="p-modal-import-btn" class="p-btn p-btn-primary">+ Import GOOD</button>
         <div style="display:flex;gap:8px;">
@@ -6574,6 +6686,41 @@ function setupModals() {
         </div>
       </div>
   `;
+    document.getElementById('p-folder-link')?.addEventListener('click', async () => {
+      try {
+        const { folderName } = await pickAndLinkExportFolder(state.sessionUser);
+        showToast(`Linked export folder: ${folderName}`);
+        document.getElementById('proto-system-modal')._closeModal?.();
+        await checkExportFolderBanner({ requestPermission: true, quiet: false });
+      } catch (err) {
+        if (err?.name !== 'AbortError') showToast(err?.message || 'Could not link folder', { isError: true });
+      }
+    });
+    document.getElementById('p-folder-change')?.addEventListener('click', async () => {
+      try {
+        const { folderName } = await pickAndLinkExportFolder(state.sessionUser);
+        showToast(`Updated export folder: ${folderName}`);
+        document.getElementById('proto-system-modal')._closeModal?.();
+        await checkExportFolderBanner({ requestPermission: true, quiet: false });
+      } catch (err) {
+        if (err?.name !== 'AbortError') showToast(err?.message || 'Could not link folder', { isError: true });
+      }
+    });
+    document.getElementById('p-folder-filter')?.addEventListener('input', (e) => {
+      setFolderConfig(state.sessionUser, { filterText: e.target.value.trim(), dismissedMs: 0 });
+    });
+    document.getElementById('p-folder-check')?.addEventListener('click', async () => {
+      document.getElementById('proto-system-modal')._closeModal?.();
+      await checkExportFolderBanner({ requestPermission: true, quiet: false });
+    });
+    document.getElementById('p-folder-unlink')?.addEventListener('click', async () => {
+      await clearFolderHandle(state.sessionUser);
+      clearFolderConfig(state.sessionUser);
+      const b = document.getElementById('proto-scan-banner');
+      if (b) b.hidden = true;
+      document.getElementById('proto-system-modal')._closeModal?.();
+      showToast('Unlinked export folder');
+    });
     document.getElementById('p-modal-view-mode')?.addEventListener('change', (e) => {
       const nextMode = e.target.value;
       try {
@@ -6628,17 +6775,28 @@ function setupModals() {
   const previewBox = document.getElementById('proto-import-preview');
   const commitBtn = document.getElementById('proto-commit-import');
 
-  const processRaw = (rawText) => {
+  const processRaw = (rawText, sourceFileMeta = null) => {
     try {
       const parsed = JSON.parse(rawText);
       validateGoodV3(parsed);
       const diff = computeGoodImportDiff(state.ownAccount, parsed);
-      state.pendingGoodImport = { raw: parsed, diff };
+      const rosterGuard = evaluateAccountRosterMatch(state.ownAccount, parsed);
+      state.pendingGoodImport = { raw: parsed, diff, sourceFileMeta };
       const sampleLines = [
         ...diff.charChanges.slice(0, 6).map((c) => `CHAR [${c.type.toUpperCase()}]: ${c.key} ${c.fromLevel ? `Lv.${c.fromLevel} → ` : ''}Lv.${c.toLevel}`),
         ...diff.matChanges.slice(0, 4).map((m) => `MAT: ${m.key} ${m.from ?? 0} → ${m.to}`)
       ];
       previewBox.innerHTML = `
+        ${
+          rosterGuard.mismatch
+            ? `<div class="p-import-mismatch-warn" role="alert"><strong>⚠ Account Mismatch Warning:</strong> ${esc(rosterGuard.reason)}</div>`
+            : ''
+        }
+        ${
+          sourceFileMeta?.fileName
+            ? `<div class="mono muted" style="font-size:11.5px;margin-bottom:8px;">File: <strong style="color:var(--p-text);">${esc(sourceFileMeta.fileName)}</strong></div>`
+            : ''
+        }
         <div class="p-diff-summary">
           <div class="p-diff-row">
             <span class="p-diff-label">Source</span>
@@ -6707,9 +6865,16 @@ function setupModals() {
     }
     processRaw(val);
   });
+  openImportWithTextFn = (rawText, sourceFileMeta = null) => {
+    const modal = document.getElementById('proto-import-modal');
+    if (modal) modal.hidden = false;
+    if (pasteArea) pasteArea.value = '';
+    processRaw(rawText, sourceFileMeta);
+  };
+
   commitBtn?.addEventListener('click', async () => {
     if (!state.pendingGoodImport || isReadOnly()) return;
-    const { raw, diff } = state.pendingGoodImport;
+    const { raw, diff, sourceFileMeta } = state.pendingGoodImport;
     commitBtn.disabled = true;
     commitBtn.textContent = 'Syncing...';
     try {
@@ -6717,6 +6882,15 @@ function setupModals() {
       diff.mergedAccount.wallet.lastGoodImportAt = new Date().toISOString();
       if (!state.isPreviewDemo) {
         await commitGoodImport(state.sessionUser, raw, diff.mergedAccount);
+      }
+      if (sourceFileMeta?.fileName && state.sessionUser) {
+        setFolderConfig(state.sessionUser, {
+          lastSyncedName: sourceFileMeta.fileName,
+          lastSyncedMs: Number(sourceFileMeta.lastModified || Date.now()),
+          dismissedMs: 0
+        });
+        const banner = document.getElementById('proto-scan-banner');
+        if (banner) banner.hidden = true;
       }
       recordDataStamp('good', diff.source || 'GOOD v3');
       state.ownAccount = diff.mergedAccount;
@@ -6728,6 +6902,12 @@ function setupModals() {
     } finally {
       commitBtn.disabled = false;
       commitBtn.textContent = 'Confirm & Sync';
+    }
+  });
+
+  window.addEventListener('focus', () => {
+    if (Date.now() - lastFolderCheckMs > 30_000) {
+      checkExportFolderBanner({ requestPermission: false, quiet: true });
     }
   });
 }

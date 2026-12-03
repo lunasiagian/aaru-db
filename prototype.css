@@ -7656,6 +7656,58 @@ button.p-sibling-chip:hover {
   color: #FFF;
 }
 
+/* ---------- Link Export Folder & New Scan Banner ---------- */
+.p-scan-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  border-radius: 3px;
+  border: 1px solid rgba(94, 234, 212, 0.35);
+  border-left: 3px solid var(--p-accent, #5EEAD4);
+  background: rgba(14, 24, 38, 0.92);
+  font-size: 13px;
+}
+
+.p-scan-banner-info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.p-scan-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.p-folder-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 3px;
+  border: 1px solid var(--p-border);
+  background: rgba(6, 8, 18, 0.45);
+}
+
+.p-import-mismatch-warn {
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  border-radius: 3px;
+  border: 1px solid rgba(248, 113, 113, 0.55);
+  background: rgba(248, 113, 113, 0.12);
+  color: #FCA5A5;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
 @media (max-width: 640px) {
   #proto-weapon-modal.is-file-drawer .p-modal {
     width: 100vw;
