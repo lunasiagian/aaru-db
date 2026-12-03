@@ -89,7 +89,7 @@ import {
   rankArtifactSetsByVector,
   rankPartnersAndSubstitutes,
   rankWeaponsByVector
-} from './science/context-engine.js?v=20261202p148';
+} from './science/context-engine.js?v=20261202p149';
 import { commitGoodImport, computeGoodImportDiff, validateGoodV3 } from './good-importer.js?v=20261128hotfix2';
 import { cloneMockAccount, MOCK_ACCOUNTS } from './mock-data.js';
 

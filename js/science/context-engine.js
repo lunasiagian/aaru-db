@@ -394,7 +394,7 @@ function scoreSetPrimitivesForRole(charMeta, context, setObj, roleName, kitData 
     /jumping\s+ability|plunging\s+attack[^.]{0,50}(?:dmg|bonus|increas|crit)|plunge\s+dmg/i.test(strippedPlungeText);
   const isPlunge =
     isKnownPlungeCarry ||
-    (!isKnownNonPlunge && (hasExclusivePlungeKit || (Number(context.features?.plunge_focus_score ?? 0) >= 0.45 && !Boolean(context.features?.has_bond_of_life))));
+    (isOnField && !isKnownNonPlunge && hasExclusivePlungeKit && !Boolean(context.features?.has_bond_of_life));
   const isHeal = Boolean(context.features?.has_heal);
   const isShield = Boolean(context.features?.has_shield);
   const hasBondOfLife = Boolean(context.features?.has_bond_of_life) || /\bbond\s+of\s+life\b/i.test(fullText);
