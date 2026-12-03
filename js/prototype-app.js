@@ -1166,17 +1166,36 @@ function isReadOnly() {
   return Boolean(state.viewingPartner || (getActiveAccount()?.isReadOnly));
 }
 
-function showToast(message, { isError = false, duration = 3200 } = {}) {
+function showToast(message, { isError = false, duration = 3200, actionLabel = '', onAction = null } = {}) {
   const el = document.getElementById('proto-toast');
   if (!el) return;
   const errFlag = isError || /failed|expired|unauthorized|error/i.test(String(message || ''));
-  el.textContent = message;
+  const hasAction = Boolean(actionLabel && typeof onAction === 'function');
+  el.textContent = '';
+  const msgSpan = document.createElement('span');
+  msgSpan.className = 'p-toast-msg';
+  msgSpan.textContent = String(message || '');
+  el.appendChild(msgSpan);
+  if (hasAction) {
+    const actBtn = document.createElement('button');
+    actBtn.type = 'button';
+    actBtn.className = 'p-toast-action mono';
+    actBtn.textContent = actionLabel;
+    actBtn.addEventListener('click', () => {
+      clearTimeout(showToast._timer);
+      el.hidden = true;
+      onAction();
+    });
+    el.appendChild(actBtn);
+  }
   el.classList.toggle('is-error', errFlag);
+  el.classList.toggle('has-action', hasAction);
   el.hidden = false;
   clearTimeout(showToast._timer);
+  const effectiveDuration = hasAction ? Math.max(duration, 6500) : errFlag ? Math.max(duration, 4800) : duration;
   showToast._timer = setTimeout(() => {
     el.hidden = true;
-  }, errFlag ? Math.max(duration, 4800) : duration);
+  }, effectiveDuration);
 }
 
 function showLoadingOverlay(message = 'Loading archive...') {
@@ -1276,8 +1295,54 @@ function attachCardTilt(container) {
   });
 }
 
+const RESIN_CAP = 200;
+const CONDENSED_CAP = 5;
+const RESIN_REGEN_MS = 8 * 60 * 1000;
+let resinTickerId = null;
+
+function clearResinTicker() {
+  if (resinTickerId) {
+    clearInterval(resinTickerId);
+    resinTickerId = null;
+  }
+}
+
+function calcLiveResinState(wallet, nowMs = Date.now()) {
+  const baseResin = Math.max(0, Math.min(RESIN_CAP, Math.floor(Number(wallet?.resin ?? 160))));
+  const condensed = Math.max(0, Math.min(CONDENSED_CAP, Math.floor(Number(wallet?.condensedResin ?? 0))));
+  const updatedMs = wallet?.resinUpdatedAt ? Date.parse(wallet.resinUpdatedAt) : NaN;
+  let current = baseResin;
+  let remainderMs = 0;
+
+  if (Number.isFinite(updatedMs) && baseResin < RESIN_CAP) {
+    const elapsedMs = Math.max(0, nowMs - updatedMs);
+    const gained = Math.floor(elapsedMs / RESIN_REGEN_MS);
+    current = Math.min(RESIN_CAP, baseResin + gained);
+    remainderMs = current >= RESIN_CAP ? 0 : elapsedMs % RESIN_REGEN_MS;
+  }
+
+  const missing = Math.max(0, RESIN_CAP - current);
+  const msToFull = missing === 0 ? 0 : Math.max(0, missing * RESIN_REGEN_MS - remainderMs);
+  const minsToFull = Math.ceil(msToFull / 60000);
+  const fullH = Math.floor(minsToFull / 60);
+  const fullM = minsToFull % 60;
+  const isCapped = missing === 0;
+  const regenLabel = isCapped ? 'CAPPED' : `Full in ${fullH}h ${String(fullM).padStart(2, '0')}m`;
+  const pct = Math.round((current / RESIN_CAP) * 100);
+
+  return { current, condensed, remainderMs, missing, isCapped, regenLabel, pct };
+}
+
+function getFragileResinCount(inventory) {
+  const raw = inventory?.FragileResin;
+  if (raw == null) return 0;
+  const val = typeof raw === 'object' ? raw.count : raw;
+  return Math.max(0, Math.floor(Number(val) || 0));
+}
+
 function setActiveTab(tab) {
   if (!VIEW_TITLES[tab]) return;
+  if (tab !== 'hud') clearResinTicker();
   withViewTransition(() => {
     state.activeTab = tab;
     document.querySelectorAll('[data-ptab]').forEach((btn) => {
@@ -1385,7 +1450,7 @@ async function applySession(res) {
 
 /* ---------- View 1: Today (HUD) ---------- */
 const queueMatHydrationSeen = new Set();
-function hydrateQueueMaterials(queue, viewName) {
+function hydrateQueueMaterials(queue, tabName) {
   const missing = (queue || []).filter((t) => {
     if (!t?.characterKey || queueMatHydrationSeen.has(t.characterKey)) return false;
     const cm = getCharacterMeta(t.characterKey);
@@ -1393,8 +1458,16 @@ function hydrateQueueMaterials(queue, viewName) {
   });
   if (!missing.length) return;
   for (const t of missing) queueMatHydrationSeen.add(t.characterKey);
-  Promise.all(missing.map((t) => ensureCharacterMaterials(t.characterKey))).then((results) => {
-    if (results.some(Boolean) && state.activeView === viewName) {
+  Promise.allSettled(missing.map((t) => ensureCharacterMaterials(t.characterKey))).then((results) => {
+    let anyHydrated = false;
+    results.forEach((res, idx) => {
+      if (res.status === 'fulfilled' && res.value) {
+        anyHydrated = true;
+      } else if (res.status === 'rejected') {
+        queueMatHydrationSeen.delete(missing[idx].characterKey);
+      }
+    });
+    if (anyHydrated && state.activeTab === tabName) {
       renderActiveView();
     }
   });
@@ -1410,7 +1483,7 @@ function renderTodayView(container, account) {
   const scheduleDay = patchCal.effectiveScheduleDay || todayName;
 
   const queue = sortAndLabelPrefarmQueue(account.prefarmQueue || []);
-  hydrateQueueMaterials(queue, 'today');
+  hydrateQueueMaterials(queue, 'hud');
   const waterfall = calculateWaterfallPrefarm(queue, inventory, wallet);
   const sharedPool = calculatePrioritySharedPool(queue, inventory, wallet, scheduleDay);
   const poolItems = Array.isArray(sharedPool) ? sharedPool : [];
@@ -1422,6 +1495,8 @@ function renderTodayView(container, account) {
   const purse = calcCoinPurse(wallet);
   const wishGoal = { ...DEFAULT_WISH_GOAL, ...(wallet.wishGoal || {}) };
   const wishProj = calcWishGoalProjection(wallet, wishGoal);
+  const resinState = calcLiveResinState(wallet);
+  const fragileResin = getFragileResinCount(inventory);
 
   const targetsWithTel = queue.map((t) => {
     const readiness = calcTargetReadinessPct(waterfall.get(t.id) || []);
@@ -1536,6 +1611,74 @@ function renderTodayView(container, account) {
       </div>
     </section>
 
+    <section class="p-resin-dispatch" aria-label="Resin Dispatch">
+      <div class="p-resin-main">
+        <div class="p-resin-head">
+          <div class="p-resin-id">
+            ${renderAssetIcon('materials', 'OriginalResin', 'Original Resin', 'icon-sm')}
+            <div class="p-resin-readout">
+              <span class="p-res-label">Resin Dispatch</span>
+              <div class="p-resin-val-row">
+                <strong id="p-resin-current" class="p-resin-val mono ${resinState.isCapped ? 'text-amber' : 'text-cyan'}">${resinState.current}<span class="p-resin-cap">/200</span></strong>
+                <span id="p-resin-regen" class="p-badge mono ${resinState.isCapped ? 'p-badge-coral' : ''}">${esc(resinState.regenLabel)}</span>
+              </div>
+            </div>
+          </div>
+          <div class="p-resin-stamps">
+            <div class="p-resin-condensed" title="Condensed Resin (${resinState.condensed}/5 — 40 Original Resin each)">
+              <span class="p-resin-sub-lbl mono">CONDENSED</span>
+              <div class="p-resin-pips" aria-label="${resinState.condensed} of 5 Condensed Resin">
+                ${[0, 1, 2, 3, 4].map((i) => `<span class="p-resin-pip${i < resinState.condensed ? ' is-filled' : ''}" aria-hidden="true"></span>`).join('')}
+              </div>
+              <span class="p-resin-pip-num mono">${resinState.condensed}/5</span>
+            </div>
+            <div class="p-resin-fragile" title="Fragile Resin in Bag (from GOOD v3 scan — 60 Resin each)">
+              ${renderAssetIcon('materials', 'FragileResin', 'Fragile Resin', 'icon-xs')}
+              <span class="mono">×${fragileResin.toLocaleString()}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-resin-ruler-wrap">
+          <div class="p-resin-ruler" role="progressbar" aria-label="Original Resin" aria-valuemin="0" aria-valuemax="200" aria-valuenow="${resinState.current}" data-resin-progress>
+            <div id="p-resin-fill" class="p-resin-fill ${resinState.isCapped ? 'is-capped' : ''}" style="width:${resinState.pct}%;"></div>
+            <div class="p-resin-ticks" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+          <div class="p-resin-scale mono" aria-hidden="true">
+            <span>0</span><span>40</span><span>80</span><span>120</span><span>160</span><span>200</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-resin-actions">
+        <div id="p-resin-action-rail" class="p-resin-rail">
+          <button type="button" class="p-btn p-btn-outline p-btn-xs mono" data-p-resin-act="spend20" ${readOnly || resinState.current < 20 ? 'disabled' : ''} title="Spend 20 Original Resin (Domain / Ley Line)">-20</button>
+          <button type="button" class="p-btn p-btn-outline p-btn-xs mono" data-p-resin-act="spend40" ${readOnly || resinState.current < 40 ? 'disabled' : ''} title="Spend 40 Original Resin (World Boss)">-40</button>
+          <button type="button" class="p-btn p-btn-outline p-btn-xs mono" data-p-resin-act="condense" ${readOnly || resinState.current < 40 || resinState.condensed >= 5 ? 'disabled' : ''} title="Craft 1 Condensed Resin (-40 Original, +1 Condensed)">Condense</button>
+          <button type="button" class="p-btn p-btn-outline p-btn-xs mono" data-p-resin-act="useCond" ${readOnly || resinState.condensed <= 0 ? 'disabled' : ''} title="Spend 1 Condensed Resin">-1 Cond</button>
+          ${!readOnly ? `<button type="button" id="p-resin-edit-btn" class="p-inline-edit-btn" aria-expanded="false" aria-controls="p-resin-edit-form">Edit</button>` : ''}
+        </div>
+        ${
+          !readOnly
+            ? `<form id="p-resin-edit-form" class="p-resin-edit-form" hidden>
+                 <label class="p-resin-edit-field mono">
+                   <span>Resin</span>
+                   <input type="number" id="p-resin-edit-orig" class="p-input mono" min="0" max="200" step="1" value="${resinState.current}" aria-label="Current Original Resin (0 to 200)" />
+                 </label>
+                 <label class="p-resin-edit-field mono">
+                   <span>Cond</span>
+                   <input type="number" id="p-resin-edit-cond" class="p-input mono" min="0" max="5" step="1" value="${resinState.condensed}" aria-label="Condensed Resin (0 to 5)" />
+                 </label>
+                 <button type="submit" class="p-btn p-btn-primary p-btn-xs">Save</button>
+                 <button type="button" id="p-resin-edit-cancel" class="p-btn p-btn-ghost p-btn-xs" aria-label="Cancel resin edit">×</button>
+               </form>`
+            : ''
+        }
+      </div>
+    </section>
+
     <section class="p-resource-strip" aria-label="Account Reserves">
       <div class="p-res-cell">
         ${renderAssetIcon('materials', 'Mora', 'Mora', 'icon-sm')}
@@ -1543,14 +1686,15 @@ function renderTodayView(container, account) {
           <div class="p-res-head-inline">
             <span class="p-res-label">Spare Mora</span>
             <span class="p-badge mono ${moraBadgeCls}">${esc(moraStrategy.badgeText)}</span>
-            ${!readOnly ? `<button type="button" id="p-hud-edit-mora" class="p-inline-edit-btn" title="GOOD scans can't read Mora — click to update bag Mora">Edit</button>` : ''}
+            ${!readOnly ? `<button type="button" id="p-hud-edit-mora" class="p-inline-edit-btn" aria-expanded="false" aria-controls="p-hud-mora-form" title="GOOD scans can't read Mora — click to update bag Mora">Edit</button>` : ''}
           </div>
           <span class="p-res-value mono ${spares.isMoraBroke ? 'text-coral' : 'text-mint'}">${spares.spareMora >= 0 ? `+${formatCompact(spares.spareMora)}` : formatCompact(spares.spareMora)}</span>
           <div id="p-hud-mora-readout" class="p-res-sub mono">${formatCompact(spares.bagMora)} bag · ${formatCompact(spares.committedMora)} max (${formatCompact(moraStrategy.funcNeededMora)} Lv.80)</div>
           <form id="p-hud-mora-form" class="p-inline-mora-form" hidden>
             <input type="number" id="p-hud-mora-input" class="p-input mono" min="0" step="10000" value="${Math.round(spares.bagMora)}" aria-label="Bag Mora" />
+            <span id="p-hud-mora-preview" class="p-mora-preview mono" aria-live="polite">= ${formatCompact(spares.bagMora)}</span>
             <button type="submit" class="p-btn p-btn-primary p-btn-xs">Save</button>
-            <button type="button" id="p-hud-mora-cancel" class="p-btn p-btn-ghost p-btn-xs">×</button>
+            <button type="button" id="p-hud-mora-cancel" class="p-btn p-btn-ghost p-btn-xs" aria-label="Cancel Mora edit">×</button>
           </form>
         </div>
       </div>
@@ -1668,7 +1812,7 @@ function renderTodayView(container, account) {
                     </div>
                   </button>`;
               })
-              .join('') || '<span class="muted">No active targets in Prefarm Queue.</span>'}
+              .join('') || '<div class="p-empty-inline"><span class="muted">No active targets in Prefarm Queue.</span><button type="button" class="p-btn p-btn-outline p-btn-xs" data-p-goto-prefarm>+ Add Target in Prefarm</button></div>'}
           </div>
 
           <div class="p-mat-list">
@@ -1811,43 +1955,239 @@ function renderTodayView(container, account) {
   document.getElementById('p-open-wish-planner')?.addEventListener('click', (ev) => {
     openWishPlannerModal(container, account, patchCal, ev.currentTarget);
   });
+
+  // Live Resin Dispatch controls + 60s regen ticker
+  let resinSaveInFlight = false;
+  const commitResinChange = async (nextOrig, nextCond, preserveRemainder, toastMsg) => {
+    if (readOnly || resinSaveInFlight) return;
+    resinSaveInFlight = true;
+    const nowMs = Date.now();
+    const liveBefore = calcLiveResinState(account.wallet, nowMs);
+    const prevWallet = { ...(account.wallet || {}) };
+    const clampedOrig = Math.max(0, Math.min(RESIN_CAP, Math.round(Number(nextOrig) || 0)));
+    const clampedCond = Math.max(0, Math.min(CONDENSED_CAP, Math.round(Number(nextCond) || 0)));
+    const anchorMs =
+      preserveRemainder && !liveBefore.isCapped && clampedOrig < RESIN_CAP
+        ? nowMs - liveBefore.remainderMs
+        : nowMs;
+
+    account.wallet = {
+      ...prevWallet,
+      resin: clampedOrig,
+      condensedResin: clampedCond,
+      resinUpdatedAt: new Date(anchorMs).toISOString(),
+      lastManualEditAt: new Date(nowMs).toISOString()
+    };
+    recordDataStamp('edit', 'RESIN');
+    renderTodayView(container, account);
+    try {
+      if (!state.isPreviewDemo) {
+        await saveAccountSection(state.sessionUser, 'wallet', account.wallet);
+      }
+      if (toastMsg) showToast(toastMsg);
+    } catch (err) {
+      account.wallet = prevWallet;
+      renderTodayView(container, account);
+      if (isSessionExpiredError(err)) {
+        handleSessionExpired('Your session expired. Please sign in again.');
+        return;
+      }
+      showToast('Couldn’t save Resin — reverted to previous count.', {
+        isError: true,
+        actionLabel: 'Retry',
+        onAction: () => commitResinChange(nextOrig, nextCond, preserveRemainder, toastMsg)
+      });
+    } finally {
+      resinSaveInFlight = false;
+    }
+  };
+
+  container.querySelectorAll('[data-p-resin-act]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const live = calcLiveResinState(account.wallet);
+      const act = btn.dataset.pResinAct;
+      if (act === 'spend20' && live.current >= 20) {
+        commitResinChange(live.current - 20, live.condensed, true, `Spent 20 Resin (${live.current - 20}/200)`);
+      } else if (act === 'spend40' && live.current >= 40) {
+        commitResinChange(live.current - 40, live.condensed, true, `Spent 40 Resin (${live.current - 40}/200)`);
+      } else if (act === 'condense' && live.current >= 40 && live.condensed < CONDENSED_CAP) {
+        commitResinChange(
+          live.current - 40,
+          live.condensed + 1,
+          true,
+          `Condensed Resin crafted (${live.condensed + 1}/5)`
+        );
+      } else if (act === 'useCond' && live.condensed > 0) {
+        commitResinChange(live.current, live.condensed - 1, true, `Spent 1 Condensed Resin (${live.condensed - 1}/5)`);
+      }
+    });
+  });
+
+  const resinEditBtn = document.getElementById('p-resin-edit-btn');
+  const resinEditForm = document.getElementById('p-resin-edit-form');
+  const resinActionRail = document.getElementById('p-resin-action-rail');
+  const resinOrigInput = document.getElementById('p-resin-edit-orig');
+  const resinCondInput = document.getElementById('p-resin-edit-cond');
+  const resinCancelBtn = document.getElementById('p-resin-edit-cancel');
+  if (resinEditBtn && resinEditForm && resinOrigInput && resinCondInput) {
+    const closeResinEdit = (refocusBtn = false) => {
+      resinEditForm.hidden = true;
+      if (resinActionRail) resinActionRail.hidden = false;
+      resinEditBtn.setAttribute('aria-expanded', 'false');
+      if (refocusBtn) resinEditBtn.focus();
+    };
+    resinEditBtn.addEventListener('click', () => {
+      const live = calcLiveResinState(account.wallet);
+      resinOrigInput.value = String(live.current);
+      resinCondInput.value = String(live.condensed);
+      resinEditForm.hidden = false;
+      if (resinActionRail) resinActionRail.hidden = true;
+      resinEditBtn.setAttribute('aria-expanded', 'true');
+      resinOrigInput.focus();
+      resinOrigInput.select();
+    });
+    resinCancelBtn?.addEventListener('click', () => closeResinEdit(true));
+    resinEditForm.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') {
+        ev.preventDefault();
+        closeResinEdit(true);
+      }
+    });
+    resinEditForm.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      commitResinChange(
+        resinOrigInput.value,
+        resinCondInput.value,
+        false,
+        `Resin set to ${Math.max(0, Math.min(RESIN_CAP, Math.round(Number(resinOrigInput.value) || 0)))}/200`
+      );
+    });
+  }
+
+  clearResinTicker();
+  resinTickerId = setInterval(() => {
+    if (state.activeTab !== 'hud') {
+      clearResinTicker();
+      return;
+    }
+    const form = document.getElementById('p-resin-edit-form');
+    if (form && !form.hidden) return;
+    const live = calcLiveResinState(account.wallet);
+    const valEl = document.getElementById('p-resin-current');
+    const regenEl = document.getElementById('p-resin-regen');
+    const fillEl = document.getElementById('p-resin-fill');
+    const progEl = container.querySelector('[data-resin-progress]');
+    if (valEl) {
+      valEl.innerHTML = `${live.current}<span class="p-resin-cap">/200</span>`;
+      valEl.classList.toggle('text-amber', live.isCapped);
+      valEl.classList.toggle('text-cyan', !live.isCapped);
+    }
+    if (regenEl) {
+      regenEl.textContent = live.regenLabel;
+      regenEl.classList.toggle('p-badge-coral', live.isCapped);
+    }
+    if (fillEl) {
+      fillEl.style.width = `${live.pct}%`;
+      fillEl.classList.toggle('is-capped', live.isCapped);
+    }
+    if (progEl) progEl.setAttribute('aria-valuenow', String(live.current));
+    if (!readOnly) {
+      const b20 = container.querySelector('[data-p-resin-act="spend20"]');
+      const b40 = container.querySelector('[data-p-resin-act="spend40"]');
+      const bCond = container.querySelector('[data-p-resin-act="condense"]');
+      if (b20) b20.disabled = live.current < 20;
+      if (b40) b40.disabled = live.current < 40;
+      if (bCond) bCond.disabled = live.current < 40 || live.condensed >= CONDENSED_CAP;
+    }
+  }, 60_000);
   const moraEditBtn = document.getElementById('p-hud-edit-mora');
   const moraForm = document.getElementById('p-hud-mora-form');
   const moraReadout = document.getElementById('p-hud-mora-readout');
   const moraInput = document.getElementById('p-hud-mora-input');
+  const moraPreview = document.getElementById('p-hud-mora-preview');
   const moraCancel = document.getElementById('p-hud-mora-cancel');
+  let moraSaveInFlight = false;
+  const commitMoraChange = async (nextMora) => {
+    if (readOnly || moraSaveInFlight) return;
+    moraSaveInFlight = true;
+    const clamped = Math.max(0, Math.min(999_999_999, Math.round(Number(nextMora) || 0)));
+    const prevWallet = { ...(account.wallet || {}) };
+    const prevInvMora =
+      account.inventory && typeof account.inventory.Mora === 'object'
+        ? { ...account.inventory.Mora }
+        : account.inventory?.Mora;
+    const hadInvMora = Boolean(account.inventory && 'Mora' in account.inventory);
+
+    account.wallet = {
+      ...prevWallet,
+      mora: clamped,
+      lastManualEditAt: new Date().toISOString()
+    };
+    if (!account.inventory) account.inventory = {};
+    account.inventory.Mora = { ...(typeof prevInvMora === 'object' && prevInvMora ? prevInvMora : {}), count: clamped };
+    recordDataStamp('edit', 'MORA');
+    renderTodayView(container, account);
+    try {
+      if (!state.isPreviewDemo) {
+        await saveAccountSection(state.sessionUser, 'wallet', account.wallet);
+      }
+      showToast(`Bag Mora updated to ${clamped.toLocaleString()}`);
+    } catch (err) {
+      account.wallet = prevWallet;
+      if (account.inventory) {
+        if (hadInvMora) account.inventory.Mora = prevInvMora;
+        else delete account.inventory.Mora;
+      }
+      renderTodayView(container, account);
+      if (isSessionExpiredError(err)) {
+        handleSessionExpired('Your session expired. Please sign in again.');
+        return;
+      }
+      showToast('Couldn’t save Bag Mora — reverted to previous balance.', {
+        isError: true,
+        actionLabel: 'Retry',
+        onAction: () => commitMoraChange(clamped)
+      });
+    } finally {
+      moraSaveInFlight = false;
+    }
+  };
   if (moraEditBtn && moraForm && moraInput) {
+    const closeMoraForm = (refocusBtn = false) => {
+      moraForm.hidden = true;
+      if (moraReadout) moraReadout.hidden = false;
+      moraEditBtn.setAttribute('aria-expanded', 'false');
+      if (refocusBtn) moraEditBtn.focus();
+    };
     moraEditBtn.addEventListener('click', () => {
       moraForm.hidden = false;
       if (moraReadout) moraReadout.hidden = true;
+      moraEditBtn.setAttribute('aria-expanded', 'true');
+      if (moraPreview) moraPreview.textContent = `= ${formatCompact(Math.max(0, Number(moraInput.value || 0)))}`;
       moraInput.focus();
       moraInput.select();
     });
-    moraCancel?.addEventListener('click', () => {
-      moraForm.hidden = true;
-      if (moraReadout) moraReadout.hidden = false;
-    });
-    moraForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (readOnly) return;
-      const nextMora = Math.max(0, Math.round(Number(moraInput.value || 0)));
-      if (!account.wallet) account.wallet = {};
-      account.wallet.mora = nextMora;
-      account.wallet.lastManualEditAt = new Date().toISOString();
-      if (!account.inventory) account.inventory = {};
-      account.inventory.Mora = { ...(typeof account.inventory.Mora === 'object' ? account.inventory.Mora : {}), count: nextMora };
-      recordDataStamp('edit', 'MORA');
-      renderTodayView(container, account);
-      try {
-        if (!state.isPreviewDemo) {
-          await saveAccountSection(state.sessionUser, 'wallet', account.wallet);
-        }
-        showToast(`Bag Mora updated to ${nextMora.toLocaleString()}`);
-      } catch (err) {
-        showToast(`Mora save failed: ${err.message}`);
+    moraInput.addEventListener('input', () => {
+      if (moraPreview) {
+        const val = Math.max(0, Math.round(Number(moraInput.value || 0)));
+        moraPreview.textContent = `= ${formatCompact(val)}`;
       }
     });
+    moraCancel?.addEventListener('click', () => closeMoraForm(true));
+    moraForm.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') {
+        ev.preventDefault();
+        closeMoraForm(true);
+      }
+    });
+    moraForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      commitMoraChange(moraInput.value);
+    });
   }
+  container.querySelector('[data-p-goto-prefarm]')?.addEventListener('click', () => {
+    setActiveTab('prefarm');
+  });
   container.querySelectorAll('[data-p-open-import]').forEach((btn) => {
     btn.addEventListener('click', () => document.getElementById('proto-open-import')?.click());
   });
@@ -1858,23 +2198,42 @@ function renderTodayView(container, account) {
       setActiveTab('vault');
     });
   });
-  container.querySelectorAll('[data-p-check]').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      if (readOnly) return;
-      const group = btn.dataset.pCheck;
-      const id = btn.dataset.pCid;
-      const list = account.checklist?.[group] || [];
-      const item = list.find((x) => x.id === id);
-      if (item) item.done = !item.done;
-      renderTodayView(container, account);
-      pulseReminderChip(container, group, id);
-      try {
-        if (!state.isPreviewDemo) {
-          await saveAccountSection(state.sessionUser, 'checklist', account.checklist);
-        }
-      } catch (err) {
-        showToast(`Reminder save failed: ${err.message}`);
+  const reminderInFlight = new Set();
+  const commitReminderToggle = async (group, id) => {
+    if (readOnly) return;
+    const key = `${group}:${id}`;
+    if (reminderInFlight.has(key)) return;
+    const list = account.checklist?.[group] || [];
+    const item = list.find((x) => x.id === id);
+    if (!item) return;
+    reminderInFlight.add(key);
+    const prevDone = Boolean(item.done);
+    item.done = !prevDone;
+    renderTodayView(container, account);
+    pulseReminderChip(container, group, id);
+    try {
+      if (!state.isPreviewDemo) {
+        await saveAccountSection(state.sessionUser, 'checklist', account.checklist);
       }
+    } catch (err) {
+      item.done = prevDone;
+      renderTodayView(container, account);
+      if (isSessionExpiredError(err)) {
+        handleSessionExpired('Your session expired. Please sign in again.');
+        return;
+      }
+      showToast('Couldn’t save reminder — reverted.', {
+        isError: true,
+        actionLabel: 'Retry',
+        onAction: () => commitReminderToggle(group, id)
+      });
+    } finally {
+      reminderInFlight.delete(key);
+    }
+  };
+  container.querySelectorAll('[data-p-check]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      commitReminderToggle(btn.dataset.pCheck, btn.dataset.pCid);
     });
   });
 }
@@ -1896,6 +2255,7 @@ function openWishPlannerModal(todayContainer, account, patchCal, triggerEl) {
   const draft = {
     primogems: initProj.primogems,
     intertwinedFates: initProj.intertwinedFates,
+    acquaintFates: Math.max(0, Math.floor(Number(baseWallet.acquaintFates ?? 0))),
     welkinDaysLeft: initProj.welkinDaysLeft,
     hasBattlePass: initProj.hasBattlePass,
     bpLevel: initProj.bpLevel,
@@ -1930,6 +2290,10 @@ function openWishPlannerModal(todayContainer, account, patchCal, triggerEl) {
             <label class="proto-field">
               <span>Intertwined Fates</span>
               <input id="pw-fates" type="number" min="0" step="1" class="mono" value="${draft.intertwinedFates}" ${ro ? 'disabled' : ''} />
+            </label>
+            <label class="proto-field">
+              <span>Acquaint Fates (Standard)</span>
+              <input id="pw-acquaint" type="number" min="0" step="1" class="mono" value="${draft.acquaintFates}" ${ro ? 'disabled' : ''} />
             </label>
             <label class="proto-field">
               <span>Welkin Days Left</span>
@@ -2039,6 +2403,7 @@ function openWishPlannerModal(todayContainer, account, patchCal, triggerEl) {
       <span>${esc(welkinText)}</span>
       <span>·</span>
       <span>${esc(bpText)}</span>
+      ${draft.acquaintFates > 0 ? `<span>·</span><span>Standard: <strong>${draft.acquaintFates} Acquaint</strong></span>` : ''}
     `;
 
     const ct = p.charTrack;
@@ -2092,6 +2457,7 @@ function openWishPlannerModal(todayContainer, account, patchCal, triggerEl) {
     }
   };
 
+  let isDirty = false;
   const close = () => {
     document.removeEventListener('keydown', onKey);
     backdrop.remove();
@@ -2104,18 +2470,28 @@ function openWishPlannerModal(todayContainer, account, patchCal, triggerEl) {
     }
   };
   document.addEventListener('keydown', onKey);
-  backdrop.addEventListener('click', (ev) => { if (ev.target === backdrop) close(); });
+  backdrop.addEventListener('click', (ev) => {
+    if (ev.target !== backdrop) return;
+    if (isDirty && !ro) {
+      showToast('Unsaved changes — click Save Wish Plan or Cancel to dismiss.');
+      backdrop.querySelector('#pw-save-btn')?.focus?.();
+      return;
+    }
+    close();
+  });
   backdrop.querySelectorAll('[data-wish-close]').forEach((b) => b.addEventListener('click', close));
 
   const bindNum = (sel, key, min, max) => {
     backdrop.querySelector(sel)?.addEventListener('input', (e) => {
       const n = Math.floor(Number(e.target.value) || 0);
       draft[key] = Math.min(max, Math.max(min, n));
+      isDirty = true;
       computeLive();
     });
   };
   bindNum('#pw-primos', 'primogems', 0, 9999999);
   bindNum('#pw-fates', 'intertwinedFates', 0, 99999);
+  bindNum('#pw-acquaint', 'acquaintFates', 0, 99999);
   bindNum('#pw-welkin', 'welkinDaysLeft', 0, 180);
   bindNum('#pw-bplvl', 'bpLevel', 1, 50);
   bindNum('#pw-cp', 'charPity', 0, 89);
@@ -2123,11 +2499,13 @@ function openWishPlannerModal(todayContainer, account, patchCal, triggerEl) {
 
   backdrop.querySelector('#pw-bp')?.addEventListener('change', (e) => {
     draft.hasBattlePass = Boolean(e.target.checked);
+    isDirty = true;
     computeLive();
   });
   backdrop.querySelectorAll('[data-pw-cg]').forEach((b) =>
     b.addEventListener('click', () => {
       draft.charGuaranteed = b.dataset.pwCg === '1';
+      isDirty = true;
       backdrop.querySelectorAll('[data-pw-cg]').forEach((x) => x.classList.toggle('active', x === b));
       computeLive();
     })
@@ -2135,6 +2513,7 @@ function openWishPlannerModal(todayContainer, account, patchCal, triggerEl) {
   backdrop.querySelectorAll('[data-pw-fp]').forEach((b) =>
     b.addEventListener('click', () => {
       draft.weaponFatePoints = Number(b.dataset.pwFp) || 0;
+      isDirty = true;
       backdrop.querySelectorAll('[data-pw-fp]').forEach((x) => x.classList.toggle('active', x === b));
       computeLive();
     })
@@ -2148,10 +2527,15 @@ function openWishPlannerModal(todayContainer, account, patchCal, triggerEl) {
       btn.disabled = true;
       btn.textContent = 'Saving...';
     }
+    const prevWallet = {
+      ...(account.wallet || {}),
+      wishGoal: account.wallet?.wishGoal ? { ...account.wallet.wishGoal } : undefined
+    };
     account.wallet = {
       ...(account.wallet || {}),
       primogems: draft.primogems,
       intertwinedFates: draft.intertwinedFates,
+      acquaintFates: draft.acquaintFates,
       wishGoal: {
         ...(account.wallet?.wishGoal || {}),
         hasWelkin: draft.welkinDaysLeft > 0,
@@ -2168,16 +2552,18 @@ function openWishPlannerModal(todayContainer, account, patchCal, triggerEl) {
       if (!state.isPreviewDemo) {
         await saveAccountSection(state.sessionUser, 'wallet', account.wallet);
       }
+      isDirty = false;
       close();
       renderTodayView(todayContainer, account);
       showToast('Wish & pity plan saved');
     } catch (err) {
+      account.wallet = prevWallet;
       if (isSessionExpiredError(err)) {
         close();
         handleSessionExpired('Your session expired. Please sign in again.');
         return;
       }
-      showToast(`Save failed: ${err.message}`, { isError: true });
+      showToast('Couldn’t save Wish Plan — check your connection and try again.', { isError: true });
       if (btn) {
         btn.disabled = false;
         btn.textContent = 'Save Wish Plan';
