@@ -98,25 +98,31 @@ export function calcCoinPurse(wallet = {}) {
 }
 
 export const DEFAULT_WISH_GOAL = {
-  label: '7.3 Phase 1 (Anastasya + Danica)',
+  label: '7.3 Phase 1 (The World She Loves)',
   targetDate: '2026-12-16',
   targetPulls: 180,
   charPity: 0,
   charGuaranteed: false,
   weaponPity: 0,
+  weaponFatePoints: 0,
   includeWeapPity: false,
   hasWelkin: true,
+  welkinDaysLeft: 30,
   hasBattlePass: true,
   bpLevel: 30
 };
 
 /**
- * Target Banner Countdown & Pull Projection (with Character/Weapon Pity + Exact BP Milestone Rewards)
+ * Target Banner Countdown & Pull Projection
+ * Strictly separates Liquid Pulls (stash + daily commissions + active Welkin days + remaining BP)
+ * from independent Character Banner (0-89 pity, 50/50 vs Guaranteed) and Weapon Banner
+ * (0-79 pity, 0 vs 1 Fate Point) tracks.
  */
-export function calcWishGoalProjection(wallet = {}, wishGoalOverride = null) {
+export function calcWishGoalProjection(wallet = {}, wishGoalOverride = null, nowMs = Date.now()) {
+  const savedGoal = wallet?.wishGoal || {};
   const goal = {
     ...DEFAULT_WISH_GOAL,
-    ...(wallet?.wishGoal || {}),
+    ...savedGoal,
     ...(wishGoalOverride || {})
   };
   const targetDate = String(goal.targetDate || DEFAULT_WISH_GOAL.targetDate);
@@ -124,31 +130,80 @@ export function calcWishGoalProjection(wallet = {}, wishGoalOverride = null) {
   const charPity = Math.min(89, Math.max(0, Math.floor(Number(goal.charPity) || 0)));
   const charGuaranteed = Boolean(goal.charGuaranteed);
   const weaponPity = Math.min(79, Math.max(0, Math.floor(Number(goal.weaponPity) || 0)));
-  const includeWeapPity = Boolean(goal.includeWeapPity);
+  const weaponFatePoints = Math.min(1, Math.max(0, Math.floor(Number(goal.weaponFatePoints) || 0)));
   const hasWelkin = goal.hasWelkin !== false;
+  const rawWelkinDays = goal.welkinDaysLeft;
+  const welkinDaysLeft =
+    rawWelkinDays !== undefined && rawWelkinDays !== null && rawWelkinDays !== ''
+      ? Math.min(180, Math.max(0, Math.floor(Number(rawWelkinDays) || 0)))
+      : hasWelkin
+        ? 30
+        : 0;
   const hasBattlePass = goal.hasBattlePass !== false;
   const bpLevel = Math.min(50, Math.max(1, Math.floor(Number(goal.bpLevel) || 1)));
   const label = String(goal.label || DEFAULT_WISH_GOAL.label);
 
   const targetMs = new Date(`${targetDate}T00:00:00`).getTime();
   const daysRemaining = Number.isFinite(targetMs)
-    ? Math.max(0, Math.ceil((targetMs - Date.now()) / 86400000))
+    ? Math.max(0, Math.ceil((targetMs - nowMs) / 86400000))
     : 0;
-  const currentPulls = calcCoinPurse(wallet).limitedPulls;
-  const effectivePityPulls = charPity + (includeWeapPity ? weaponPity : 0);
-  const effectiveCurrentPulls = currentPulls + effectivePityPulls;
 
-  const dailyPrimos = hasWelkin ? 150 : 60;
-  const dailyBonusPulls = Math.floor((daysRemaining * dailyPrimos) / 160);
+  const purse = calcCoinPurse(wallet);
+  const currentPulls = purse.limitedPulls;
+
+  // Liquid income breakdown (strictly pity-free)
+  const commPrimos = daysRemaining * 60;
+  const activeWelkinDays = hasWelkin ? Math.min(daysRemaining, welkinDaysLeft) : 0;
+  const welkinPrimos = activeWelkinDays * 90;
+  const dailyBonusPulls = Math.floor((commPrimos + welkinPrimos) / 160);
 
   // Exact remaining Gnostic Hymn rewards (Lv. 10/20/30/40 = 1 Fate each, Lv. 50 = 680 Primos)
   const remainingBpFates = hasBattlePass ? [10, 20, 30, 40].filter((lvl) => lvl > bpLevel).length : 0;
   const remainingBpPrimos = hasBattlePass && bpLevel < 50 ? 680 : 0;
   const bpMilestonePulls = remainingBpFates + Math.floor(remainingBpPrimos / 160);
 
-  const projectedBonusPulls = dailyBonusPulls + bpMilestonePulls;
-  const projectedTotalPulls = effectiveCurrentPulls + projectedBonusPulls;
-  const deficitPulls = Math.max(0, targetPulls - projectedTotalPulls);
+  const totalFuturePrimos = commPrimos + welkinPrimos + remainingBpPrimos;
+  const projectedLiquidPulls =
+    Math.floor((purse.primogems + totalFuturePrimos) / 160) + purse.intertwinedFates + remainingBpFates;
+  const projectedBonusPulls = Math.max(0, projectedLiquidPulls - currentPulls);
+
+  // Separate Character Banner track (soft pity ~77, hard pity 90; 180 worst-case on 50/50)
+  const charToNextSoft = Math.max(0, 77 - charPity);
+  const charToNextHard = Math.max(0, 90 - charPity);
+  const charToC0Soft = charGuaranteed ? charToNextSoft : Math.max(0, 154 - charPity);
+  const charToC0Hard = charGuaranteed ? charToNextHard : Math.max(0, 180 - charPity);
+  const charTrack = {
+    pity: charPity,
+    guaranteed: charGuaranteed,
+    toNextSoft: charToNextSoft,
+    toNextHard: charToNextHard,
+    toGuaranteedC0Soft: charToC0Soft,
+    toGuaranteedC0Hard: charToC0Hard,
+    canReachNextSoft: projectedLiquidPulls >= charToNextSoft,
+    canGuaranteeC0: projectedLiquidPulls >= charToC0Hard,
+    leftoverAfterC0Soft: projectedLiquidPulls - charToC0Soft,
+    leftoverAfterC0Hard: projectedLiquidPulls - charToC0Hard
+  };
+
+  // Separate Weapon Banner track (soft pity ~66, hard pity 80; 1 Fate Point = guaranteed, 160 worst-case at 0 FP)
+  const wepToNextSoft = Math.max(0, 66 - weaponPity);
+  const wepToNextHard = Math.max(0, 80 - weaponPity);
+  const wepToR1Soft = weaponFatePoints >= 1 ? wepToNextSoft : Math.max(0, 132 - weaponPity);
+  const wepToR1Hard = weaponFatePoints >= 1 ? wepToNextHard : Math.max(0, 160 - weaponPity);
+  const weaponTrack = {
+    pity: weaponPity,
+    fatePoints: weaponFatePoints,
+    toNextSoft: wepToNextSoft,
+    toNextHard: wepToNextHard,
+    toGuaranteedR1Soft: wepToR1Soft,
+    toGuaranteedR1Hard: wepToR1Hard,
+    canReachNextSoft: projectedLiquidPulls >= wepToNextSoft,
+    canGuaranteeR1Solo: projectedLiquidPulls >= wepToR1Hard,
+    canGuaranteeBothHard: projectedLiquidPulls >= charToC0Hard + wepToR1Hard,
+    canReachBothSoft: projectedLiquidPulls >= charToC0Soft + wepToR1Soft
+  };
+
+  const deficitPulls = Math.max(0, targetPulls - projectedLiquidPulls);
 
   return {
     label,
@@ -157,22 +212,30 @@ export function calcWishGoalProjection(wallet = {}, wishGoalOverride = null) {
     charPity,
     charGuaranteed,
     weaponPity,
-    includeWeapPity,
-    hasWelkin,
+    weaponFatePoints,
+    includeWeapPity: false,
+    hasWelkin: activeWelkinDays > 0 || (hasWelkin && welkinDaysLeft > 0),
+    welkinDaysLeft,
+    activeWelkinDays,
     hasBattlePass,
     bpLevel,
     daysRemaining,
+    primogems: purse.primogems,
+    intertwinedFates: purse.intertwinedFates,
     currentPulls,
-    effectivePityPulls,
-    effectiveCurrentPulls,
-    dailyPrimos,
+    commPrimos,
+    welkinPrimos,
+    dailyPrimos: activeWelkinDays > 0 ? 150 : 60,
     dailyBonusPulls,
     remainingBpFates,
     remainingBpPrimos,
     bpMilestonePulls,
     projectedBonusPulls,
-    projectedTotalPulls,
-    deficitPulls
+    projectedLiquidPulls,
+    projectedTotalPulls: projectedLiquidPulls,
+    deficitPulls,
+    charTrack,
+    weaponTrack
   };
 }
 

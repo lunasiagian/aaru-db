@@ -43,7 +43,7 @@ import {
   calculateWaterfallPrefarm,
   getPatchCalendarInfo,
   sortAndLabelPrefarmQueue
-} from './calculations.js?v=20261128p127';
+} from './calculations.js?v=20261203p153';
 import { computeCharacterCombatStats, getArtifactMainStatValue } from './build-science.js?v=20261127p114';
 import {
   MAX_LOADOUTS_PER_CHAR,
@@ -742,6 +742,171 @@ async function openWeaponSheet(w, list = null, index = -1) {
   }
 }
 
+function openWishPlannerSheet(account) {
+  const ro = isReadOnly();
+  const baseWallet = account.wallet || {};
+  const initProj = calcWishGoalProjection(baseWallet);
+  const draft = {
+    primogems: initProj.primogems,
+    intertwinedFates: initProj.intertwinedFates,
+    welkinDaysLeft: initProj.welkinDaysLeft,
+    hasBattlePass: initProj.hasBattlePass,
+    bpLevel: initProj.bpLevel,
+    charPity: initProj.charPity,
+    charGuaranteed: initProj.charGuaranteed,
+    weaponPity: initProj.weaponPity,
+    weaponFatePoints: initProj.weaponFatePoints
+  };
+
+  openSheet({
+    title: 'Wish & Pity Breakdown',
+    html: `
+      <div class="ios-card" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <span class="ios-field-label">Liquid Pulls (${initProj.daysRemaining}d)</span>
+          <strong id="ios-wp-liquid" class="num text-gold" style="font-size:18px;"></strong>
+        </div>
+        <div class="ios-stat-grid">
+          <label class="ios-field"><span class="ios-field-label">Primogems</span><input id="iwp-primos" type="number" min="0" class="ios-input num" value="${draft.primogems}" ${ro ? 'disabled' : ''} /></label>
+          <label class="ios-field"><span class="ios-field-label">Intertwined Fates</span><input id="iwp-fates" type="number" min="0" class="ios-input num" value="${draft.intertwinedFates}" ${ro ? 'disabled' : ''} /></label>
+          <label class="ios-field"><span class="ios-field-label">Welkin Days Left</span><input id="iwp-welkin" type="number" min="0" max="180" class="ios-input num" value="${draft.welkinDaysLeft}" ${ro ? 'disabled' : ''} /></label>
+          <label class="ios-field"><span class="ios-field-label">BP Level (1–50)</span><input id="iwp-bplvl" type="number" min="1" max="50" class="ios-input num" value="${draft.bpLevel}" ${ro ? 'disabled' : ''} /></label>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ios-text-2);">
+          <input id="iwp-bp" type="checkbox" ${draft.hasBattlePass ? 'checked' : ''} ${ro ? 'disabled' : ''} />
+          <span>Gnostic Hymn active (Lv.50 = +0 remaining)</span>
+        </label>
+        <div id="ios-wp-income" class="num text-muted" style="font-size:12.5px;line-height:1.4;"></div>
+      </div>
+
+      <div class="ios-card" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:14.5px;">Character Banner</strong>
+          <span id="ios-wp-cbadge" class="ios-badge num"></span>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-end;">
+          <label class="ios-field" style="width:92px;"><span class="ios-field-label">Pity</span><input id="iwp-cp" type="number" min="0" max="89" class="ios-input num" value="${draft.charPity}" ${ro ? 'disabled' : ''} /></label>
+          <div class="ios-segmented" style="flex:1;">
+            <button type="button" class="ios-seg-btn num ${!draft.charGuaranteed ? 'active' : ''}" data-iwp-cg="0" ${ro ? 'disabled' : ''}>50/50</button>
+            <button type="button" class="ios-seg-btn num ${draft.charGuaranteed ? 'active' : ''}" data-iwp-cg="1" ${ro ? 'disabled' : ''}>Guaranteed</button>
+          </div>
+        </div>
+        <div id="ios-wp-cread" class="num text-muted" style="font-size:13px;display:flex;flex-direction:column;gap:4px;"></div>
+      </div>
+
+      <div class="ios-card" style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:14.5px;">Weapon Banner</strong>
+          <span id="ios-wp-wbadge" class="ios-badge num"></span>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-end;">
+          <label class="ios-field" style="width:92px;"><span class="ios-field-label">Pity</span><input id="iwp-wp" type="number" min="0" max="79" class="ios-input num" value="${draft.weaponPity}" ${ro ? 'disabled' : ''} /></label>
+          <div class="ios-segmented" style="flex:1;">
+            <button type="button" class="ios-seg-btn num ${draft.weaponFatePoints === 0 ? 'active' : ''}" data-iwp-fp="0" ${ro ? 'disabled' : ''}>0 Fate Pts</button>
+            <button type="button" class="ios-seg-btn num ${draft.weaponFatePoints >= 1 ? 'active' : ''}" data-iwp-fp="1" ${ro ? 'disabled' : ''}>1 Fate Pt</button>
+          </div>
+        </div>
+        <div id="ios-wp-wread" class="num text-muted" style="font-size:13px;display:flex;flex-direction:column;gap:4px;"></div>
+      </div>
+
+      <div id="ios-wp-verdict" class="ios-card" style="font-size:13.5px;line-height:1.45;border-color:var(--ios-gold-line);"></div>
+      ${!ro ? '<button type="button" id="iwp-save" class="ios-btn ios-btn-primary">Save Wish Plan</button>' : ''}
+    `,
+    onMount: (body) => {
+      const recalc = () => {
+        const p = calcWishGoalProjection({
+          ...baseWallet,
+          primogems: draft.primogems,
+          intertwinedFates: draft.intertwinedFates,
+          wishGoal: {
+            ...(baseWallet.wishGoal || {}),
+            hasWelkin: draft.welkinDaysLeft > 0,
+            welkinDaysLeft: draft.welkinDaysLeft,
+            hasBattlePass: draft.hasBattlePass,
+            bpLevel: draft.bpLevel,
+            charPity: draft.charPity,
+            charGuaranteed: draft.charGuaranteed,
+            weaponPity: draft.weaponPity,
+            weaponFatePoints: draft.weaponFatePoints
+          }
+        });
+        const liq = p.projectedLiquidPulls;
+        body.querySelector('#ios-wp-liquid').textContent = `${liq} liquid`;
+        body.querySelector('#ios-wp-income').textContent = `Stash ${p.currentPulls} + Comm ${p.commPrimos}p + Welkin ${p.activeWelkinDays}d (${p.welkinPrimos}p) + BP Lv.${p.bpLevel} (${p.hasBattlePass && p.bpLevel < 50 ? `+${p.remainingBpFates}F/${p.remainingBpPrimos}p` : '+0'})`;
+        const ct = p.charTrack;
+        const wt = p.weaponTrack;
+        body.querySelector('#ios-wp-cbadge').textContent = ct.canGuaranteeC0 ? 'C0 Covered ✓' : `${ct.toGuaranteedC0Hard - liq} short`;
+        body.querySelector('#ios-wp-cread').innerHTML = `<div>Next 5★: <strong>${ct.toNextSoft} soft / ${ct.toNextHard} hard</strong></div><div>Guaranteed C0: <strong class="text-gold">${ct.toGuaranteedC0Soft} soft / ${ct.toGuaranteedC0Hard} hard</strong></div>`;
+        body.querySelector('#ios-wp-wbadge').textContent = wt.canGuaranteeR1Solo ? 'R1 Covered ✓' : `${wt.toGuaranteedR1Hard - liq} short`;
+        body.querySelector('#ios-wp-wread').innerHTML = `<div>Next 5★: <strong>${wt.toNextSoft} soft / ${wt.toNextHard} hard</strong></div><div>Guaranteed R1: <strong class="text-gold">${wt.toGuaranteedR1Soft} soft / ${wt.toGuaranteedR1Hard} hard</strong></div>`;
+        const rem = Math.max(0, ct.leftoverAfterC0Hard);
+        body.querySelector('#ios-wp-verdict').innerHTML = wt.canGuaranteeBothHard
+          ? `<strong class="text-mint">C0 + R1 Guaranteed:</strong> ${liq} liquid covers both worst-case (${ct.toGuaranteedC0Hard + wt.toGuaranteedR1Hard}).`
+          : ct.canGuaranteeC0
+            ? `<strong class="text-gold">C0 Guaranteed:</strong> ${rem} liquid pulls left for Weapon Banner (need ${wt.toGuaranteedR1Soft} soft / ${wt.toGuaranteedR1Hard} hard).`
+            : `<strong class="text-coral">Focus C0 First:</strong> ${liq} liquid vs. ${ct.toGuaranteedC0Soft} soft / ${ct.toGuaranteedC0Hard} hard needed for C0.`;
+      };
+
+      const bindN = (sel, key, min, max) => {
+        body.querySelector(sel)?.addEventListener('input', (e) => {
+          draft[key] = Math.min(max, Math.max(min, Math.floor(Number(e.target.value) || 0)));
+          recalc();
+        });
+      };
+      bindN('#iwp-primos', 'primogems', 0, 9999999);
+      bindN('#iwp-fates', 'intertwinedFates', 0, 99999);
+      bindN('#iwp-welkin', 'welkinDaysLeft', 0, 180);
+      bindN('#iwp-bplvl', 'bpLevel', 1, 50);
+      bindN('#iwp-cp', 'charPity', 0, 89);
+      bindN('#iwp-wp', 'weaponPity', 0, 79);
+      body.querySelector('#iwp-bp')?.addEventListener('change', (e) => { draft.hasBattlePass = Boolean(e.target.checked); recalc(); });
+      body.querySelectorAll('[data-iwp-cg]').forEach((b) => b.addEventListener('click', () => {
+        draft.charGuaranteed = b.dataset.iwpCg === '1';
+        body.querySelectorAll('[data-iwp-cg]').forEach((x) => x.classList.toggle('active', x === b));
+        recalc();
+      }));
+      body.querySelectorAll('[data-iwp-fp]').forEach((b) => b.addEventListener('click', () => {
+        draft.weaponFatePoints = Number(b.dataset.iwpFp) || 0;
+        body.querySelectorAll('[data-iwp-fp]').forEach((x) => x.classList.toggle('active', x === b));
+        recalc();
+      }));
+      body.querySelector('#iwp-save')?.addEventListener('click', async (e) => {
+        const btn = e.currentTarget;
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+        account.wallet = {
+          ...(account.wallet || {}),
+          primogems: draft.primogems,
+          intertwinedFates: draft.intertwinedFates,
+          wishGoal: {
+            ...(account.wallet?.wishGoal || {}),
+            hasWelkin: draft.welkinDaysLeft > 0,
+            welkinDaysLeft: draft.welkinDaysLeft,
+            hasBattlePass: draft.hasBattlePass,
+            bpLevel: draft.bpLevel,
+            charPity: draft.charPity,
+            charGuaranteed: draft.charGuaranteed,
+            weaponPity: draft.weaponPity,
+            weaponFatePoints: draft.weaponFatePoints
+          }
+        };
+        try {
+          if (!state.isPreviewDemo) await saveAccountSection(state.sessionUser, 'wallet', account.wallet);
+          closeSheet();
+          renderApp();
+          showToast('Wish & pity plan saved');
+        } catch (err) {
+          if (isSessionExpiredError(err)) { closeSheet(); return handleSessionExpired(); }
+          showToast(`Save failed: ${err.message}`, { isError: true });
+          btn.disabled = false;
+          btn.textContent = 'Save Wish Plan';
+        }
+      });
+      recalc();
+    }
+  });
+}
+
 function openGoodImportSheet() {
   let pending = null;
   openSheet({
@@ -791,8 +956,14 @@ function openGoodImportSheet() {
         commitBtn.disabled = true;
         commitBtn.textContent = 'Syncing...';
         try {
-          const updated = await commitGoodImport(state.sessionUser, state.ownAccount, pending.raw);
-          state.ownAccount = updated;
+          const merged = pending.diff.mergedAccount;
+          if (!merged.wallet) merged.wallet = {};
+          merged.wallet.lastGoodImportAt = new Date().toISOString();
+          if (!state.isPreviewDemo) {
+            await commitGoodImport(state.sessionUser, pending.raw, merged);
+            await saveAccountSection(state.sessionUser, 'wallet', merged.wallet);
+          }
+          state.ownAccount = merged;
           closeSheet();
           renderApp();
           showToast('GOOD v3 archive synced!');
@@ -1077,10 +1248,10 @@ function renderTodayScreen(account) {
         <span class="ios-reserve-lbl">Hero's Wit</span>
         <strong class="ios-reserve-val num ${spares.spareWits < 0 ? 'text-coral' : ''}">${Math.round(spares.spareWits || 0).toLocaleString()}</strong>
       </div>
-      <div class="ios-reserve-cell">
-        <span class="ios-reserve-lbl">Wishes</span>
+      <button type="button" id="ios-open-wish-planner" class="ios-reserve-cell" style="border:none;background:transparent;color:inherit;cursor:pointer;">
+        <span class="ios-reserve-lbl">Wishes ›</span>
         <strong class="ios-reserve-val num text-cyan">${Math.round(wishProj?.currentPulls || 0).toLocaleString()}</strong>
-      </div>
+      </button>
     </section>
 
     ${
@@ -2035,6 +2206,7 @@ function renderApp() {
 
   // Today events
   main.querySelector('#ios-toggle-domains')?.addEventListener('click', () => { state.todayDomainsExpanded = !state.todayDomainsExpanded; renderApp(); });
+  main.querySelector('#ios-open-wish-planner')?.addEventListener('click', () => openWishPlannerSheet(account));
 
   // Prefarm events
   main.querySelectorAll('[data-pf-step]').forEach((b) =>
