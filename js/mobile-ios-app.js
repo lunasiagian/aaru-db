@@ -2454,7 +2454,7 @@ async function bootstrapMobile() {
             restoreAccountSession(user)
               .then((fresh) => { if (state.sessionUser === user && fresh?.account) applySessionData(fresh, true); })
               .catch((err) => {
-                if (isSessionExpiredError(err)) showToast('Session expired — sign in again to sync or switch accounts.', { isError: true });
+                if (isSessionExpiredError(err)) handleSessionExpired('Your session expired. Please sign in again.');
               });
           }
           return;

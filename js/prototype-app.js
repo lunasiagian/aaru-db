@@ -1221,6 +1221,12 @@ function handleSessionExpired(reason = 'Your session expired. Please sign in aga
   } catch {
     // ignore storage errors
   }
+  document.querySelectorAll('.p-modal-backdrop').forEach((m) => {
+    if (typeof m._closeModal === 'function') m._closeModal();
+    else m.hidden = true;
+  });
+  const scanBanner = document.getElementById('proto-scan-banner');
+  if (scanBanner) scanBanner.hidden = true;
   const shell = document.getElementById('proto-shell');
   const login = document.getElementById('proto-login');
   if (shell) shell.hidden = true;
@@ -6898,7 +6904,11 @@ function setupModals() {
       renderActiveView();
       showToast(state.isPreviewDemo ? 'GOOD v3 previewed locally' : 'GOOD v3 imported & synced');
     } catch (err) {
-      showToast(`Import failed: ${err.message}`);
+      if (isSessionExpiredError(err)) {
+        handleSessionExpired('Your session expired. Please sign in again.');
+        return;
+      }
+      showToast(`Import failed: ${err.message}`, { isError: true });
     } finally {
       commitBtn.disabled = false;
       commitBtn.textContent = 'Confirm & Sync';
@@ -7169,7 +7179,7 @@ async function bootstrap() {
               })
               .catch((err) => {
                 if (isSessionExpiredError(err)) {
-                  showToast('Session expired — sign in again to sync or switch accounts.', { isError: true, duration: 5500 });
+                  handleSessionExpired('Your session expired. Please sign in again.');
                 }
               });
           }
