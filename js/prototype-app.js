@@ -1742,7 +1742,7 @@ function renderTodayView(container, account) {
             <button type="button" class="p-inline-edit-btn" data-p-goto-vault>Vault ›</button>
           </div>
           <span class="p-res-value mono ${spares.isWitsBroke ? 'text-coral' : 'text-mint'}">${spares.spareWits >= 0 ? `+${Math.round(spares.spareWits)}` : Math.round(spares.spareWits)} Eq.</span>
-          <span class="p-res-sub mono">${wits.effectiveTotal.toLocaleString()} total (${wits.wits4} 4★)</span>
+          <span class="p-res-sub mono">${Math.floor(wits.effectiveTotal).toLocaleString()} total (${wits.wits4} 4★)</span>
         </div>
       </div>
       <button type="button" id="p-open-wish-planner" class="p-res-cell p-res-cell-btn" title="Open Wish &amp; Pity Breakdown (Character &amp; Weapon banners kept separate)">
