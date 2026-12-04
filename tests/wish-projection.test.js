@@ -74,4 +74,34 @@ const p2 = calcWishGoalProjection(
 assert.equal(p2.weaponTrack.toGuaranteedR1Hard, 40);
 assert.equal(p2.weaponTrack.canGuaranteeBothHard, true);
 
+// 5. Unconfigured wallet defaults to conservative F2P (no paid Welkin or Gnostic Hymn)
+const pF2p = calcWishGoalProjection({ primogems: 1600, intertwinedFates: 5 }, { daysRemaining: 10 }, fixedNow);
+assert.equal(pF2p.hasWelkin, false);
+assert.equal(pF2p.activeWelkinDays, 0);
+assert.equal(pF2p.hasBattlePass, false);
+assert.equal(pF2p.remainingBpFates, 0);
+assert.equal(pF2p.daysRemaining, 10);
+// 10d * 60 = 600 primos + 1600 = 2200 => floor(2200/160) = 13 + 5 = 18 pulls
+assert.equal(pF2p.projectedLiquidPulls, 18);
+
+// 6. Multi-goal summaries (C0, C0R1, C2R1, R1)
+const pC0 = calcWishGoalProjection(
+  { primogems: 0, intertwinedFates: 90, wishGoal: { pullGoal: 'C0', charPity: 20, charGuaranteed: true } },
+  { daysRemaining: 0 },
+  fixedNow
+);
+assert.equal(pC0.goalSummary.id, 'C0');
+assert.equal(pC0.goalSummary.usesWeapon, false);
+assert.equal(pC0.goalSummary.needHard, 70);
+assert.equal(pC0.goalSummary.canGuaranteeHard, true);
+assert.equal(pC0.goalSummary.bufferHard, 20);
+
+const pC2R1 = calcWishGoalProjection(
+  { primogems: 0, intertwinedFates: 500, wishGoal: { pullGoal: 'C2R1', charPity: 0, charGuaranteed: false, weaponPity: 0, weaponFatePoints: 0 } },
+  { daysRemaining: 0 },
+  fixedNow
+);
+assert.equal(pC2R1.goalSummary.needHard, 180 + 360 + 160);
+assert.equal(pC2R1.goalSummary.canGuaranteeHard, false);
+
 console.log('wish-projection.test.js: all assertions passed!');

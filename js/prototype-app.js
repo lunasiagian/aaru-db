@@ -1501,7 +1501,7 @@ function renderTodayView(container, account) {
   const spares = calcSpareReserves(account, poolItems);
   const wits = calcEffectiveHerosWit(inventory);
   const purse = calcCoinPurse(wallet);
-  const wishGoal = { ...DEFAULT_WISH_GOAL, ...(wallet.wishGoal || {}) };
+  const wishGoal = { ...DEFAULT_WISH_GOAL, ...(wallet.wishGoal || {}), daysRemaining: patchCal.daysToNextPhase };
   const wishProj = calcWishGoalProjection(wallet, wishGoal);
   const resinState = calcLiveResinState(wallet);
   const fragileResin = getFragileResinCount(inventory);
@@ -2395,8 +2395,9 @@ function runPrefarmTransition(fn) {
 function openWishPlannerModal(todayContainer, account, patchCal, triggerEl) {
   const ro = isReadOnly();
   const baseWallet = account.wallet || {};
-  const initProj = calcWishGoalProjection(baseWallet);
-  const draft = {
+  const initProj = calcWishGoalProjection(baseWallet, { daysRemaining: patchCal.daysToNextPhase });
+  const initialDraft = {
+    pullGoal: initProj.pullGoal || 'C0R1',
     primogems: initProj.primogems,
     intertwinedFates: initProj.intertwinedFates,
     acquaintFates: Math.max(0, Math.floor(Number(baseWallet.acquaintFates ?? 0))),
@@ -2408,117 +2409,190 @@ function openWishPlannerModal(todayContainer, account, patchCal, triggerEl) {
     weaponPity: initProj.weaponPity,
     weaponFatePoints: initProj.weaponFatePoints
   };
+  const draft = { ...initialDraft };
 
   const backdrop = document.createElement('div');
   backdrop.className = 'p-modal-backdrop';
   backdrop.innerHTML = `
     <div class="p-modal p-wish-modal" role="dialog" aria-modal="true" aria-labelledby="p-wish-title">
-      <div class="p-modal-head">
-        <div>
-          <h2 id="p-wish-title">Wish &amp; Pity Breakdown</h2>
-          <div class="muted mono" style="font-size:11.5px;margin-top:2px;">Target: ${esc(patchCal.nextPatchTitle || patchCal.nextLabel)} · ${esc(patchCal.nextPhaseDateShort)} (${initProj.daysRemaining}d)</div>
+      <div class="p-modal-head p-wish-head">
+        <div class="p-wish-head-left">
+          <div class="p-wish-title-row">
+            <h2 id="p-wish-title" class="p-wish-title">Wish &amp; Pity Breakdown</h2>
+            ${ro ? '<span class="p-badge p-badge-amber mono">Read-Only</span>' : ''}
+          </div>
+          <div class="p-wish-sub mono">Target: ${esc(patchCal.nextPatchTitle || patchCal.nextLabel)} · ${esc(patchCal.nextPhaseDateShort)} (${initProj.daysRemaining}d)</div>
         </div>
-        <button type="button" class="p-btn p-btn-ghost p-btn-sm" data-wish-close aria-label="Close">Close</button>
+        <div class="p-wish-head-right">
+          <div class="p-wish-goal-bar" role="group" aria-label="Pull Goal">
+            ${['C0', 'C0R1', 'C2R1', 'R1']
+              .map(
+                (g) =>
+                  `<button type="button" class="p-wish-goal-btn mono ${draft.pullGoal === g ? 'active' : ''}" data-pw-goal="${g}" aria-pressed="${draft.pullGoal === g}">${g}</button>`
+              )
+              .join('')}
+          </div>
+          <button type="button" class="p-btn p-btn-ghost p-btn-sm" data-wish-close aria-label="Close">Close</button>
+        </div>
       </div>
-      <form id="p-wish-form" class="p-modal-body" style="gap:16px;">
-        <section class="p-wish-section">
-          <div class="p-wish-sec-head">
-            <h3 class="p-wish-sec-title">Liquid Stash &amp; Income</h3>
-            <strong class="mono text-gold" id="p-wish-liquid-total" style="font-size:16px;"></strong>
-          </div>
-          <div class="p-wish-input-grid">
-            <label class="proto-field">
-              <span>Primogems</span>
-              <input id="pw-primos" type="number" min="0" step="1" class="mono" value="${draft.primogems}" ${ro ? 'disabled' : ''} />
-            </label>
-            <label class="proto-field">
-              <span>Intertwined Fates</span>
-              <input id="pw-fates" type="number" min="0" step="1" class="mono" value="${draft.intertwinedFates}" ${ro ? 'disabled' : ''} />
-            </label>
-            <label class="proto-field">
-              <span>Acquaint Fates (Standard)</span>
-              <input id="pw-acquaint" type="number" min="0" step="1" class="mono" value="${draft.acquaintFates}" ${ro ? 'disabled' : ''} />
-            </label>
-            <label class="proto-field">
-              <span>Welkin Days Left</span>
-              <input id="pw-welkin" type="number" min="0" max="180" step="1" class="mono" value="${draft.welkinDaysLeft}" ${ro ? 'disabled' : ''} />
-            </label>
-            <label class="proto-field">
-              <span>Battle Pass Level (1–50)</span>
-              <div style="display:flex;align-items:center;gap:8px;">
-                <input id="pw-bplvl" type="number" min="1" max="50" step="1" class="mono" style="width:74px;" value="${draft.bpLevel}" ${ro ? 'disabled' : ''} />
-                <label class="p-wish-check mono" title="Paid Gnostic Hymn gives 1 Fate at Lv. 10/20/30/40 and 680 Primos at Lv. 50">
-                  <input id="pw-bp" type="checkbox" ${draft.hasBattlePass ? 'checked' : ''} ${ro ? 'disabled' : ''} />
-                  <span>Hymn</span>
+
+      <form id="p-wish-form" class="p-wish-form" novalidate>
+        <div class="p-modal-body p-wish-body">
+          <section class="p-wish-section">
+            <div class="p-wish-sec-head">
+              <h3 class="p-wish-sec-title">Liquid Stash &amp; Income</h3>
+              <strong class="mono text-gold p-wish-total" id="p-wish-liquid-total" aria-live="polite"></strong>
+            </div>
+
+            <div class="p-wish-input-grid">
+              <label class="proto-field">
+                <span>Primogems</span>
+                <input id="pw-primos" type="number" min="0" max="9999999" step="1" class="mono" value="${draft.primogems}" ${ro ? 'disabled' : ''} />
+              </label>
+              <label class="proto-field">
+                <span>Intertwined Fates</span>
+                <input id="pw-fates" type="number" min="0" max="99999" step="1" class="mono" value="${draft.intertwinedFates}" ${ro ? 'disabled' : ''} />
+              </label>
+              <label class="proto-field">
+                <span>Welkin Days</span>
+                <input id="pw-welkin" type="number" min="0" max="180" step="1" class="mono" value="${draft.welkinDaysLeft}" ${ro ? 'disabled' : ''} />
+              </label>
+              <div class="proto-field p-wish-bp-field">
+                <label for="pw-bplvl">BP Level (1–50)</label>
+                <div class="p-wish-bp-row">
+                  <input id="pw-bplvl" type="number" min="1" max="50" step="1" class="mono" value="${draft.bpLevel}" ${ro || !draft.hasBattlePass ? 'disabled' : ''} />
+                  <label class="p-wish-check mono" title="Paid Gnostic Hymn gives 1 Fate at Lv. 10/20/30/40 and 680 Primos at Lv. 50">
+                    <input id="pw-bp" type="checkbox" ${draft.hasBattlePass ? 'checked' : ''} ${ro ? 'disabled' : ''} />
+                    <span>Hymn</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-wish-ledger-bar">
+              <div id="p-wish-income-line" class="p-wish-income-strip mono"></div>
+              <label class="p-wish-std-field mono">
+                <span>Standard (Acquaint)</span>
+                <input id="pw-acquaint" type="number" min="0" max="99999" step="1" class="p-input mono" value="${draft.acquaintFates}" ${ro ? 'disabled' : ''} aria-label="Acquaint Fates (Standard Banner)" />
+              </label>
+            </div>
+            <div class="p-wish-scope-note">Baseline only — excludes Events, Spiral Abyss, Imaginarium Theater, Stygian Onslaught &amp; Starglitter.</div>
+          </section>
+
+          <section id="pw-tracks-wrap" class="p-wish-tracks">
+            <div id="pw-char-track" class="p-wish-track">
+              <div class="p-wish-sec-head">
+                <h3 class="p-wish-sec-title">Character Banner</h3>
+                <span id="pw-char-badge" class="p-badge mono"></span>
+              </div>
+              <div class="p-wish-ruler-wrap">
+                <div id="pw-char-ruler" class="p-wish-ruler" role="progressbar" aria-label="Character Banner Pity" aria-valuemin="0" aria-valuemax="90" aria-valuenow="${draft.charPity}">
+                  <div id="pw-char-fill" class="p-wish-ruler-fill"></div>
+                  <span class="p-wish-soft-mark" style="left:82.2%;" aria-hidden="true"></span>
+                </div>
+                <div class="p-wish-ruler-scale mono" aria-hidden="true">
+                  <span>0</span><span>74 soft</span><span>90 hard</span>
+                </div>
+              </div>
+              <div class="p-wish-track-controls">
+                <label class="proto-field p-wish-pity-field">
+                  <span>Pity (0–89)</span>
+                  <input id="pw-cp" type="number" min="0" max="89" step="1" class="mono" value="${draft.charPity}" ${ro ? 'disabled' : ''} />
                 </label>
-              </div>
-            </label>
-          </div>
-          <div id="p-wish-income-line" class="p-wish-income-strip mono"></div>
-        </section>
-
-        <section class="p-wish-tracks">
-          <div class="p-wish-track">
-            <div class="p-wish-sec-head">
-              <h3 class="p-wish-sec-title">Character Banner</h3>
-              <span id="pw-char-badge" class="p-badge mono"></span>
-            </div>
-            <div class="p-wish-track-controls">
-              <label class="proto-field" style="width:92px;">
-                <span>Pity (0–89)</span>
-                <input id="pw-cp" type="number" min="0" max="89" step="1" class="mono" value="${draft.charPity}" ${ro ? 'disabled' : ''} />
-              </label>
-              <div class="proto-field" style="flex:1;">
-                <span>Next 5★ Status</span>
-                <div class="p-wish-seg" role="group" aria-label="Character Banner Guarantee">
-                  <button type="button" class="p-wish-seg-btn mono ${!draft.charGuaranteed ? 'active' : ''}" data-pw-cg="0" ${ro ? 'disabled' : ''}>50 / 50</button>
-                  <button type="button" class="p-wish-seg-btn mono ${draft.charGuaranteed ? 'active' : ''}" data-pw-cg="1" ${ro ? 'disabled' : ''}>Guaranteed</button>
+                <div class="proto-field" style="flex:1;">
+                  <span>Next 5★ Status</span>
+                  <div class="p-wish-seg" role="group" aria-label="Character Banner Guarantee">
+                    <button type="button" class="p-wish-seg-btn mono ${!draft.charGuaranteed ? 'active' : ''}" data-pw-cg="0" aria-pressed="${!draft.charGuaranteed}" ${ro ? 'disabled' : ''}>50 / 50</button>
+                    <button type="button" class="p-wish-seg-btn mono ${draft.charGuaranteed ? 'active' : ''}" data-pw-cg="1" aria-pressed="${draft.charGuaranteed}" ${ro ? 'disabled' : ''}>Guaranteed</button>
+                  </div>
                 </div>
               </div>
+              <div id="pw-char-readout" class="p-wish-rows"></div>
             </div>
-            <div id="pw-char-readout" class="p-wish-rows mono"></div>
-          </div>
 
-          <div class="p-wish-track">
-            <div class="p-wish-sec-head">
-              <h3 class="p-wish-sec-title">Weapon Banner</h3>
-              <span id="pw-wep-badge" class="p-badge mono"></span>
-            </div>
-            <div class="p-wish-track-controls">
-              <label class="proto-field" style="width:92px;">
-                <span>Pity (0–79)</span>
-                <input id="pw-wp" type="number" min="0" max="79" step="1" class="mono" value="${draft.weaponPity}" ${ro ? 'disabled' : ''} />
-              </label>
-              <div class="proto-field" style="flex:1;">
-                <span>Epitomized Path</span>
-                <div class="p-wish-seg" role="group" aria-label="Weapon Banner Fate Points">
-                  <button type="button" class="p-wish-seg-btn mono ${draft.weaponFatePoints === 0 ? 'active' : ''}" data-pw-fp="0" ${ro ? 'disabled' : ''}>0 Fate Pts</button>
-                  <button type="button" class="p-wish-seg-btn mono ${draft.weaponFatePoints >= 1 ? 'active' : ''}" data-pw-fp="1" ${ro ? 'disabled' : ''}>1 Fate Pt (Guar.)</button>
+            <div id="pw-wep-track" class="p-wish-track">
+              <div id="pw-wep-collapsed" class="p-wish-wep-collapsed" hidden>
+                <button type="button" id="pw-wep-expand-btn" class="p-wish-wep-toggle mono" aria-expanded="false">
+                  <span>Weapon Banner</span>
+                  <span id="pw-wep-summary-mini" class="p-wish-wep-mini"></span>
+                  <span>Show ▾</span>
+                </button>
+              </div>
+              <div id="pw-wep-full" class="p-wish-wep-full">
+                <div class="p-wish-sec-head">
+                  <h3 class="p-wish-sec-title">Weapon Banner</h3>
+                  <span id="pw-wep-badge" class="p-badge mono"></span>
                 </div>
+                <div class="p-wish-ruler-wrap">
+                  <div id="pw-wep-ruler" class="p-wish-ruler" role="progressbar" aria-label="Weapon Banner Pity" aria-valuemin="0" aria-valuemax="80" aria-valuenow="${draft.weaponPity}">
+                    <div id="pw-wep-fill" class="p-wish-ruler-fill"></div>
+                    <span class="p-wish-soft-mark" style="left:78.75%;" aria-hidden="true"></span>
+                  </div>
+                  <div class="p-wish-ruler-scale mono" aria-hidden="true">
+                    <span>0</span><span>63 soft</span><span>80 hard</span>
+                  </div>
+                </div>
+                <div class="p-wish-track-controls">
+                  <label class="proto-field p-wish-pity-field">
+                    <span>Pity (0–79)</span>
+                    <input id="pw-wp" type="number" min="0" max="79" step="1" class="mono" value="${draft.weaponPity}" ${ro ? 'disabled' : ''} />
+                  </label>
+                  <div class="proto-field" style="flex:1;">
+                    <span>Epitomized Path</span>
+                    <div class="p-wish-seg" role="group" aria-label="Weapon Banner Fate Points">
+                      <button type="button" class="p-wish-seg-btn mono ${draft.weaponFatePoints === 0 ? 'active' : ''}" data-pw-fp="0" aria-pressed="${draft.weaponFatePoints === 0}" ${ro ? 'disabled' : ''}>0 Fate Pts</button>
+                      <button type="button" class="p-wish-seg-btn mono ${draft.weaponFatePoints >= 1 ? 'active' : ''}" data-pw-fp="1" aria-pressed="${draft.weaponFatePoints >= 1}" ${ro ? 'disabled' : ''}>1 Fate Pt (Guar.)</button>
+                    </div>
+                  </div>
+                </div>
+                <div id="pw-fp-warn" class="p-wish-fp-warn" hidden>
+                  Epitomized Path Fate Points reset to 0 when the banner rotates — only count 1 Fate Pt if pulling on the current banner.
+                </div>
+                <div id="pw-wep-readout" class="p-wish-rows"></div>
               </div>
             </div>
-            <div id="pw-wep-readout" class="p-wish-rows mono"></div>
-          </div>
-        </section>
+          </section>
+        </div>
 
-        <div id="pw-combined-verdict" class="p-wish-verdict"></div>
-
-        <div class="p-modal-foot" style="gap:8px;padding-top:4px;">
-          <button type="button" class="p-btn p-btn-outline p-btn-sm" data-wish-close>${ro ? 'Close' : 'Cancel'}</button>
-          ${!ro ? '<button type="submit" id="pw-save-btn" class="p-btn p-btn-primary p-btn-sm">Save Wish Plan</button>' : ''}
+        <div class="p-wish-foot">
+          <div id="pw-combined-verdict" class="p-wish-verdict" aria-live="polite"></div>
+          ${
+            !ro
+              ? `<div class="p-wish-foot-actions">
+                   <button type="button" id="pw-reset-btn" class="p-btn p-btn-ghost p-btn-sm" hidden>Reset</button>
+                   <button type="button" class="p-btn p-btn-outline p-btn-sm" data-wish-close>Cancel</button>
+                   <button type="submit" id="pw-save-btn" class="p-btn p-btn-primary p-btn-sm">Save Wish Plan</button>
+                 </div>`
+              : ''
+          }
         </div>
       </form>
     </div>
   `;
   document.body.appendChild(backdrop);
 
+  const modalEl = backdrop.querySelector('.p-wish-modal');
+  let isDirty = false;
+  let escWarned = false;
+  let wepManuallyExpanded = false;
+
+  const markDirty = () => {
+    isDirty = true;
+    escWarned = false;
+    const resetBtn = backdrop.querySelector('#pw-reset-btn');
+    if (resetBtn) resetBtn.hidden = false;
+  };
+
   const computeLive = () => {
     const tempWallet = {
       ...baseWallet,
       primogems: draft.primogems,
       intertwinedFates: draft.intertwinedFates,
+      acquaintFates: draft.acquaintFates,
       wishGoal: {
         ...(baseWallet.wishGoal || {}),
+        pullGoal: draft.pullGoal,
+        daysRemaining: patchCal.daysToNextPhase,
         hasWelkin: draft.welkinDaysLeft > 0,
         welkinDaysLeft: draft.welkinDaysLeft,
         hasBattlePass: draft.hasBattlePass,
@@ -2529,88 +2603,157 @@ function openWishPlannerModal(todayContainer, account, patchCal, triggerEl) {
         weaponFatePoints: draft.weaponFatePoints
       }
     };
-    const p = calcWishGoalProjection(tempWallet);
+    const p = calcWishGoalProjection(tempWallet, { daysRemaining: patchCal.daysToNextPhase });
     const liquid = p.projectedLiquidPulls;
+    const gs = p.goalSummary;
 
-    backdrop.querySelector('#p-wish-liquid-total').textContent = `${liquid.toLocaleString()} liquid pulls`;
+    backdrop.querySelector('#p-wish-liquid-total').textContent = `${liquid.toLocaleString()} limited pulls`;
     const bpText = !p.hasBattlePass
-      ? 'BP off (+0)'
+      ? 'Hymn off'
       : p.bpLevel >= 50
-        ? 'BP Lv.50 (+0)'
-        : `BP Lv.${p.bpLevel} (+${p.remainingBpFates}F, +${p.remainingBpPrimos}p)`;
-    const welkinText = p.activeWelkinDays > 0 ? `Welkin ${p.activeWelkinDays}d (+${p.welkinPrimos}p)` : 'Welkin 0d';
+        ? 'Hymn Lv.50 (complete)'
+        : `Hymn Lv.${p.bpLevel} (+${p.remainingBpFates} Fate, +${p.remainingBpPrimos})`;
+    const welkinText = p.activeWelkinDays > 0 ? `Welkin ${p.activeWelkinDays}d (+${p.welkinPrimos.toLocaleString()})` : 'Welkin 0d';
     backdrop.querySelector('#p-wish-income-line').innerHTML = `
-      <span>Stash: <strong>${p.currentPulls}</strong></span>
+      <span>Stash <strong>${p.currentPulls}</strong></span>
       <span>·</span>
-      <span>Commissions (${p.daysRemaining}d): <strong>+${p.commPrimos}p</strong></span>
+      <span>Commissions (${p.daysRemaining}d) <strong>+${p.commPrimos.toLocaleString()}</strong></span>
       <span>·</span>
       <span>${esc(welkinText)}</span>
       <span>·</span>
       <span>${esc(bpText)}</span>
-      ${draft.acquaintFates > 0 ? `<span>·</span><span>Standard: <strong>${draft.acquaintFates} Acquaint</strong></span>` : ''}
     `;
 
+    // Character ruler & readout
     const ct = p.charTrack;
+    const charPct = Math.min(100, Math.round((ct.pity / 90) * 100));
+    const charFill = backdrop.querySelector('#pw-char-fill');
+    const charRuler = backdrop.querySelector('#pw-char-ruler');
+    if (charFill) {
+      charFill.style.width = `${charPct}%`;
+      charFill.classList.toggle('is-soft', ct.pity >= 74);
+    }
+    if (charRuler) charRuler.setAttribute('aria-valuenow', String(ct.pity));
+
+    const charTrackEl = backdrop.querySelector('#pw-char-track');
+    if (charTrackEl) charTrackEl.classList.toggle('is-dimmed', draft.pullGoal === 'R1');
+
     const cBadge = backdrop.querySelector('#pw-char-badge');
     if (ct.canGuaranteeC0) {
       cBadge.className = 'p-badge p-badge-mint mono';
       cBadge.textContent = 'C0 Guaranteed ✓';
     } else if (ct.canReachNextSoft) {
       cBadge.className = 'p-badge p-badge-amber mono';
-      cBadge.textContent = `50/50 Shot · ${ct.toGuaranteedC0Hard - liquid} short`;
+      cBadge.textContent = `50/50 · ${ct.toGuaranteedC0Hard - liquid} short`;
     } else {
       cBadge.className = 'p-badge p-badge-coral mono';
-      cBadge.textContent = `${ct.toGuaranteedC0Hard - liquid} pulls short`;
+      cBadge.textContent = `${ct.toGuaranteedC0Hard - liquid} short`;
     }
     backdrop.querySelector('#pw-char-readout').innerHTML = `
-      <div class="p-wish-row"><span>Next 5★ (soft ~77 / hard 90)</span><strong>${ct.toNextSoft} / ${ct.toNextHard} pulls</strong></div>
-      <div class="p-wish-row"><span>Guaranteed C0 (soft / hard)</span><strong class="${ct.canGuaranteeC0 ? 'text-mint' : 'text-gold'}">${ct.toGuaranteedC0Soft} / ${ct.toGuaranteedC0Hard} pulls</strong></div>
-      <div class="p-wish-row"><span>Leftover after C0 (hard)</span><strong class="${ct.leftoverAfterC0Hard >= 0 ? 'text-mint' : 'text-coral'}">${ct.leftoverAfterC0Hard >= 0 ? `+${ct.leftoverAfterC0Hard}` : ct.leftoverAfterC0Hard} pulls</strong></div>
+      <div class="p-wish-row"><span>Next 5★ (soft ~77 / hard 90)</span><strong class="mono">${ct.toNextSoft} / ${ct.toNextHard} pulls</strong></div>
+      <div class="p-wish-row"><span>Guaranteed C0 (soft / hard)</span><strong class="mono ${ct.canGuaranteeC0 ? 'text-mint' : 'text-gold'}">${ct.toGuaranteedC0Soft} / ${ct.toGuaranteedC0Hard} pulls</strong></div>
+      <div class="p-wish-row"><span>Leftover after C0 (hard)</span><strong class="mono ${ct.leftoverAfterC0Hard >= 0 ? 'text-mint' : 'text-coral'}">${ct.leftoverAfterC0Hard >= 0 ? `+${ct.leftoverAfterC0Hard}` : ct.leftoverAfterC0Hard} pulls</strong></div>
     `;
 
+    // Weapon collapse for C0-only goal
+    const collapseWep = draft.pullGoal === 'C0' && !wepManuallyExpanded;
+    const tracksWrap = backdrop.querySelector('#pw-tracks-wrap');
+    const wepCollapsed = backdrop.querySelector('#pw-wep-collapsed');
+    const wepFull = backdrop.querySelector('#pw-wep-full');
+    if (tracksWrap) tracksWrap.classList.toggle('is-single-track', collapseWep);
+    if (wepCollapsed) wepCollapsed.hidden = !collapseWep;
+    if (wepFull) wepFull.hidden = collapseWep;
+    const wepMini = backdrop.querySelector('#pw-wep-summary-mini');
+    if (wepMini) wepMini.textContent = `Pity ${draft.weaponPity}/80 · ${draft.weaponFatePoints} Fate Pt${draft.weaponFatePoints === 1 ? '' : 's'}`;
+
+    // Weapon ruler & readout
     const wt = p.weaponTrack;
+    const wepPct = Math.min(100, Math.round((wt.pity / 80) * 100));
+    const wepFill = backdrop.querySelector('#pw-wep-fill');
+    const wepRuler = backdrop.querySelector('#pw-wep-ruler');
+    if (wepFill) {
+      wepFill.style.width = `${wepPct}%`;
+      wepFill.classList.toggle('is-soft', wt.pity >= 63);
+    }
+    if (wepRuler) wepRuler.setAttribute('aria-valuenow', String(wt.pity));
+
+    const fpWarn = backdrop.querySelector('#pw-fp-warn');
+    if (fpWarn) fpWarn.hidden = !(draft.weaponFatePoints >= 1 && p.daysRemaining > 0);
+
     const wBadge = backdrop.querySelector('#pw-wep-badge');
     if (wt.canGuaranteeR1Solo) {
       wBadge.className = 'p-badge p-badge-mint mono';
       wBadge.textContent = 'R1 Covered ✓';
     } else if (wt.canReachNextSoft) {
       wBadge.className = 'p-badge p-badge-amber mono';
-      wBadge.textContent = `1st 5★ Ready · ${wt.toGuaranteedR1Hard - liquid} short`;
+      wBadge.textContent = `1st 5★ · ${wt.toGuaranteedR1Hard - liquid} short`;
     } else {
       wBadge.className = 'p-badge p-badge-coral mono';
-      wBadge.textContent = `${wt.toGuaranteedR1Hard - liquid} pulls short`;
+      wBadge.textContent = `${wt.toGuaranteedR1Hard - liquid} short`;
     }
     backdrop.querySelector('#pw-wep-readout').innerHTML = `
-      <div class="p-wish-row"><span>Next 5★ (soft ~66 / hard 80)</span><strong>${wt.toNextSoft} / ${wt.toNextHard} pulls</strong></div>
-      <div class="p-wish-row"><span>Guaranteed R1 (soft / hard)</span><strong class="${wt.canGuaranteeR1Solo ? 'text-mint' : 'text-gold'}">${wt.toGuaranteedR1Soft} / ${wt.toGuaranteedR1Hard} pulls</strong></div>
-      <div class="p-wish-row"><span>Leftover for R1 after C0</span><strong class="${ct.leftoverAfterC0Hard >= wt.toGuaranteedR1Hard ? 'text-mint' : 'text-amber'}">${Math.max(0, ct.leftoverAfterC0Hard)} / ${wt.toGuaranteedR1Hard} pulls</strong></div>
+      <div class="p-wish-row"><span>Next 5★ (soft ~66 / hard 80)</span><strong class="mono">${wt.toNextSoft} / ${wt.toNextHard} pulls</strong></div>
+      <div class="p-wish-row"><span>Guaranteed R1 (soft / hard)</span><strong class="mono ${wt.canGuaranteeR1Solo ? 'text-mint' : 'text-gold'}">${wt.toGuaranteedR1Soft} / ${wt.toGuaranteedR1Hard} pulls</strong></div>
+      <div class="p-wish-row"><span>Leftover for R1 after C0</span><strong class="mono ${ct.leftoverAfterC0Hard >= wt.toGuaranteedR1Hard ? 'text-mint' : 'text-amber'}">${Math.max(0, ct.leftoverAfterC0Hard)} / ${wt.toGuaranteedR1Hard} pulls</strong></div>
     `;
 
-    const needBothSoft = ct.toGuaranteedC0Soft + wt.toGuaranteedR1Soft;
-    const needBothHard = ct.toGuaranteedC0Hard + wt.toGuaranteedR1Hard;
+    // Compact solid-ink verdict stamp + crisp 1-line numeral readout
     const verdictEl = backdrop.querySelector('#pw-combined-verdict');
-    if (wt.canGuaranteeBothHard) {
-      verdictEl.innerHTML = `<strong class="text-mint">C0 + R1 Guaranteed:</strong> Your ~${liquid} liquid pulls cover worst-case C0 (${ct.toGuaranteedC0Hard}) + R1 (${wt.toGuaranteedR1Hard}) with <strong>${liquid - needBothHard} pulls</strong> to spare.`;
-    } else if (wt.canReachBothSoft) {
-      verdictEl.innerHTML = `<strong class="text-gold">C0 + R1 Likely (Soft Pity):</strong> ~${liquid} liquid pulls cover soft-pity C0 + R1 (${needBothSoft}), and are <strong>${needBothHard - liquid} pulls</strong> shy of absolute worst-case (${needBothHard}).`;
-    } else if (ct.canGuaranteeC0) {
-      const rem = Math.max(0, ct.leftoverAfterC0Hard);
-      verdictEl.innerHTML = `<strong class="text-gold">C0 Guaranteed, R1 Partial:</strong> After guaranteeing C0 (${ct.toGuaranteedC0Hard} hard), you'll have <strong>${rem} liquid pulls</strong> left for Weapon Banner (need ${wt.toGuaranteedR1Soft} soft / ${wt.toGuaranteedR1Hard} hard).`;
+    let stampText = '';
+    let stampCls = 'is-mint';
+    let detailHtml = '';
+    if (gs.canGuaranteeHard) {
+      stampText = `${gs.label} SAFE`;
+      stampCls = 'is-mint';
+      detailHtml = `<span class="mono"><strong>${liquid}</strong> pulls vs. <strong>${gs.needHard}</strong> hard pity · <strong class="text-mint">+${gs.bufferHard} buffer</strong></span>`;
+    } else if (gs.canReachSoft) {
+      stampText = `${gs.label} SOFT PITY`;
+      stampCls = 'is-amber';
+      detailHtml = `<span class="mono"><strong>${liquid}</strong> pulls covers soft pity (<strong>${gs.needSoft}</strong>) · <strong>${gs.shortHard}</strong> shy of worst-case (${gs.needHard})</span>`;
+    } else if (draft.pullGoal === 'C0R1' && ct.canGuaranteeC0) {
+      stampText = 'C0 SAFE · R1 SHORT';
+      stampCls = 'is-amber';
+      detailHtml = `<span class="mono"><strong>${Math.max(0, ct.leftoverAfterC0Hard)}</strong> pulls left for R1 after C0 (need <strong>${wt.toGuaranteedR1Soft}</strong> soft / <strong>${wt.toGuaranteedR1Hard}</strong> hard)</span>`;
     } else {
-      verdictEl.innerHTML = `<strong class="text-coral">Focus Character First:</strong> You have ~${liquid} liquid pulls vs. ${ct.toGuaranteedC0Soft} soft / ${ct.toGuaranteedC0Hard} hard needed to guarantee C0 (Character and Weapon pity stay separate).`;
+      stampText = `${gs.label} SHORT`;
+      stampCls = 'is-coral';
+      detailHtml = `<span class="mono"><strong>${liquid}</strong> pulls vs. <strong>${gs.needSoft}</strong> soft / <strong>${gs.needHard}</strong> hard · <strong class="text-coral">${gs.shortSoft}</strong> short of soft</span>`;
     }
+    verdictEl.innerHTML = `<span class="p-wish-verdict-stamp mono ${stampCls}">${esc(stampText)}</span>${detailHtml}`;
   };
 
-  let isDirty = false;
   const close = () => {
     document.removeEventListener('keydown', onKey);
     backdrop.remove();
     triggerEl?.focus?.();
   };
+
   const onKey = (ev) => {
     if (ev.key === 'Escape') {
       ev.preventDefault();
+      if (isDirty && !ro && !escWarned) {
+        escWarned = true;
+        showToast('Unsaved changes — press Escape again or Cancel to discard.');
+        backdrop.querySelector('#pw-save-btn')?.focus?.();
+        return;
+      }
       close();
+      return;
+    }
+    if (ev.key === 'Tab' && modalEl) {
+      const focusables = [...modalEl.querySelectorAll('button:not([disabled]):not([hidden]), input:not([disabled]):not([hidden]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')].filter(
+        (el) => el.offsetParent !== null
+      );
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (ev.shiftKey && document.activeElement === first) {
+        ev.preventDefault();
+        last.focus();
+      } else if (!ev.shiftKey && document.activeElement === last) {
+        ev.preventDefault();
+        first.focus();
+      }
     }
   };
   document.addEventListener('keydown', onKey);
@@ -2625,12 +2768,37 @@ function openWishPlannerModal(todayContainer, account, patchCal, triggerEl) {
   });
   backdrop.querySelectorAll('[data-wish-close]').forEach((b) => b.addEventListener('click', close));
 
+  // Goal selector (works in read-only too for local what-if inspection)
+  backdrop.querySelectorAll('[data-pw-goal]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      draft.pullGoal = btn.dataset.pwGoal;
+      wepManuallyExpanded = false;
+      backdrop.querySelectorAll('[data-pw-goal]').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      if (!ro) markDirty();
+      computeLive();
+    });
+  });
+
+  backdrop.querySelector('#pw-wep-expand-btn')?.addEventListener('click', () => {
+    wepManuallyExpanded = true;
+    computeLive();
+  });
+
   const bindNum = (sel, key, min, max) => {
-    backdrop.querySelector(sel)?.addEventListener('input', (e) => {
+    const inp = backdrop.querySelector(sel);
+    if (!inp) return;
+    inp.addEventListener('input', (e) => {
       const n = Math.floor(Number(e.target.value) || 0);
       draft[key] = Math.min(max, Math.max(min, n));
-      isDirty = true;
+      markDirty();
       computeLive();
+    });
+    inp.addEventListener('blur', (e) => {
+      e.target.value = String(draft[key]);
     });
   };
   bindNum('#pw-primos', 'primogems', 0, 9999999);
@@ -2643,28 +2811,71 @@ function openWishPlannerModal(todayContainer, account, patchCal, triggerEl) {
 
   backdrop.querySelector('#pw-bp')?.addEventListener('change', (e) => {
     draft.hasBattlePass = Boolean(e.target.checked);
-    isDirty = true;
+    const bpInput = backdrop.querySelector('#pw-bplvl');
+    if (bpInput) bpInput.disabled = ro || !draft.hasBattlePass;
+    markDirty();
     computeLive();
   });
   backdrop.querySelectorAll('[data-pw-cg]').forEach((b) =>
     b.addEventListener('click', () => {
       draft.charGuaranteed = b.dataset.pwCg === '1';
-      isDirty = true;
-      backdrop.querySelectorAll('[data-pw-cg]').forEach((x) => x.classList.toggle('active', x === b));
+      markDirty();
+      backdrop.querySelectorAll('[data-pw-cg]').forEach((x) => {
+        const active = x === b;
+        x.classList.toggle('active', active);
+        x.setAttribute('aria-pressed', String(active));
+      });
       computeLive();
     })
   );
   backdrop.querySelectorAll('[data-pw-fp]').forEach((b) =>
     b.addEventListener('click', () => {
       draft.weaponFatePoints = Number(b.dataset.pwFp) || 0;
-      isDirty = true;
-      backdrop.querySelectorAll('[data-pw-fp]').forEach((x) => x.classList.toggle('active', x === b));
+      markDirty();
+      backdrop.querySelectorAll('[data-pw-fp]').forEach((x) => {
+        const active = x === b;
+        x.classList.toggle('active', active);
+        x.setAttribute('aria-pressed', String(active));
+      });
       computeLive();
     })
   );
 
-  backdrop.querySelector('#p-wish-form')?.addEventListener('submit', async (ev) => {
-    ev.preventDefault();
+  backdrop.querySelector('#pw-reset-btn')?.addEventListener('click', () => {
+    Object.assign(draft, initialDraft);
+    isDirty = false;
+    escWarned = false;
+    wepManuallyExpanded = false;
+    backdrop.querySelector('#pw-primos').value = String(draft.primogems);
+    backdrop.querySelector('#pw-fates').value = String(draft.intertwinedFates);
+    backdrop.querySelector('#pw-acquaint').value = String(draft.acquaintFates);
+    backdrop.querySelector('#pw-welkin').value = String(draft.welkinDaysLeft);
+    backdrop.querySelector('#pw-bplvl').value = String(draft.bpLevel);
+    backdrop.querySelector('#pw-bplvl').disabled = ro || !draft.hasBattlePass;
+    backdrop.querySelector('#pw-bp').checked = draft.hasBattlePass;
+    backdrop.querySelector('#pw-cp').value = String(draft.charPity);
+    backdrop.querySelector('#pw-wp').value = String(draft.weaponPity);
+    backdrop.querySelectorAll('[data-pw-goal]').forEach((b) => {
+      const active = b.dataset.pwGoal === draft.pullGoal;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    backdrop.querySelectorAll('[data-pw-cg]').forEach((x) => {
+      const active = (x.dataset.pwCg === '1') === draft.charGuaranteed;
+      x.classList.toggle('active', active);
+      x.setAttribute('aria-pressed', String(active));
+    });
+    backdrop.querySelectorAll('[data-pw-fp]').forEach((x) => {
+      const active = Number(x.dataset.pwFp) === draft.weaponFatePoints;
+      x.classList.toggle('active', active);
+      x.setAttribute('aria-pressed', String(active));
+    });
+    const resetBtn = backdrop.querySelector('#pw-reset-btn');
+    if (resetBtn) resetBtn.hidden = true;
+    computeLive();
+  });
+
+  const submitWishPlan = async () => {
     if (ro) return;
     const btn = backdrop.querySelector('#pw-save-btn');
     if (btn) {
@@ -2682,6 +2893,7 @@ function openWishPlannerModal(todayContainer, account, patchCal, triggerEl) {
       acquaintFates: draft.acquaintFates,
       wishGoal: {
         ...(account.wallet?.wishGoal || {}),
+        pullGoal: draft.pullGoal,
         hasWelkin: draft.welkinDaysLeft > 0,
         welkinDaysLeft: draft.welkinDaysLeft,
         hasBattlePass: draft.hasBattlePass,
@@ -2707,15 +2919,26 @@ function openWishPlannerModal(todayContainer, account, patchCal, triggerEl) {
         handleSessionExpired('Your session expired. Please sign in again.');
         return;
       }
-      showToast('Couldn’t save Wish Plan — check your connection and try again.', { isError: true });
+      showToast('Couldn’t save Wish Plan — check your connection.', {
+        isError: true,
+        actionLabel: 'Retry',
+        onAction: () => submitWishPlan()
+      });
       if (btn) {
         btn.disabled = false;
         btn.textContent = 'Save Wish Plan';
       }
     }
+  };
+
+  backdrop.querySelector('#p-wish-form')?.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    submitWishPlan();
   });
 
   computeLive();
+  const initialFocus = ro ? backdrop.querySelector('[data-wish-close]') : backdrop.querySelector('#pw-primos');
+  initialFocus?.focus?.();
 }
 
 function renderPrefarmView(container, account) {

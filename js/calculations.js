@@ -101,15 +101,16 @@ export const DEFAULT_WISH_GOAL = {
   label: '7.3 Phase 1 (The World She Loves)',
   targetDate: '2026-12-16',
   targetPulls: 180,
+  pullGoal: 'C0R1',
   charPity: 0,
   charGuaranteed: false,
   weaponPity: 0,
   weaponFatePoints: 0,
   includeWeapPity: false,
-  hasWelkin: true,
-  welkinDaysLeft: 30,
-  hasBattlePass: true,
-  bpLevel: 30
+  hasWelkin: false,
+  welkinDaysLeft: 0,
+  hasBattlePass: false,
+  bpLevel: 1
 };
 
 /**
@@ -131,7 +132,7 @@ export function calcWishGoalProjection(wallet = {}, wishGoalOverride = null, now
   const charGuaranteed = Boolean(goal.charGuaranteed);
   const weaponPity = Math.min(79, Math.max(0, Math.floor(Number(goal.weaponPity) || 0)));
   const weaponFatePoints = Math.min(1, Math.max(0, Math.floor(Number(goal.weaponFatePoints) || 0)));
-  const hasWelkin = goal.hasWelkin !== false;
+  const hasWelkin = Boolean(goal.hasWelkin);
   const rawWelkinDays = goal.welkinDaysLeft;
   const welkinDaysLeft =
     rawWelkinDays !== undefined && rawWelkinDays !== null && rawWelkinDays !== ''
@@ -139,14 +140,23 @@ export function calcWishGoalProjection(wallet = {}, wishGoalOverride = null, now
       : hasWelkin
         ? 30
         : 0;
-  const hasBattlePass = goal.hasBattlePass !== false;
+  const hasBattlePass = Boolean(goal.hasBattlePass);
   const bpLevel = Math.min(50, Math.max(1, Math.floor(Number(goal.bpLevel) || 1)));
   const label = String(goal.label || DEFAULT_WISH_GOAL.label);
+  const validGoals = new Set(['C0', 'C0R1', 'C2R1', 'R1']);
+  const pullGoal = validGoals.has(goal.pullGoal) ? goal.pullGoal : 'C0R1';
 
   const targetMs = new Date(`${targetDate}T00:00:00`).getTime();
-  const daysRemaining = Number.isFinite(targetMs)
-    ? Math.max(0, Math.ceil((targetMs - nowMs) / 86400000))
-    : 0;
+  const explicitDays =
+    goal.daysRemaining !== undefined && goal.daysRemaining !== null && Number.isFinite(Number(goal.daysRemaining))
+      ? Math.max(0, Math.floor(Number(goal.daysRemaining)))
+      : null;
+  const daysRemaining =
+    explicitDays !== null
+      ? explicitDays
+      : Number.isFinite(targetMs)
+        ? Math.max(0, Math.ceil((targetMs - nowMs) / 86400000))
+        : 0;
 
   const purse = calcCoinPurse(wallet);
   const currentPulls = purse.limitedPulls;
@@ -203,12 +213,39 @@ export function calcWishGoalProjection(wallet = {}, wishGoalOverride = null, now
     canReachBothSoft: projectedLiquidPulls >= charToC0Soft + wepToR1Soft
   };
 
+  const goalMap = {
+    C0: { label: 'C0', usesWeapon: false, needSoft: charToC0Soft, needHard: charToC0Hard },
+    C0R1: { label: 'C0 + R1', usesWeapon: true, needSoft: charToC0Soft + wepToR1Soft, needHard: charToC0Hard + wepToR1Hard },
+    C2R1: {
+      label: 'C2 + R1',
+      usesWeapon: true,
+      needSoft: charToC0Soft + 308 + wepToR1Soft,
+      needHard: charToC0Hard + 360 + wepToR1Hard
+    },
+    R1: { label: 'R1', usesWeapon: true, needSoft: wepToR1Soft, needHard: wepToR1Hard }
+  };
+  const activeGoal = goalMap[pullGoal];
+  const goalSummary = {
+    id: pullGoal,
+    label: activeGoal.label,
+    usesWeapon: activeGoal.usesWeapon,
+    needSoft: activeGoal.needSoft,
+    needHard: activeGoal.needHard,
+    canGuaranteeHard: projectedLiquidPulls >= activeGoal.needHard,
+    canReachSoft: projectedLiquidPulls >= activeGoal.needSoft,
+    bufferHard: projectedLiquidPulls - activeGoal.needHard,
+    shortSoft: Math.max(0, activeGoal.needSoft - projectedLiquidPulls),
+    shortHard: Math.max(0, activeGoal.needHard - projectedLiquidPulls)
+  };
+
   const deficitPulls = Math.max(0, targetPulls - projectedLiquidPulls);
 
   return {
     label,
     targetDate,
     targetPulls,
+    pullGoal,
+    goalSummary,
     charPity,
     charGuaranteed,
     weaponPity,
