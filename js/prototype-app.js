@@ -125,6 +125,8 @@ const state = {
   activeTab: 'hud',
   serverId: 'NA',
   focusedTargetId: null,
+  hudDomainCycle: null,
+  hudShowAllBottlenecks: false,
   prefarmExpandedId: null,
   prefarmDomainScope: 'queue',
   rosterSearch: '',
@@ -1396,7 +1398,13 @@ function updateChrome() {
   const syncDot = document.getElementById('proto-sync-dot');
   const syncLabel = document.getElementById('proto-sync-label');
   const offline = isOfflineMode();
-  if (syncDot) syncDot.classList.toggle('is-offline', offline);
+  if (syncDot) {
+    const syncText = offline ? 'Local Preview (Offline)' : 'Apps Script Synced';
+    syncDot.classList.toggle('is-offline', offline);
+    syncDot.setAttribute('role', 'status');
+    syncDot.setAttribute('aria-label', syncText);
+    syncDot.title = syncText;
+  }
   if (syncLabel) syncLabel.textContent = offline ? 'Local Preview' : 'Apps Script Sync';
 
   const roPill = document.getElementById('proto-readonly-pill');
@@ -1510,40 +1518,68 @@ function renderTodayView(container, account) {
     if (!state.focusedTargetId) return item.deficit > 0;
     return (item.alloc?.targets || []).some((c) => c.characterKey === state.focusedTargetId || c.targetId === state.focusedTargetId);
   });
-  const topBottlenecks = activeItems.filter((i) => i.deficit > 0).slice(0, 8);
+  const allBottlenecks = activeItems.filter((i) => i.deficit > 0).slice(0, 12);
+  const topBottlenecks = state.hudShowAllBottlenecks ? allBottlenecks : allBottlenecks.slice(0, 4);
+  const hiddenBottleneckCount = Math.max(0, allBottlenecks.length - 4);
 
-  const domainsToday = getDomainScheduleForDay(scheduleDay) || [];
-  const enrichedDomains = domainsToday
-    .map((dom) => {
-      const rewardNorms = new Set((dom.rewards || []).map((r) => normalizeAssetKey(r.key)));
-      const rewardNames = new Set((dom.rewards || []).map((r) => r.name));
-      const matches = [];
-      for (const t of queue) {
-        if (dom.domainType === 'Talent' && t.characterKey) {
-          const cm = getCharacterMeta(t.characterKey);
-          if (rewardNorms.has(cm.domainMatKey) || rewardNames.has(cm.talentBook)) {
-            matches.push({ badge: t.tierLabel, name: cm.name, characterKey: t.characterKey });
-          }
-        } else if (dom.domainType === 'Weapon' && t.weaponKey) {
-          const wm = getWeaponMeta(t.weaponKey);
-          if (rewardNorms.has(wm.domainMatKey)) {
-            matches.push({ badge: t.tierLabel, name: wm.name, characterKey: t.characterKey || '' });
+  const DOMAIN_CYCLES = [
+    { day: 'Monday', label: 'Mon/Thu', days: ['Monday', 'Thursday'] },
+    { day: 'Tuesday', label: 'Tue/Fri', days: ['Tuesday', 'Friday'] },
+    { day: 'Wednesday', label: 'Wed/Sat', days: ['Wednesday', 'Saturday'] },
+    { day: 'Sunday', label: 'Sun · All', days: ['Sunday'] }
+  ];
+  const todayCycleDay =
+    patchCal.isAllDomainsOpenSurge || scheduleDay === 'Sunday'
+      ? 'Sunday'
+      : DOMAIN_CYCLES.find((c) => c.days.includes(todayName))?.day || 'Monday';
+  const selectedCycleDay = state.hudDomainCycle || todayCycleDay;
+  const isPreviewingOtherCycle = selectedCycleDay !== todayCycleDay;
+  const focusedTargetMeta = state.focusedTargetId ? getCharacterMeta(state.focusedTargetId) : null;
+
+  const enrichDomainsForDay = (dayKey) => {
+    const rawDomains = getDomainScheduleForDay(dayKey) || [];
+    return rawDomains
+      .map((dom) => {
+        const rewardNorms = new Set((dom.rewards || []).map((r) => normalizeAssetKey(r.key)));
+        const rewardNames = new Set((dom.rewards || []).map((r) => r.name));
+        const matches = [];
+        for (const t of queue) {
+          if (dom.domainType === 'Talent' && t.characterKey) {
+            const cm = getCharacterMeta(t.characterKey);
+            if (rewardNorms.has(cm.domainMatKey) || rewardNames.has(cm.talentBook)) {
+              matches.push({ badge: t.tierLabel, name: cm.name, characterKey: t.characterKey });
+            }
+          } else if (dom.domainType === 'Weapon' && t.weaponKey) {
+            const wm = getWeaponMeta(t.weaponKey);
+            if (rewardNorms.has(wm.domainMatKey)) {
+              matches.push({ badge: t.tierLabel, name: wm.name, characterKey: t.characterKey || '' });
+            }
           }
         }
-      }
-      return { ...dom, matches };
-    })
-    .filter((dom) => !state.focusedTargetId || dom.matches.some((m) => m.characterKey === state.focusedTargetId))
-    .sort((a, b) => b.matches.length - a.matches.length);
+        return { ...dom, matches };
+      })
+      .filter((dom) => !state.focusedTargetId || dom.matches.some((m) => m.characterKey === state.focusedTargetId))
+      .sort((a, b) => b.matches.length - a.matches.length);
+  };
+
+  const todayDomains = enrichDomainsForDay(scheduleDay);
+  const enrichedDomains = isPreviewingOtherCycle ? enrichDomainsForDay(selectedCycleDay) : todayDomains;
 
   const dailyList = account.checklist?.daily || [];
   const weeklyList = account.checklist?.weekly || [];
-  const dailyOpen = dailyList.filter((c) => !c.done).length;
-  const weeklyOpen = weeklyList.filter((c) => !c.done).length;
+  const dailyOpenItems = dailyList.filter((c) => !c.done);
+  const weeklyOpenItems = weeklyList.filter((c) => !c.done);
+  const completedRemItems = [
+    ...dailyList.filter((c) => c.done).map((c) => ({ ...c, group: 'daily' })),
+    ...weeklyList.filter((c) => c.done).map((c) => ({ ...c, group: 'weekly' }))
+  ];
+  const dailyOpen = dailyOpenItems.length;
+  const weeklyOpen = weeklyOpenItems.length;
   const totalRem = dailyList.length + weeklyList.length;
   const doneRem = totalRem - (dailyOpen + weeklyOpen);
   const remPct = totalRem > 0 ? Math.round((doneRem / totalRem) * 100) : 100;
-  const topDomain = enrichedDomains.find((d) => d.matches.length > 0);
+  const topDomain = todayDomains.find((d) => d.matches.length > 0);
+  const otherTodayQueuedCount = Math.max(0, todayDomains.filter((d) => d.matches.length > 0).length - (topDomain ? 1 : 0));
   const moraBadgeCls =
     moraStrategy.statusTone === 'coral' ? 'p-badge-coral' : moraStrategy.statusTone === 'gold' ? 'p-badge-amber' : 'p-badge-mint';
   const pivotBadgeCls = twoPass.pivotTone === 'mint' ? 'p-badge-mint' : 'p-badge-amber';
@@ -1703,6 +1739,7 @@ function renderTodayView(container, account) {
         <div class="p-res-meta">
           <div class="p-res-head-inline">
             <span class="p-res-label">Spare Hero's Wit</span>
+            <button type="button" class="p-inline-edit-btn" data-p-goto-vault>Vault ›</button>
           </div>
           <span class="p-res-value mono ${spares.isWitsBroke ? 'text-coral' : 'text-mint'}">${spares.spareWits >= 0 ? `+${Math.round(spares.spareWits)}` : Math.round(spares.spareWits)} Eq.</span>
           <span class="p-res-sub mono">${wits.effectiveTotal.toLocaleString()} total (${wits.wits4} 4★)</span>
@@ -1743,7 +1780,7 @@ function renderTodayView(container, account) {
                  topDomain
                    ? `<div class="p-strategy-head">
                         <div>
-                          <span class="p-filter-lbl mono">BEST DOMAIN TODAY</span>
+                          <span class="p-filter-lbl mono">TODAY'S FARMING SCHEDULE</span>
                           <strong class="p-spotlight-title" style="display:block;">${esc(topDomain.name)}</strong>
                         </div>
                         <div class="p-tag-inline">${topDomain.matches.map((m) => `<span class="p-badge p-badge-mint mono">${esc(m.badge)} ${esc(m.name)}</span>`).join('')}</div>
@@ -1753,14 +1790,20 @@ function renderTodayView(container, account) {
                           (r) =>
                             `<span class="p-dom-reward-chip">${renderAssetIcon('materials', r.key, r.name, 'icon-xs')}<span>${esc(r.name)}</span></span>`
                         )
-                        .join('')}</div>`
+                        .join('')}</div>
+                      ${
+                        otherTodayQueuedCount > 0
+                          ? `<div class="p-dom-extra-hint mono">+${otherTodayQueuedCount} more queued domain${otherTodayQueuedCount === 1 ? '' : 's'} in Domain Schedule below</div>`
+                          : ''
+                      }`
                    : `<div class="p-strategy-head">
                         <div>
-                          <span class="p-filter-lbl mono">DOMAIN SCHEDULE · ${esc(todayName).toUpperCase()}</span>
-                          <strong class="p-spotlight-title" style="display:block;">Off-Day for Queued Books</strong>
+                          <span class="p-filter-lbl mono">TODAY'S FARMING SCHEDULE · ${esc(todayName).toUpperCase()}</span>
+                          <strong class="p-spotlight-title" style="display:block;">No Queued Domains Today</strong>
                         </div>
-                        <span class="p-badge mono">Boss · Ley Line · Artifacts</span>
-                      </div>`
+                        <span class="p-badge mono">Boss · Ley Lines · Artifacts</span>
+                      </div>
+                      <div class="p-dom-extra-hint">Good window for World Bosses, Blossom of Wealth, or Artifact runs.</div>`
                }
                <div class="p-mora-plan-row">
                  <span class="p-stamp mono">MORA PLAN</span>
@@ -1777,11 +1820,23 @@ function renderTodayView(container, account) {
           <div class="p-panel-head" style="flex-wrap:wrap;gap:10px;">
             <h2 class="p-panel-title">Build Queue &amp; Missing Materials</h2>
             <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-              ${state.focusedTargetId ? '<button type="button" class="p-btn p-btn-ghost p-btn-xs" data-p-clear-focus>All Targets</button>' : ''}
+              ${
+                state.focusedTargetId
+                  ? `<button type="button" class="p-btn p-btn-ghost p-btn-xs mono" data-p-clear-focus>Filtered: ${esc(focusedTargetMeta?.name || state.focusedTargetId)} ×</button>`
+                  : ''
+              }
               ${renderArchiveFreshnessStampHtml(account, readOnly)}
             </div>
           </div>
 
+          ${
+            targetsWithTel.length
+              ? `<div class="p-dual-key mono" aria-hidden="true">
+                   <span><i class="is-gold"></i>Lv.80 Ready</span>
+                   <span><i class="is-mint"></i>Full Max</span>
+                 </div>`
+              : ''
+          }
           <div class="p-target-grid">
             ${targetsWithTel
               .map((t) => {
@@ -1803,7 +1858,7 @@ function renderTodayView(container, account) {
                             t.readiness >= 100 ? 'Max Ready' : funcPct >= 100 ? `Lv.80 ✓ · ${t.readiness}%` : `Lv.80 ${funcPct}% · Max ${t.readiness}%`
                           }</span>
                         </div>
-                        <div class="p-bar p-bar-dual" title="Lv.80 Ready (${esc(t.ms?.funcLabel || 'Lv.80')}): ${funcPct}% · Full Max: ${t.readiness}%">
+                        <div class="p-bar p-bar-dual" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${funcPct}" aria-label="${esc(cm.name)}: Lv.80 Ready ${funcPct}%, Full Max ${t.readiness}%" title="Lv.80 Ready (${esc(t.ms?.funcLabel || 'Lv.80')}): ${funcPct}% · Full Max: ${t.readiness}%">
                           <span class="p-bar-func" style="width:${funcPct}%;"></span>
                           <span class="p-bar-max" style="width:${t.readiness}%;"></span>
                         </div>
@@ -1835,12 +1890,21 @@ function renderTodayView(container, account) {
                           </div>
                           <div style="display:flex;align-items:center;gap:10px;">
                             <div class="p-bar"><span style="width:${pct}%"></span></div>
-                            <span class="mono text-coral" style="font-size:12.5px;min-width:48px;text-align:right;">-${item.deficit.toLocaleString()}</span>
+                            <span class="mono text-coral p-mat-deficit">-${item.deficit.toLocaleString()}</span>
                           </div>
                         </button>`;
                     })
                     .join('')
-                : '<div class="muted" style="font-size:13px;">All tracked materials for this selection are satisfied.</div>'
+                : '<div class="muted p-empty-note">All tracked materials for this selection are satisfied.</div>'
+            }
+            ${
+              hiddenBottleneckCount > 0
+                ? `<button type="button" class="p-mat-more-btn mono" data-p-toggle-bottlenecks>${
+                    state.hudShowAllBottlenecks
+                      ? 'Show top 4 bottlenecks ▴'
+                      : `Show ${hiddenBottleneckCount} more material${hiddenBottleneckCount === 1 ? '' : 's'} ▾`
+                  }</button>`
+                : ''
             }
           </div>
         </section>
@@ -1854,51 +1918,96 @@ function renderTodayView(container, account) {
           </div>
           <div class="p-bar p-rem-progress" aria-hidden="true"><span style="width:${remPct}%"></span></div>
           <div class="p-list" style="gap:14px;">
-            <div class="p-reminder-group">
-              <div class="p-row-sub">Daily</div>
-              <div class="p-reminder-chips">
-                ${[...dailyList].sort((a, b) => Number(a.done) - Number(b.done))
-                  .map(
-                    (c) => `
-                    <button type="button" class="p-rem-chip ${c.done ? 'is-done' : ''}" data-p-check="daily" data-p-cid="${esc(c.id)}" ${disabled} aria-pressed="${Boolean(c.done)}">
-                      <span class="p-rem-dot" aria-hidden="true"></span>
-                      <span>${esc(c.label)}</span>
-                    </button>`
-                  )
-                  .join('')}
-              </div>
-            </div>
-            <div class="p-reminder-group">
-              <div class="p-row-sub">Weekly &amp; Endgame</div>
-              <div class="p-reminder-chips">
-                ${[...weeklyList].sort((a, b) => Number(a.done) - Number(b.done))
-                  .map(
-                    (c) => `
-                    <button type="button" class="p-rem-chip ${c.done ? 'is-done' : ''}" data-p-check="weekly" data-p-cid="${esc(c.id)}" ${disabled} aria-pressed="${Boolean(c.done)}">
-                      <span class="p-rem-dot" aria-hidden="true"></span>
-                      <span>${esc(c.label)}</span>
-                    </button>`
-                  )
-                  .join('')}
-              </div>
-            </div>
+            ${
+              dailyOpenItems.length
+                ? `<div class="p-reminder-group">
+                     <div class="p-row-sub">Daily</div>
+                     <div class="p-reminder-chips">
+                       ${dailyOpenItems
+                         .map(
+                           (c) => `
+                           <button type="button" class="p-rem-chip" data-p-check="daily" data-p-cid="${esc(c.id)}" ${disabled} aria-pressed="false">
+                             <span class="p-rem-dot" aria-hidden="true"></span>
+                             <span>${esc(c.label)}</span>
+                           </button>`
+                         )
+                         .join('')}
+                     </div>
+                   </div>`
+                : ''
+            }
+            ${
+              weeklyOpenItems.length
+                ? `<div class="p-reminder-group">
+                     <div class="p-row-sub">Weekly &amp; Endgame</div>
+                     <div class="p-reminder-chips">
+                       ${weeklyOpenItems
+                         .map(
+                           (c) => `
+                           <button type="button" class="p-rem-chip" data-p-check="weekly" data-p-cid="${esc(c.id)}" ${disabled} aria-pressed="false">
+                             <span class="p-rem-dot" aria-hidden="true"></span>
+                             <span>${esc(c.label)}</span>
+                           </button>`
+                         )
+                         .join('')}
+                     </div>
+                   </div>`
+                : ''
+            }
+            ${
+              !dailyOpenItems.length && !weeklyOpenItems.length
+                ? '<div class="muted p-empty-note">All daily &amp; weekly reminders are caught up.</div>'
+                : ''
+            }
+            ${
+              completedRemItems.length
+                ? `<details class="p-rem-done-collapse">
+                     <summary class="p-dom-toggle mono">Completed (${completedRemItems.length}) ▾</summary>
+                     <div class="p-reminder-chips p-rem-done-body">
+                       ${completedRemItems
+                         .map(
+                           (c) => `
+                           <button type="button" class="p-rem-chip is-done" data-p-check="${esc(c.group)}" data-p-cid="${esc(c.id)}" ${disabled} aria-pressed="true">
+                             <span class="p-rem-dot" aria-hidden="true"></span>
+                             <span>${esc(c.label)}</span>
+                           </button>`
+                         )
+                         .join('')}
+                     </div>
+                   </details>`
+                : ''
+            }
           </div>
         </section>
       </div>
 
       <section class="p-panel">
-        <div class="p-panel-head">
-          <h2 class="p-panel-title">Open Domains · ${esc(patchCal.shortDate)}</h2>
-          <span class="p-badge mono ${patchCal.isAllDomainsOpenSurge ? 'p-badge-mint' : ''}">${
-            patchCal.isAllDomainsOpenSurge
-              ? `All Domains Open (${patchCal.surgeDaysRemaining}d)`
-              : `${enrichedDomains.filter((d) => d.matches.length).length} Priority`
-          }</span>
+        <div class="p-panel-head" style="flex-wrap:wrap;gap:10px;">
+          <h2 class="p-panel-title">Domain Schedule</h2>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            ${
+              state.focusedTargetId
+                ? `<button type="button" class="p-btn p-btn-ghost p-btn-xs mono" data-p-clear-focus>Filtered: ${esc(focusedTargetMeta?.name || state.focusedTargetId)} ×</button>`
+                : ''
+            }
+            <span class="p-badge mono ${!isPreviewingOtherCycle && patchCal.isAllDomainsOpenSurge ? 'p-badge-mint' : ''}">${
+              isPreviewingOtherCycle
+                ? `Preview · ${esc(DOMAIN_CYCLES.find((c) => c.day === selectedCycleDay)?.label || selectedCycleDay)}`
+                : `${enrichedDomains.filter((d) => d.matches.length).length} Queued Today`
+            }</span>
+          </div>
+        </div>
+        <div class="p-cycle-tabs" role="tablist" aria-label="Domain Rotation Cycle">
+          ${DOMAIN_CYCLES.map((cyc) => {
+            const isActive = selectedCycleDay === cyc.day;
+            const isToday = todayCycleDay === cyc.day;
+            return `<button type="button" role="tab" aria-selected="${isActive}" class="p-cycle-tab mono ${isActive ? 'is-active' : ''} ${isToday ? 'is-today' : ''}" data-p-cycle="${esc(cyc.day)}">${esc(cyc.label)}${isToday ? ' · Today' : ''}</button>`;
+          }).join('')}
         </div>
         <div class="p-mat-list">
           ${(() => {
             if (!enrichedDomains.length) {
-              return '<div class="muted" style="font-size:13px;padding:10px 0;">No open domains match the focused target today.</div>';
+              return `<div class="muted p-empty-note">No domains match the focused target on ${esc(DOMAIN_CYCLES.find((c) => c.day === selectedCycleDay)?.label || selectedCycleDay)}.</div>`;
             }
             const renderDomRow = (dom) => `
               <div class="p-row p-dom-row ${dom.matches.length ? 'is-priority-dom' : ''}">
@@ -1920,16 +2029,33 @@ function renderTodayView(container, account) {
                 </div>
                 <span class="p-badge">${esc(dom.domainType)}</span>
               </div>`;
-            const priorityDoms = enrichedDomains.filter((d) => d.matches.length > 0);
+            const allPriorityDoms = enrichedDomains.filter((d) => d.matches.length > 0);
+            const dedupedPriorityDoms =
+              !isPreviewingOtherCycle && topDomain
+                ? allPriorityDoms.filter((d) => d.name !== topDomain.name)
+                : allPriorityDoms;
             const otherDoms = enrichedDomains.filter((d) => d.matches.length === 0);
-            if (!priorityDoms.length) {
-              return otherDoms.map(renderDomRow).join('');
+            const spotlightNote =
+              !isPreviewingOtherCycle && topDomain && dedupedPriorityDoms.length === 0
+                ? `<div class="p-dom-spotlight-note">Your top queued domain (<strong>${esc(topDomain.name)}</strong>) is highlighted in Today's Farming Schedule above.</div>`
+                : '';
+            if (!allPriorityDoms.length) {
+              return (
+                `<div class="p-dom-spotlight-note">No queued Talent or Weapon domains on ${esc(DOMAIN_CYCLES.find((c) => c.day === selectedCycleDay)?.label || selectedCycleDay)}.</div>` +
+                (otherDoms.length
+                  ? `<details class="p-dom-collapse">
+                       <summary class="p-dom-toggle mono">Show ${otherDoms.length} open domain${otherDoms.length === 1 ? '' : 's'} ▾</summary>
+                       <div class="p-dom-collapse-body">${otherDoms.map(renderDomRow).join('')}</div>
+                     </details>`
+                  : '')
+              );
             }
             return (
-              priorityDoms.map(renderDomRow).join('') +
+              spotlightNote +
+              dedupedPriorityDoms.map(renderDomRow).join('') +
               (otherDoms.length
                 ? `<details class="p-dom-collapse">
-                     <summary class="p-dom-toggle mono">Show all ${otherDoms.length} other open domain${otherDoms.length === 1 ? '' : 's'} ▾</summary>
+                     <summary class="p-dom-toggle mono">Other open domains (${otherDoms.length}) ▾</summary>
                      <div class="p-dom-collapse-body">${otherDoms.map(renderDomRow).join('')}</div>
                    </details>`
                 : '')
@@ -1947,9 +2073,22 @@ function renderTodayView(container, account) {
       renderTodayView(container, account);
     });
   });
-  container.querySelector('[data-p-clear-focus]')?.addEventListener('click', () => {
-    state.focusedTargetId = null;
+  container.querySelectorAll('[data-p-clear-focus]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.focusedTargetId = null;
+      renderTodayView(container, account);
+    });
+  });
+  container.querySelector('[data-p-toggle-bottlenecks]')?.addEventListener('click', () => {
+    state.hudShowAllBottlenecks = !state.hudShowAllBottlenecks;
     renderTodayView(container, account);
+  });
+  container.querySelectorAll('[data-p-cycle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextDay = btn.dataset.pCycle;
+      state.hudDomainCycle = nextDay === todayCycleDay ? null : nextDay;
+      renderTodayView(container, account);
+    });
   });
 
   document.getElementById('p-open-wish-planner')?.addEventListener('click', (ev) => {
@@ -2187,6 +2326,11 @@ function renderTodayView(container, account) {
   }
   container.querySelector('[data-p-goto-prefarm]')?.addEventListener('click', () => {
     setActiveTab('prefarm');
+  });
+  container.querySelector('[data-p-goto-vault]')?.addEventListener('click', () => {
+    state.vaultCategory = 'All';
+    state.vaultSearch = "Hero's Wit";
+    setActiveTab('vault');
   });
   container.querySelectorAll('[data-p-open-import]').forEach((btn) => {
     btn.addEventListener('click', () => document.getElementById('proto-open-import')?.click());
@@ -7097,9 +7241,18 @@ function setupQuickJump() {
   if (!input || !menu) return;
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === '/' && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+    const inField = document.activeElement?.tagName === 'INPUT' || document.activeElement?.tagName === 'TEXTAREA' || document.activeElement?.tagName === 'SELECT';
+    if (e.key === '/' && !inField) {
       e.preventDefault();
       input.focus();
+      return;
+    }
+    if (e.key === 'Escape' && !inField && state.activeTab === 'hud' && state.focusedTargetId) {
+      const openModal = document.querySelector('.p-modal-backdrop:not([hidden])');
+      if (!openModal && menu.hidden) {
+        state.focusedTargetId = null;
+        renderActiveView();
+      }
     }
   });
 
