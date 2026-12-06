@@ -231,7 +231,7 @@ async function main() {
     fetchJson(`https://api.lunaris.moe/data/${encodeURIComponent(lunarisVer)}/weaponlist.json`),
     fetchJson(`https://api.lunaris.moe/data/${encodeURIComponent(lunarisVer)}/materiallist.json`),
     fetchJson(`https://api.lunaris.moe/data/${encodeURIComponent(lunarisVer)}/monsterlist.json`),
-    fetchJson(`https://api.lunaris.moe/data/${encodeURIComponent(lunarisVer)}/reliquarylist.json`)
+    fetchJson(`https://api.lunaris.moe/data/${encodeURIComponent(lunarisVer)}/artifactlist.json`)
   ]);
 
   const yattaMonsterIds = new Set(
@@ -396,13 +396,27 @@ async function main() {
     for (const [setId, item] of Object.entries(lRelRes.value)) {
       const name = item?.enName || item?.name;
       const norm = normalizeAssetKey(name);
-      if (!norm || slim.artifacts[norm] || !item?.icon) continue;
-      slim.artifacts[norm] = {
+      const iconName = item?.setIcon || item?.icon || (setId ? `UI_RelicIcon_${setId}_4` : '');
+      if (!norm || slim.artifacts[norm] || !iconName) continue;
+      const entry = {
         setId: String(setId),
         name,
-        icon: item.icon,
+        icon: iconName,
+        unreleased: true,
         source: 'lunaris'
       };
+      try {
+        await sleep(100);
+        const detail = await fetchJson(
+          `https://api.lunaris.moe/data/${encodeURIComponent(lunarisVer)}/en/artifact/${encodeURIComponent(setId)}.json`
+        );
+        const sb = detail?.info?.setBonuses;
+        if (sb?.['2pc']?.description) entry.bonus2pc = sb['2pc'].description;
+        if (sb?.['4pc']?.description) entry.bonus4pc = sb['4pc'].description;
+      } catch {
+        // Ignore individual artifact hydration failures
+      }
+      slim.artifacts[norm] = entry;
     }
   }
 

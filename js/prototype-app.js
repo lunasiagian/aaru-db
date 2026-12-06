@@ -1579,7 +1579,40 @@ function renderTodayView(container, account) {
   const doneRem = totalRem - (dailyOpen + weeklyOpen);
   const remPct = totalRem > 0 ? Math.round((doneRem / totalRem) * 100) : 100;
   const topDomain = todayDomains.find((d) => d.matches.length > 0);
-  const otherTodayQueuedCount = Math.max(0, todayDomains.filter((d) => d.matches.length > 0).length - (topDomain ? 1 : 0));
+  const guaranteedResin = poolItems
+    .filter((i) => i.kind !== 'weeklyBoss' && i.kind !== 'mora' && i.kind !== 'exp' && !i.bossUnreleased)
+    .reduce((sum, i) => sum + (Number(i.farmingCost?.resin) || 0), 0);
+  const guaranteedMatDays = +(guaranteedResin / 180).toFixed(1);
+  const daysToPatch = Math.max(0, Number(patchCal.daysToNextPhase) || 0);
+  const resinSlackDays = +(daysToPatch - guaranteedMatDays).toFixed(1);
+  const resinSlackTone =
+    guaranteedMatDays <= 0 || resinSlackDays >= 1
+      ? 'p-badge-mint'
+      : resinSlackDays >= 0
+        ? 'p-badge-amber'
+        : 'p-badge-coral';
+  const resinSlackBadge =
+    guaranteedMatDays <= 0
+      ? 'Mats Covered'
+      : resinSlackDays >= 1
+        ? `+${resinSlackDays}d Flex`
+        : resinSlackDays >= 0
+          ? 'On Pace'
+          : `${Math.abs(resinSlackDays)}d Tight`;
+  const resinSlackLine =
+    guaranteedMatDays <= 0
+      ? `All farmable books, weapon mats & bosses are covered — free to run Artifacts or bank for ${patchCal.nextLabel}.`
+      : resinSlackDays >= 1
+        ? `Guaranteed mats need ~${guaranteedMatDays}d of ${daysToPatch}d before ${patchCal.nextLabel} (~${resinSlackDays} flex days for Artifacts or contingency weapons).`
+        : resinSlackDays >= 0
+          ? `Guaranteed mats need ~${guaranteedMatDays}d of ${daysToPatch}d left — stay on Books/Bosses and hold Artifact Resin.`
+          : `Guaranteed mats need ~${guaranteedMatDays}d vs. ${daysToPatch}d left — finish #1 Lv.80 Ready first and hold Fragile Resin.`;
+  const launchPrepLine =
+    daysToPatch <= 2
+      ? `Launch Eve: Bank 5 Condensed Resin (200) + hold Original Resin before maintenance → enter ${patchCal.nextLabel} with ~360–400 Day-1 Resin.`
+      : daysToPatch <= 14
+        ? `7.3 Prep (${daysToPatch}d to ${patchCal.nextPhaseDateShort}): New sets (Epochal Advent · Empyrean Sojourn) & new Boss drop Day 1 — save Fragile Resin.`
+        : '';
   const moraBadgeCls =
     moraStrategy.statusTone === 'coral' ? 'p-badge-coral' : moraStrategy.statusTone === 'gold' ? 'p-badge-amber' : 'p-badge-mint';
   const pivotBadgeCls = twoPass.pivotTone === 'mint' ? 'p-badge-mint' : 'p-badge-amber';
@@ -1759,7 +1792,7 @@ function renderTodayView(container, account) {
     </section>
 
     ${
-      twoPass.pivotHeadline || topDomain || moraStrategy.recommendation
+      twoPass.pivotHeadline || moraStrategy.recommendation || queue.length
         ? `<section class="p-strategy-strip" aria-label="Resin &amp; Build Order">
              <div class="p-strategy-cell">
                <div class="p-strategy-head">
@@ -1776,35 +1809,21 @@ function renderTodayView(container, account) {
                </ul>
              </div>
              <div class="p-strategy-cell p-strategy-domain-cell">
-               ${
-                 topDomain
-                   ? `<div class="p-strategy-head">
-                        <div>
-                          <span class="p-filter-lbl mono">TODAY'S FARMING SCHEDULE</span>
-                          <strong class="p-spotlight-title" style="display:block;">${esc(topDomain.name)}</strong>
-                        </div>
-                        <div class="p-tag-inline">${topDomain.matches.map((m) => `<span class="p-badge p-badge-mint mono">${esc(m.badge)} ${esc(m.name)}</span>`).join('')}</div>
-                      </div>
-                      <div class="p-dom-rewards">${(topDomain.rewards || [])
-                        .map(
-                          (r) =>
-                            `<span class="p-dom-reward-chip">${renderAssetIcon('materials', r.key, r.name, 'icon-xs')}<span>${esc(r.name)}</span></span>`
-                        )
-                        .join('')}</div>
-                      ${
-                        otherTodayQueuedCount > 0
-                          ? `<div class="p-dom-extra-hint mono">+${otherTodayQueuedCount} more queued domain${otherTodayQueuedCount === 1 ? '' : 's'} in Domain Schedule below</div>`
-                          : ''
-                      }`
-                   : `<div class="p-strategy-head">
-                        <div>
-                          <span class="p-filter-lbl mono">TODAY'S FARMING SCHEDULE · ${esc(todayName).toUpperCase()}</span>
-                          <strong class="p-spotlight-title" style="display:block;">No Queued Domains Today</strong>
-                        </div>
-                        <span class="p-badge mono">Boss · Ley Lines · Artifacts</span>
-                      </div>
-                      <div class="p-dom-extra-hint">Good window for World Bosses, Blossom of Wealth, or Artifact runs.</div>`
-               }
+               <div class="p-strategy-head">
+                 <div>
+                   <span class="p-filter-lbl mono">RESIN SLACK · ${esc(patchCal.nextLabel).toUpperCase()}</span>
+                   <strong class="p-spotlight-title" style="display:block;">${
+                     guaranteedMatDays <= 0
+                       ? 'Guaranteed Mats Ready'
+                       : `~${guaranteedMatDays}d Needed · ${daysToPatch}d Left`
+                   }</strong>
+                 </div>
+                 <span class="p-badge mono ${resinSlackTone}">${esc(resinSlackBadge)}</span>
+               </div>
+               <ul class="p-strategy-bullets">
+                 <li>${esc(resinSlackLine)}</li>
+                 ${launchPrepLine ? `<li class="${daysToPatch <= 2 ? 'is-warn' : ''}">${esc(launchPrepLine)}</li>` : ''}
+               </ul>
                <div class="p-mora-plan-row">
                  <span class="p-stamp mono">MORA PLAN</span>
                  <span class="p-mora-note">${esc(moraStrategy.recommendation)}</span>
@@ -1983,7 +2002,7 @@ function renderTodayView(container, account) {
 
       <section class="p-panel">
         <div class="p-panel-head" style="flex-wrap:wrap;gap:10px;">
-          <h2 class="p-panel-title">Domain Schedule</h2>
+          <h2 class="p-panel-title">Today's Farming Schedule</h2>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             ${
               state.focusedTargetId
@@ -2009,10 +2028,13 @@ function renderTodayView(container, account) {
             if (!enrichedDomains.length) {
               return `<div class="muted p-empty-note">No domains match the focused target on ${esc(DOMAIN_CYCLES.find((c) => c.day === selectedCycleDay)?.label || selectedCycleDay)}.</div>`;
             }
-            const renderDomRow = (dom) => `
+            const renderDomRow = (dom, isTopPick = false) => `
               <div class="p-row p-dom-row ${dom.matches.length ? 'is-priority-dom' : ''}">
                 <div class="p-dom-main">
-                  <div class="p-row-title">${esc(dom.name)}</div>
+                  <div class="p-dom-title-row">
+                    <div class="p-row-title">${esc(dom.name)}</div>
+                    ${isTopPick ? '<span class="p-dom-top-stamp mono">Top Pick</span>' : ''}
+                  </div>
                   <div class="p-dom-rewards">${(dom.rewards || [])
                     .map(
                       (r) =>
@@ -2030,33 +2052,28 @@ function renderTodayView(container, account) {
                 <span class="p-badge">${esc(dom.domainType)}</span>
               </div>`;
             const allPriorityDoms = enrichedDomains.filter((d) => d.matches.length > 0);
-            const dedupedPriorityDoms =
-              !isPreviewingOtherCycle && topDomain
-                ? allPriorityDoms.filter((d) => d.name !== topDomain.name)
-                : allPriorityDoms;
             const otherDoms = enrichedDomains.filter((d) => d.matches.length === 0);
-            const spotlightNote =
-              !isPreviewingOtherCycle && topDomain && dedupedPriorityDoms.length === 0
-                ? `<div class="p-dom-spotlight-note">Your top queued domain (<strong>${esc(topDomain.name)}</strong>) is highlighted in Today's Farming Schedule above.</div>`
-                : '';
             if (!allPriorityDoms.length) {
               return (
-                `<div class="p-dom-spotlight-note">No queued Talent or Weapon domains on ${esc(DOMAIN_CYCLES.find((c) => c.day === selectedCycleDay)?.label || selectedCycleDay)}.</div>` +
+                `<div class="p-dom-spotlight-note"><strong>${
+                  isPreviewingOtherCycle
+                    ? `No Queued Domains on ${esc(DOMAIN_CYCLES.find((c) => c.day === selectedCycleDay)?.label || selectedCycleDay)}`
+                    : 'No Queued Domains Today'
+                }</strong> — Good window for World Bosses, Blossom of Wealth, or Artifact runs.</div>` +
                 (otherDoms.length
                   ? `<details class="p-dom-collapse">
                        <summary class="p-dom-toggle mono">Show ${otherDoms.length} open domain${otherDoms.length === 1 ? '' : 's'} ▾</summary>
-                       <div class="p-dom-collapse-body">${otherDoms.map(renderDomRow).join('')}</div>
+                       <div class="p-dom-collapse-body">${otherDoms.map((d) => renderDomRow(d, false)).join('')}</div>
                      </details>`
                   : '')
               );
             }
             return (
-              spotlightNote +
-              dedupedPriorityDoms.map(renderDomRow).join('') +
+              allPriorityDoms.map((d, idx) => renderDomRow(d, !isPreviewingOtherCycle && idx === 0)).join('') +
               (otherDoms.length
                 ? `<details class="p-dom-collapse">
                      <summary class="p-dom-toggle mono">Other open domains (${otherDoms.length}) ▾</summary>
-                     <div class="p-dom-collapse-body">${otherDoms.map(renderDomRow).join('')}</div>
+                     <div class="p-dom-collapse-body">${otherDoms.map((d) => renderDomRow(d, false)).join('')}</div>
                    </details>`
                 : '')
             );

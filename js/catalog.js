@@ -289,7 +289,7 @@ async function fetchYattaCatalog(forceRefresh = false) {
           fetch(`https://api.lunaris.moe/data/${encodeURIComponent(lunarisVer)}/weaponlist.json`).then((r) => (r.ok ? r.json() : null)),
           fetch(`https://api.lunaris.moe/data/${encodeURIComponent(lunarisVer)}/materiallist.json`).then((r) => (r.ok ? r.json() : null)),
           fetch(`https://api.lunaris.moe/data/${encodeURIComponent(lunarisVer)}/monsterlist.json`).then((r) => (r.ok ? r.json() : null)),
-          fetch(`https://api.lunaris.moe/data/${encodeURIComponent(lunarisVer)}/reliquarylist.json`).then((r) => (r.ok ? r.json() : null))
+          fetch(`https://api.lunaris.moe/data/${encodeURIComponent(lunarisVer)}/artifactlist.json`).then((r) => (r.ok ? r.json() : null))
         ]);
 
         const yattaMonsterIds = new Set(
@@ -381,7 +381,7 @@ async function fetchYattaCatalog(forceRefresh = false) {
             const name = item?.enName || item?.name;
             const norm = normalizeAssetKey(name);
             if (!norm || slim.artifacts[norm]) continue;
-            const iconName = item?.icon || `UI_RelicIcon_${relicId}_4`;
+            const iconName = item?.setIcon || item?.icon || `UI_RelicIcon_${relicId}_4`;
             slim.artifacts[norm] = {
               name,
               setId: String(relicId),

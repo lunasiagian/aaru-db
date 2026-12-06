@@ -1528,7 +1528,7 @@ const KNOWN_BANNER_HALVES = {
   '7.2-1': { label: '7.2 Phase 1', bannerNote: 'Phase 1', featuredKeys: [] },
   '7.2-2': { label: '7.2 Phase 2', bannerNote: 'Phase 2', featuredKeys: [] },
   '7.3-1': { label: '7.3 Phase 1', patchTitle: 'The World She Loves', bannerNote: 'Anastasya + Danica', featuredKeys: ['Anastasya', 'Danica'] },
-  '7.3-2': { label: '7.3 Phase 2', patchTitle: 'The World She Loves', bannerNote: 'Lineup TBA', featuredKeys: [] }
+  '7.3-2': { label: '7.3 Phase 2', patchTitle: 'The World She Loves', bannerNote: 'Varka + Nicole', featuredKeys: ['Varka', 'Nicole'] }
 };
 
 function formatVersionFrom73Offset(patchOffset) {
