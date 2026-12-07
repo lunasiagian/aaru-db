@@ -139,7 +139,7 @@ def extract_mechanic_tags(name: str, substat: str, passive_text: str) -> list[st
     if (
         substat == "Energy Recharge"
         or re.search(
-            r"elemental\s+particles?|restore[s]?\s+[\d.]+\s+energy|regenerate[s]?\s+[\d.]+\s+energy|energy\s+recharge\s+is\s+increased",
+            r"elemental\s+particles?|restore[s]?\s+[\d.]+\s+(?:elemental\s+)?energy|regenerate[s]?\s+[\d.]+\s+(?:elemental\s+)?energy|energy\s+recharge\s+is\s+increased",
             text,
             re.I,
         )
@@ -147,7 +147,7 @@ def extract_mechanic_tags(name: str, substat: str, passive_text: str) -> list[st
         tags.append("er_battery")
 
     if re.search(
-        r"all\s+(?:nearby\s+)?party\s+members|nearby\s+allies|other\s+party\s+members|(?:new|next)\s+character\s+taking\s+the\s+field|active\s+character[^.]{0,60}(?:gains?|increases?)",
+        r"all\s+(?:nearby\s+)?party\s+members|nearby\s+allies|other\s+party\s+members|(?:new|next)\s+character\s+taking\s+the\s+field|active\s+(?:character|party\s+member)(?:'s)?[^.]{0,60}(?:gains?|increases?)|increases?\s+your\s+active\s+party\s+member(?:'s)?",
         text,
         re.I,
     ):
@@ -165,6 +165,8 @@ def extract_mechanic_tags(name: str, substat: str, passive_text: str) -> list[st
         tags.append("ca_dmg")
     if re.search(r"increases?\s+atk\s+by|atk\s+(?:is\s+)?increased\s+by|gains?\s+[\d.]+%\s+atk", text, re.I):
         tags.append("atk_buff")
+    if re.search(r"crit\s+(?:dmg|rate)\s+(?:is\s+)?increased\s+by|increases?[^.]{0,50}crit\s+(?:dmg|rate)\s+by", text, re.I):
+        tags.append("crit_buff")
 
     if substat == "HP%" or re.search(r"max\s+hp\s+(?:is\s+)?increased|\bhp\s+(?:is\s+)?increased\s+by|based\s+on[^.]{0,40}max\s+hp|of\s+max\s+hp", text, re.I):
         tags.append("hp_scale")
@@ -176,7 +178,7 @@ def extract_mechanic_tags(name: str, substat: str, passive_text: str) -> list[st
         tags.append("healer_utility")
     if re.search(r"when\s+the\s+wielder\s+performs?\s+healing|after\s+(?:the\s+wielder\s+)?(?:is\s+|performs?\s+)?heal(?:ed|ing)", text, re.I):
         tags.append("healer_trigger")
-    if re.search(r"elemental\s+dmg\s+bonus|all\s+elemental\s+dmg|gains?\s+[\d.]+%\s+elemental\s+dmg", text, re.I):
+    if re.search(r"elemental\s+dmg\s+bonus|all\s+elemental\s+dmg|gains?\s+[\d.]+%\s+elemental\s+dmg|dmg\s+dealt(?:\s+by[^.]{0,40})?\s+(?:is\s+)?increased\s+by|increases?\s+(?:all\s+)?dmg\s+dealt\s+by", text, re.I):
         tags.append("elem_dmg")
     if re.search(r"after\s+defeating\s+an\s+(?:opponent|enemy)", text, re.I):
         tags.append("on_kill")

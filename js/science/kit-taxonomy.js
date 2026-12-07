@@ -1284,7 +1284,7 @@ export const SIGNATURE_WEAPONS = {
   Nahida: 'A Thousand Floating Dreams',
   Nefer: 'Reliquary of Truth',
   Neuvillette: 'Tome of the Eternal Flow',
-  Nicole: "Angelos' Heptade",
+  Nicole: "Angelos' Heptades",
   Varesa: 'Vivid Notions',
   Vodyanitsa: 'Hymn of the Maelstrom',
   Wanderer: "Tulaytullah's Remembrance",

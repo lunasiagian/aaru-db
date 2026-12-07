@@ -945,6 +945,10 @@ export const SIGNATURE_WEAPONS = {
   Columbina: 'NocturnesCurtainCall',
   Varka: 'GestOfTheMightyWolf',
   Zibai: 'LightbearingMoonshard',
+  Nicole: 'AngelosHeptades',
+  Mitya: 'StarsealedEdict',
+  Vodyanitsa: 'HymnOfTheMaelstrom',
+  YumemizukiMizuki: 'SunnyMorningSleepIn',
   KaedeharaKazuha: 'FreedomSworn',
   Venti: 'ElegyForTheEnd',
   YaeMiko: 'KagurasVerity',
@@ -1019,11 +1023,13 @@ export function rankWeaponsByVector(
   const isShield = Boolean(feats.has_shield);
   const hasBondOfLife = Boolean(feats.has_bond_of_life) || /\bbond\s+of\s+life\b/i.test(fullText);
   const hasBurning = Boolean(feats.has_burning_focus);
+  const SELF_HP_FLUCT_CHARS = new Set(['Furina', 'Neuvillette', 'Wriothesley', 'Lyney', 'Xiao', 'HuTao', 'Gaming']);
   const hasHpFluct =
     !hasBondOfLife &&
     (Boolean(feats.has_hp_fluctuation) ||
+      SELF_HP_FLUCT_CHARS.has(charKey) ||
       Boolean(context?.withFurina && isOnField) ||
-      Number(context?.supply?.hpFluctuation || 0) >= 0.4);
+      Number(context?.supply?.hpFluctuation ?? profile?.supply?.hpFluctuation ?? 0) >= 0.4);
   const isPhysical = Boolean(feats.is_physical_carry);
   const critAllowed = !context?.transformativeDominant && (weights.critRate_ ?? 1) > 0;
 
@@ -1083,6 +1089,9 @@ export function rankWeaponsByVector(
       if (isBaseAtkBuffer && baseAtk90 > 0) {
         score += (baseAtk90 / 674) * 5.0;
         if (baseAtk90 >= 565) reasons.push('High Base ATK buffer');
+      } else if (primaryScaler === 'atk_' && !isSupport && !hasFlatAtkBuffer && baseAtk90 > 0) {
+        // ATK% carries benefit meaningfully from 608 / 674 / 741 Base ATK over 542 stat sticks
+        score += Math.max(-0.6, Math.min(1.65, ((baseAtk90 - 542) / 132) * 1.1));
       }
 
       // Weapon-Artifact & role coupling penalties
@@ -1116,12 +1125,20 @@ export function rankWeaponsByVector(
         }
       } else if (sub === 'HP%') {
         const hw = primaryScaler === 'hp_' ? (isSupport ? 1.0 : 0.72) : weights.hp_ || 0;
-        score += hw * 4.8;
-        if (hw >= 0.6) reasons.push('HP% scaling');
+        if (hw === 0 && !isHeal && w.key !== 'ThrillingTalesOfDragonSlayers') {
+          score -= 2.2;
+        } else {
+          score += hw * 4.8;
+          if (hw >= 0.6) reasons.push('HP% scaling');
+        }
       } else if (sub === 'DEF%') {
         const dw = primaryScaler === 'def_' ? 1.0 : weights.def_ || 0;
-        score += dw * 4.8;
-        if (dw >= 0.6) reasons.push('DEF% scaling');
+        if (dw === 0) {
+          score -= 2.4;
+        } else {
+          score += dw * 4.8;
+          if (dw >= 0.6) reasons.push('DEF% scaling');
+        }
       } else if (sub === 'ATK%') {
         if (isBaseAtkBuffer) {
           score -= 2.2;
@@ -1148,27 +1165,35 @@ export function rankWeaponsByVector(
       }
 
       // 3. Mechanic tag alignment
+      const defCoupled = tags.includes('def_scale') && primaryScaler !== 'def_';
+      const defMult = defCoupled ? 0.25 : 1.0;
       if (tags.includes('na_dmg')) {
-        score += isOnField ? naFocus * 4.4 : -0.6;
-        if (isOnField && naFocus >= 0.65) reasons.push('Normal ATK DMG');
+        score += isOnField ? naFocus * 4.4 * defMult : -0.6;
+        if (isOnField && naFocus >= 0.65 && !defCoupled) reasons.push('Normal ATK DMG');
       }
       if (tags.includes('ca_dmg')) {
-        score += isOnField && !hasSkillStanceNa ? caFocus * 4.4 : 0.4;
-        if (isOnField && caFocus >= 0.65) reasons.push('Charged ATK DMG');
+        score += isOnField && !hasSkillStanceNa ? caFocus * 4.4 * defMult : 0.4 * defMult;
+        if (isOnField && caFocus >= 0.65 && !defCoupled) reasons.push('Charged ATK DMG');
       }
       if (tags.includes('ca_penalty') && isOnField && caFocus >= 0.55) {
         score -= 3.5;
       }
       if (tags.includes('skill_dmg')) {
-        score += skillShare * 4.2 + (isOffField ? 1.4 : 0);
-        if (skillShare >= 0.35 || isOffField) reasons.push('Skill DMG');
+        score += (skillShare * 4.2 + (isOffField ? 1.4 : 0)) * (defCoupled ? 0.45 : 1.0);
+        if ((skillShare >= 0.35 || isOffField) && !defCoupled) reasons.push('Skill DMG');
       }
       if (tags.includes('burst_dmg')) {
         score += zeroEnergy ? -3.0 : burstShare * 4.2;
         if (!zeroEnergy && burstShare >= 0.35) reasons.push('Burst DMG');
       }
       if (tags.includes('elem_dmg') && !context?.dmgGobletDeprioritized) {
-        score += 2.2;
+        score += defCoupled ? 0.5 : 2.2;
+      }
+      if (tags.includes('atk_buff') && primaryScaler === 'atk_' && !isBaseAtkBuffer) {
+        score += isSupport ? 0.9 : 1.6;
+      }
+      if (tags.includes('crit_buff') && critAllowed) {
+        score += isSupport ? 0.4 : 1.8;
       }
       if (tags.includes('hp_scale') && primaryScaler === 'hp_') {
         score += 4.2;
@@ -1182,8 +1207,8 @@ export function rankWeaponsByVector(
         score += 2.8;
       }
       if (tags.includes('party_buff')) {
-        score += isSupport ? 4.8 : 0.5;
-        if (isSupport) reasons.push('Team buff utility');
+        score += isSupport ? (defCoupled ? 1.2 : 4.8) : 0.5;
+        if (isSupport && !defCoupled) reasons.push('Team buff utility');
       }
       if ((tags.includes('healer_utility') || tags.includes('healer_trigger')) && !isHeal) {
         score -= 2.5;

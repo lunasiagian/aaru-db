@@ -276,6 +276,169 @@ export function calcWishGoalProjection(wallet = {}, wishGoalOverride = null, now
   };
 }
 
+export const PULL_PHASE_OPTIONS = [
+  { id: '7.3-1', label: '7.3 Phase 1 (Anastasya + Danica)', short: '7.3 P1', offsetDays: 0 },
+  { id: '7.3-2', label: '7.3 Phase 2 (Varka + Nicole)', short: '7.3 P2', offsetDays: 21 },
+  { id: '7.4-1', label: '7.4 Phase 1 (Future)', short: '7.4 P1', offsetDays: 42 },
+  { id: '7.4-2', label: '7.4 Phase 2 (Future)', short: '7.4 P2', offsetDays: 63 }
+];
+
+function countMonthRollovers(startMs, endMs) {
+  if (!Number.isFinite(startMs) || !Number.isFinite(endMs) || endMs <= startMs) return 0;
+  const s = new Date(startMs);
+  const e = new Date(endMs);
+  return Math.max(0, (e.getFullYear() - s.getFullYear()) * 12 + (e.getMonth() - s.getMonth()));
+}
+
+/**
+ * Multi-Phase Pull Queue Waterfall
+ * Cascades liquid pulls, pity, guarantees, and phase-based income across an ordered list
+ * of Character (C0-C6) and Weapon (R1-R5) targets across 7.3 P1 / 7.3 P2 / 7.4+ windows.
+ */
+export function calcPullQueueWaterfall(wallet = {}, pullQueue = [], options = {}) {
+  const baseDaysToNext = Math.max(0, Math.floor(Number(options.baseDaysToNext ?? 10)));
+  const timing = options.timing === 'day1' ? 'day1' : 'end';
+  const simulateWelkin = Boolean(options.simulateWelkin);
+  const nowMs = Number.isFinite(options.nowMs) ? options.nowMs : Date.now();
+
+  const savedGoal = wallet?.wishGoal || {};
+  const purse = calcCoinPurse(wallet);
+  const baseWelkinDays = savedGoal.hasWelkin ? Math.max(0, Math.floor(Number(savedGoal.welkinDaysLeft) || 0)) : 0;
+  const effectiveWelkinDays = simulateWelkin && baseWelkinDays === 0 ? 30 : baseWelkinDays;
+  const hasBattlePass = Boolean(savedGoal.hasBattlePass);
+  const bpLevel = Math.min(50, Math.max(1, Math.floor(Number(savedGoal.bpLevel) || 1)));
+  const remainingBpFates = hasBattlePass ? [10, 20, 30, 40].filter((lvl) => lvl > bpLevel).length : 0;
+  const remainingBpPrimos = hasBattlePass && bpLevel < 50 ? 680 : 0;
+
+  let charPity = Math.min(89, Math.max(0, Math.floor(Number(savedGoal.charPity) || 0)));
+  let charGuar = Boolean(savedGoal.charGuaranteed);
+  let wepPity = Math.min(79, Math.max(0, Math.floor(Number(savedGoal.weaponPity) || 0)));
+  let wepFp = Math.min(1, Math.max(0, Math.floor(Number(savedGoal.weaponFatePoints) || 0)));
+
+  const liquidAtDays = (days, welkinCapDays) => {
+    const comm = days * 60;
+    const welk = Math.min(days, welkinCapDays) * 90;
+    const shopFates = countMonthRollovers(nowMs, nowMs + days * 86400_000) * 5;
+    return (
+      Math.floor((purse.primogems + comm + welk + remainingBpPrimos) / 160) +
+      purse.intertwinedFates +
+      remainingBpFates +
+      shopFates
+    );
+  };
+
+  let maxDaysSeen = 0;
+  let spentSoft = 0;
+  let spentHard = 0;
+  const steps = [];
+  const phaseLookup = new Map(PULL_PHASE_OPTIONS.map((p) => [p.id, p]));
+
+  for (const raw of Array.isArray(pullQueue) ? pullQueue : []) {
+    if (!raw || !raw.label) continue;
+    const phaseMeta = phaseLookup.get(raw.phase) || PULL_PHASE_OPTIONS[0];
+    const stepDays = Math.max(maxDaysSeen, baseDaysToNext + phaseMeta.offsetDays + (timing === 'end' ? 20 : 0));
+    maxDaysSeen = stepDays;
+
+    const totalLiquidAtStep = liquidAtDays(stepDays, effectiveWelkinDays);
+    const baseLiquidAtStep = liquidAtDays(stepDays, baseWelkinDays);
+    const availSoft = totalLiquidAtStep - spentSoft;
+    const availHard = totalLiquidAtStep - spentHard;
+
+    const kind = raw.kind === 'weapon' ? 'weapon' : 'character';
+    let costSoft = 0;
+    let costHard = 0;
+    let win1stSoft = 0;
+    let win1stHard = 0;
+    let targetLabel = '';
+
+    if (kind === 'character') {
+      const cNum = Math.min(6, Math.max(0, Math.floor(Number(String(raw.target || 'C0').replace(/\D/g, '')) || 0)));
+      const copies = cNum + 1;
+      targetLabel = `C${cNum}`;
+      const firstSoft = charGuar ? Math.max(0, 77 - charPity) : Math.max(0, 154 - charPity);
+      const firstHard = charGuar ? Math.max(0, 90 - charPity) : Math.max(0, 180 - charPity);
+      costSoft = firstSoft + (copies - 1) * 154;
+      costHard = firstHard + (copies - 1) * 180;
+      charPity = 0;
+      charGuar = false;
+    } else {
+      const rNum = Math.min(5, Math.max(1, Math.floor(Number(String(raw.target || 'R1').replace(/\D/g, '')) || 1)));
+      targetLabel = `R${rNum}`;
+      // Epitomized Path Fate Points only apply if pulling on current live banner (0 days away)
+      const effectiveFp = stepDays === 0 ? wepFp : 0;
+      win1stSoft = Math.max(0, 66 - wepPity);
+      win1stHard = Math.max(0, 80 - wepPity);
+      const firstSoft = effectiveFp >= 1 ? win1stSoft : Math.max(0, 132 - wepPity);
+      const firstHard = effectiveFp >= 1 ? win1stHard : Math.max(0, 160 - wepPity);
+      costSoft = firstSoft + (rNum - 1) * 132;
+      costHard = firstHard + (rNum - 1) * 160;
+      wepPity = 0;
+      wepFp = 0;
+    }
+
+    spentSoft += costSoft;
+    spentHard += costHard;
+    const leftAfterSoft = totalLiquidAtStep - spentSoft;
+    const leftAfterHard = totalLiquidAtStep - spentHard;
+    const status = leftAfterHard >= 0 ? 'safe' : leftAfterSoft >= 0 ? 'soft' : 'short';
+
+    steps.push({
+      id: raw.id || `${phaseMeta.id}-${steps.length}`,
+      label: String(raw.label),
+      kind,
+      target: targetLabel,
+      phase: phaseMeta.id,
+      phaseShort: phaseMeta.short,
+      daysUntil: stepDays,
+      coFeaturedUseful: Boolean(raw.coFeaturedUseful),
+      availSoft,
+      availHard,
+      costSoft,
+      costHard,
+      win1stSoft,
+      win1stHard,
+      leftAfterSoft,
+      leftAfterHard,
+      status,
+      welkinGainHere: Math.max(0, totalLiquidAtStep - baseLiquidAtStep)
+    });
+  }
+
+  // Pull-order guardrail: warn if a weapon target precedes a character target in the same phase
+  const orderWarnings = [];
+  for (let i = 0; i < steps.length; i++) {
+    if (steps[i].kind !== 'weapon') continue;
+    const laterChar = steps.slice(i + 1).find((s) => s.kind === 'character' && s.phase === steps[i].phase);
+    if (laterChar) {
+      orderWarnings.push({
+        phase: steps[i].phase,
+        weaponLabel: steps[i].label,
+        charLabel: laterChar.label,
+        message: `Pull ${laterChar.label} (${laterChar.target}) before ${steps[i].label} (${steps[i].target}) in ${steps[i].phaseShort} — Weapon Fate Points reset to 0 if you run out, while Character pity carries over.`
+      });
+    }
+  }
+
+  const finalDays = maxDaysSeen || (baseDaysToNext + (timing === 'end' ? 20 : 0));
+  const finalLiquid = liquidAtDays(finalDays, effectiveWelkinDays);
+  const welkinBonusIfAdded = baseWelkinDays === 0 ? Math.max(0, liquidAtDays(finalDays, 30) - liquidAtDays(finalDays, 0)) : 0;
+
+  return {
+    timing,
+    simulateWelkin,
+    baseWelkinDays,
+    welkinBonusIfAdded,
+    finalDays,
+    finalLiquid,
+    totalCostSoft: spentSoft,
+    totalCostHard: spentHard,
+    finalLeftSoft: finalLiquid - spentSoft,
+    finalLeftHard: finalLiquid - spentHard,
+    steps,
+    orderWarnings
+  };
+}
+
 export function calcCompletionGauges(account) {
   const chars = account?.characters || [];
   const weapons = account?.weapons || [];

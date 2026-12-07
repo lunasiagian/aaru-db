@@ -37,6 +37,7 @@ import {
   calcCoinPurse,
   calcEffectiveHerosWit,
   calcMoraStrategy,
+  calcPullQueueWaterfall,
   calcResinAllocationSummary,
   calcSpareReserves,
   calcTargetReadinessPct,
@@ -48,6 +49,7 @@ import {
   DEFAULT_WISH_GOAL,
   detectTeamWeaponConflicts,
   getPatchCalendarInfo,
+  PULL_PHASE_OPTIONS,
   getServerResetInfo,
   SERVER_REGIONS,
   sortAndLabelPrefarmQueue
@@ -2413,8 +2415,13 @@ function openWishPlannerModal(todayContainer, account, patchCal, triggerEl) {
   const ro = isReadOnly();
   const baseWallet = account.wallet || {};
   const initProj = calcWishGoalProjection(baseWallet, { daysRemaining: patchCal.daysToNextPhase });
+  const savedPullQueue = Array.isArray(baseWallet.wishGoal?.pullQueue)
+    ? baseWallet.wishGoal.pullQueue.map((item) => ({ ...item }))
+    : [];
   const initialDraft = {
     pullGoal: initProj.pullGoal || 'C0R1',
+    pullTiming: baseWallet.wishGoal?.pullTiming === 'day1' ? 'day1' : 'end',
+    pullQueue: savedPullQueue.map((item) => ({ ...item })),
     primogems: initProj.primogems,
     intertwinedFates: initProj.intertwinedFates,
     acquaintFates: Math.max(0, Math.floor(Number(baseWallet.acquaintFates ?? 0))),
@@ -2426,7 +2433,8 @@ function openWishPlannerModal(todayContainer, account, patchCal, triggerEl) {
     weaponPity: initProj.weaponPity,
     weaponFatePoints: initProj.weaponFatePoints
   };
-  const draft = { ...initialDraft };
+  const draft = { ...initialDraft, pullQueue: initialDraft.pullQueue.map((item) => ({ ...item })) };
+  let simulateWelkin = false;
 
   const backdrop = document.createElement('div');
   backdrop.className = 'p-modal-backdrop';
@@ -2568,6 +2576,61 @@ function openWishPlannerModal(todayContainer, account, patchCal, triggerEl) {
                 <div id="pw-wep-readout" class="p-wish-rows"></div>
               </div>
             </div>
+          </section>
+
+          <section class="p-wish-section p-wish-queue-sec">
+            <div class="p-wish-sec-head">
+              <div>
+                <h3 class="p-wish-sec-title">Multi-Phase Pull Queue</h3>
+                <div class="p-wish-scope-note">Plan ordered targets across 7.3 P1, 7.3 P2 &amp; 7.4+ (includes monthly +5 Shop Fates).</div>
+              </div>
+              <div class="p-wish-queue-controls">
+                <div class="p-wish-goal-bar" role="group" aria-label="Pull Timing">
+                  <button type="button" class="p-wish-goal-btn mono ${draft.pullTiming === 'day1' ? 'active' : ''}" data-pw-timing="day1" aria-pressed="${draft.pullTiming === 'day1'}">Day 1</button>
+                  <button type="button" class="p-wish-goal-btn mono ${draft.pullTiming === 'end' ? 'active' : ''}" data-pw-timing="end" aria-pressed="${draft.pullTiming === 'end'}">Last Day</button>
+                </div>
+                <button type="button" id="pw-sim-welkin" class="p-wish-goal-btn p-wish-welkin-sim mono" aria-pressed="false" hidden>+ Simulate Welkin</button>
+              </div>
+            </div>
+
+            <div id="pw-pq-warnings" class="p-wish-pq-warnings" hidden></div>
+            <div id="pw-pq-list" class="p-wish-pq-list"></div>
+
+            ${
+              !ro
+                ? `<div class="p-wish-pq-add">
+                     <input type="text" id="pw-pq-name" list="pw-pq-presets" class="p-input" placeholder="Character or Weapon (e.g. Anastasya, Varka, Tsaritsa)" aria-label="Pull target name" />
+                     <datalist id="pw-pq-presets">
+                       <option value="Anastasya"></option>
+                       <option value="Danica"></option>
+                       <option value="Anastasya Sig"></option>
+                       <option value="Danica Sig"></option>
+                       <option value="Varka"></option>
+                       <option value="Nicole"></option>
+                       <option value="Varka Sig"></option>
+                       <option value="Nicole Sig"></option>
+                       <option value="Tsaritsa"></option>
+                     </datalist>
+                     <select id="pw-pq-tier" class="p-input mono" aria-label="Target tier">
+                       <option value="character:C0">C0</option>
+                       <option value="character:C1">C1</option>
+                       <option value="character:C2">C2</option>
+                       <option value="character:C3">C3</option>
+                       <option value="character:C6">C6</option>
+                       <option value="weapon:R1">R1 (Sig)</option>
+                       <option value="weapon:R5">R5 (Sig)</option>
+                     </select>
+                     <select id="pw-pq-phase" class="p-input mono" aria-label="Banner phase">
+                       ${PULL_PHASE_OPTIONS.map((p) => `<option value="${p.id}">${esc(p.short)}</option>`).join('')}
+                     </select>
+                     <label id="pw-pq-cofeat-wrap" class="p-wish-check mono" hidden title="Check if losing the 1st 5★ to the co-featured weapon is useful for your account">
+                       <input type="checkbox" id="pw-pq-cofeat" />
+                       <span>Co-featured useful</span>
+                     </label>
+                     <button type="button" id="pw-pq-add-btn" class="p-btn p-btn-outline p-btn-xs mono">+ Add</button>
+                   </div>`
+                : ''
+            }
           </section>
         </div>
 
@@ -2714,12 +2777,116 @@ function openWishPlannerModal(todayContainer, account, patchCal, triggerEl) {
       <div class="p-wish-row"><span>Leftover for R1 after C0</span><strong class="mono ${ct.leftoverAfterC0Hard >= wt.toGuaranteedR1Hard ? 'text-mint' : 'text-amber'}">${Math.max(0, ct.leftoverAfterC0Hard)} / ${wt.toGuaranteedR1Hard} pulls</strong></div>
     `;
 
+    // Multi-Phase Pull Queue Waterfall
+    const pq = calcPullQueueWaterfall(tempWallet, draft.pullQueue, {
+      baseDaysToNext: patchCal.daysToNextPhase,
+      timing: draft.pullTiming,
+      simulateWelkin
+    });
+
+    const simWelkinBtn = backdrop.querySelector('#pw-sim-welkin');
+    if (simWelkinBtn) {
+      const showSim = draft.welkinDaysLeft === 0;
+      simWelkinBtn.hidden = !showSim;
+      if (showSim) {
+        simWelkinBtn.classList.toggle('active', simulateWelkin);
+        simWelkinBtn.setAttribute('aria-pressed', String(simulateWelkin));
+        simWelkinBtn.textContent = simulateWelkin
+          ? `Welkin +${pq.welkinBonusIfAdded} pulls ✓`
+          : `+ Welkin (+${pq.welkinBonusIfAdded} pulls)`;
+      }
+    }
+
+    const warnEl = backdrop.querySelector('#pw-pq-warnings');
+    if (warnEl) {
+      if (pq.orderWarnings.length) {
+        warnEl.hidden = false;
+        warnEl.innerHTML = pq.orderWarnings
+          .map((w) => `<div class="p-wish-fp-warn">${esc(w.message)}</div>`)
+          .join('');
+      } else {
+        warnEl.hidden = true;
+        warnEl.innerHTML = '';
+      }
+    }
+
+    const pqListEl = backdrop.querySelector('#pw-pq-list');
+    if (pqListEl) {
+      if (!pq.steps.length) {
+        pqListEl.innerHTML = `
+          <div class="p-wish-pq-empty">
+            <span class="muted">No multi-banner steps queued yet — add targets below or start with a 7.3 preset:</span>
+            ${
+              !ro
+                ? `<div class="p-wish-pq-quick">
+                     <button type="button" class="p-btn p-btn-ghost p-btn-xs mono" data-pw-preset="p1">+ Anastasya &amp; Danica (7.3 P1)</button>
+                     <button type="button" class="p-btn p-btn-ghost p-btn-xs mono" data-pw-preset="p2">+ Varka &amp; Nicole (7.3 P2)</button>
+                   </div>`
+                : ''
+            }
+          </div>`;
+      } else {
+        pqListEl.innerHTML = pq.steps
+          .map((st, idx) => {
+            const stTone = st.status === 'safe' ? 'p-badge-mint' : st.status === 'soft' ? 'p-badge-amber' : 'p-badge-coral';
+            const stLabel =
+              st.status === 'safe'
+                ? `+${st.leftAfterHard} left`
+                : st.status === 'soft'
+                  ? `Soft OK · ${Math.abs(st.leftAfterHard)} shy hard`
+                  : `${Math.abs(st.leftAfterSoft)} short soft`;
+            const wepBranchNote =
+              st.kind === 'weapon'
+                ? `<span class="p-wish-pq-branch mono">Win 1st: ${st.win1stSoft}/${st.win1stHard}${st.coFeaturedUseful ? ' · Co-featured → Contingency' : ''}</span>`
+                : '';
+            return `
+              <div class="p-wish-pq-row">
+                <div class="p-wish-pq-main">
+                  <span class="p-wish-pq-idx mono">#${idx + 1}</span>
+                  <strong class="p-wish-pq-name">${esc(st.label)}</strong>
+                  <span class="p-badge mono">${esc(st.target)}</span>
+                  <span class="p-badge mono">${esc(st.phaseShort)} · ${st.daysUntil}d</span>
+                  ${wepBranchNote}
+                </div>
+                <div class="p-wish-pq-right">
+                  <span class="p-wish-pq-cost mono">${st.costSoft}/${st.costHard}</span>
+                  <span class="p-badge mono ${stTone}">${esc(stLabel)}</span>
+                  ${
+                    !ro
+                      ? `<div class="p-wish-pq-ops">
+                           <button type="button" class="p-wish-op-btn mono" data-pq-up="${idx}" ${idx === 0 ? 'disabled' : ''} aria-label="Move ${esc(st.label)} up">↑</button>
+                           <button type="button" class="p-wish-op-btn mono" data-pq-down="${idx}" ${idx === pq.steps.length - 1 ? 'disabled' : ''} aria-label="Move ${esc(st.label)} down">↓</button>
+                           <button type="button" class="p-wish-op-btn mono" data-pq-del="${idx}" aria-label="Remove ${esc(st.label)}">×</button>
+                         </div>`
+                      : ''
+                  }
+                </div>
+              </div>`;
+          })
+          .join('');
+      }
+    }
+
     // Compact solid-ink verdict stamp + crisp 1-line numeral readout
     const verdictEl = backdrop.querySelector('#pw-combined-verdict');
     let stampText = '';
     let stampCls = 'is-mint';
     let detailHtml = '';
-    if (gs.canGuaranteeHard) {
+    if (pq.steps.length > 0) {
+      if (pq.finalLeftHard >= 0) {
+        stampText = 'QUEUE SAFE';
+        stampCls = 'is-mint';
+        detailHtml = `<span class="mono"><strong>${pq.finalLiquid}</strong> pulls by ${pq.finalDays}d vs. <strong>${pq.totalCostHard}</strong> hard · <strong class="text-mint">+${pq.finalLeftHard} buffer</strong></span>`;
+      } else if (pq.finalLeftSoft >= 0) {
+        stampText = 'QUEUE SOFT PITY';
+        stampCls = 'is-amber';
+        detailHtml = `<span class="mono"><strong>${pq.finalLiquid}</strong> pulls covers soft (<strong>${pq.totalCostSoft}</strong>) · <strong>${Math.abs(pq.finalLeftHard)}</strong> shy of hard (${pq.totalCostHard})</span>`;
+      } else {
+        stampText = 'QUEUE SHORT';
+        stampCls = 'is-coral';
+        detailHtml = `<span class="mono"><strong>${pq.finalLiquid}</strong> pulls by ${pq.finalDays}d vs. <strong>${pq.totalCostSoft}</strong> soft / <strong>${pq.totalCostHard}</strong> hard · <strong class="text-coral">${Math.abs(pq.finalLeftSoft)}</strong> short</span>`;
+      }
+    } else if (gs.canGuaranteeHard) {
       stampText = `${gs.label} SAFE`;
       stampCls = 'is-mint';
       detailHtml = `<span class="mono"><strong>${liquid}</strong> pulls vs. <strong>${gs.needHard}</strong> hard pity · <strong class="text-mint">+${gs.bufferHard} buffer</strong></span>`;
@@ -2805,6 +2972,117 @@ function openWishPlannerModal(todayContainer, account, patchCal, triggerEl) {
     computeLive();
   });
 
+  // Pull Queue timing, Welkin what-if, add/reorder/delete/presets
+  backdrop.querySelectorAll('[data-pw-timing]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      draft.pullTiming = btn.dataset.pwTiming === 'day1' ? 'day1' : 'end';
+      backdrop.querySelectorAll('[data-pw-timing]').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', String(active));
+      });
+      if (!ro) markDirty();
+      computeLive();
+    });
+  });
+
+  backdrop.querySelector('#pw-sim-welkin')?.addEventListener('click', () => {
+    simulateWelkin = !simulateWelkin;
+    computeLive();
+  });
+
+  const pqTierSel = backdrop.querySelector('#pw-pq-tier');
+  const pqCofeatWrap = backdrop.querySelector('#pw-pq-cofeat-wrap');
+  const syncCofeatVisibility = () => {
+    if (!pqTierSel || !pqCofeatWrap) return;
+    pqCofeatWrap.hidden = !String(pqTierSel.value || '').startsWith('weapon:');
+  };
+  pqTierSel?.addEventListener('change', syncCofeatVisibility);
+  syncCofeatVisibility();
+
+  const addPullStep = () => {
+    if (ro) return;
+    const nameEl = backdrop.querySelector('#pw-pq-name');
+    const phaseEl = backdrop.querySelector('#pw-pq-phase');
+    const cofeatEl = backdrop.querySelector('#pw-pq-cofeat');
+    const label = String(nameEl?.value || '').trim();
+    if (!label) {
+      nameEl?.focus?.();
+      return;
+    }
+    const [kind, target] = String(pqTierSel?.value || 'character:C0').split(':');
+    draft.pullQueue.push({
+      id: `pq_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      label,
+      kind: kind === 'weapon' ? 'weapon' : 'character',
+      target: target || (kind === 'weapon' ? 'R1' : 'C0'),
+      phase: phaseEl?.value || '7.3-1',
+      coFeaturedUseful: kind === 'weapon' ? Boolean(cofeatEl?.checked) : false
+    });
+    if (nameEl) nameEl.value = '';
+    if (cofeatEl) cofeatEl.checked = false;
+    markDirty();
+    computeLive();
+  };
+  backdrop.querySelector('#pw-pq-add-btn')?.addEventListener('click', addPullStep);
+  backdrop.querySelector('#pw-pq-name')?.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter') {
+      ev.preventDefault();
+      addPullStep();
+    }
+  });
+
+  backdrop.querySelector('#pw-pq-list')?.addEventListener('click', (ev) => {
+    if (ro) return;
+    const presetBtn = ev.target.closest('[data-pw-preset]');
+    if (presetBtn) {
+      if (presetBtn.dataset.pwPreset === 'p1') {
+        draft.pullQueue.push(
+          { id: `pq_${Date.now()}_a`, label: 'Anastasya', kind: 'character', target: 'C0', phase: '7.3-1' },
+          { id: `pq_${Date.now()}_b`, label: 'Danica', kind: 'character', target: 'C0', phase: '7.3-1' },
+          { id: `pq_${Date.now()}_c`, label: 'Anastasya Sig', kind: 'weapon', target: 'R1', phase: '7.3-1', coFeaturedUseful: true }
+        );
+      } else if (presetBtn.dataset.pwPreset === 'p2') {
+        draft.pullQueue.push(
+          { id: `pq_${Date.now()}_v`, label: 'Varka', kind: 'character', target: 'C0', phase: '7.3-2' },
+          { id: `pq_${Date.now()}_n`, label: 'Nicole', kind: 'character', target: 'C0', phase: '7.3-2' }
+        );
+      }
+      markDirty();
+      computeLive();
+      return;
+    }
+    const upBtn = ev.target.closest('[data-pq-up]');
+    if (upBtn) {
+      const i = Number(upBtn.dataset.pqUp);
+      if (i > 0 && i < draft.pullQueue.length) {
+        [draft.pullQueue[i - 1], draft.pullQueue[i]] = [draft.pullQueue[i], draft.pullQueue[i - 1]];
+        markDirty();
+        computeLive();
+      }
+      return;
+    }
+    const dnBtn = ev.target.closest('[data-pq-down]');
+    if (dnBtn) {
+      const i = Number(dnBtn.dataset.pqDown);
+      if (i >= 0 && i < draft.pullQueue.length - 1) {
+        [draft.pullQueue[i], draft.pullQueue[i + 1]] = [draft.pullQueue[i + 1], draft.pullQueue[i]];
+        markDirty();
+        computeLive();
+      }
+      return;
+    }
+    const delBtn = ev.target.closest('[data-pq-del]');
+    if (delBtn) {
+      const i = Number(delBtn.dataset.pqDel);
+      if (i >= 0 && i < draft.pullQueue.length) {
+        draft.pullQueue.splice(i, 1);
+        markDirty();
+        computeLive();
+      }
+    }
+  });
+
   const bindNum = (sel, key, min, max) => {
     const inp = backdrop.querySelector(sel);
     if (!inp) return;
@@ -2859,10 +3137,11 @@ function openWishPlannerModal(todayContainer, account, patchCal, triggerEl) {
   );
 
   backdrop.querySelector('#pw-reset-btn')?.addEventListener('click', () => {
-    Object.assign(draft, initialDraft);
+    Object.assign(draft, initialDraft, { pullQueue: initialDraft.pullQueue.map((item) => ({ ...item })) });
     isDirty = false;
     escWarned = false;
     wepManuallyExpanded = false;
+    simulateWelkin = false;
     backdrop.querySelector('#pw-primos').value = String(draft.primogems);
     backdrop.querySelector('#pw-fates').value = String(draft.intertwinedFates);
     backdrop.querySelector('#pw-acquaint').value = String(draft.acquaintFates);
@@ -2874,6 +3153,11 @@ function openWishPlannerModal(todayContainer, account, patchCal, triggerEl) {
     backdrop.querySelector('#pw-wp').value = String(draft.weaponPity);
     backdrop.querySelectorAll('[data-pw-goal]').forEach((b) => {
       const active = b.dataset.pwGoal === draft.pullGoal;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    backdrop.querySelectorAll('[data-pw-timing]').forEach((b) => {
+      const active = b.dataset.pwTiming === draft.pullTiming;
       b.classList.toggle('active', active);
       b.setAttribute('aria-pressed', String(active));
     });
@@ -2911,6 +3195,8 @@ function openWishPlannerModal(todayContainer, account, patchCal, triggerEl) {
       wishGoal: {
         ...(account.wallet?.wishGoal || {}),
         pullGoal: draft.pullGoal,
+        pullTiming: draft.pullTiming,
+        pullQueue: draft.pullQueue.map((item) => ({ ...item })),
         hasWelkin: draft.welkinDaysLeft > 0,
         welkinDaysLeft: draft.welkinDaysLeft,
         hasBattlePass: draft.hasBattlePass,

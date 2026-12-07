@@ -8223,9 +8223,166 @@ button.p-sibling-chip:hover {
 
 .p-wish-goal-btn:focus-visible,
 .p-wish-seg-btn:focus-visible,
-.p-wish-wep-toggle:focus-visible {
+.p-wish-wep-toggle:focus-visible,
+.p-wish-op-btn:focus-visible {
   outline: 2px solid var(--p-accent);
   outline-offset: -2px;
+}
+
+.p-wish-queue-sec {
+  padding-top: 14px;
+  padding-bottom: 0;
+  border-top: 1px solid var(--p-border);
+  border-bottom: none;
+}
+
+.p-wish-queue-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.p-wish-welkin-sim {
+  border: 1px solid var(--p-border);
+  border-radius: 2px;
+}
+
+.p-wish-welkin-sim.active {
+  border-color: var(--p-mint);
+  background: rgba(52, 211, 153, 0.16);
+  color: var(--p-mint);
+}
+
+.p-wish-pq-warnings {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.p-wish-pq-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.p-wish-pq-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 12px;
+}
+
+.p-wish-pq-quick {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.p-wish-pq-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--p-border);
+}
+
+.p-wish-pq-row:last-child {
+  border-bottom: none;
+}
+
+.p-wish-pq-main {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  min-width: 0;
+}
+
+.p-wish-pq-idx {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--p-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.p-wish-pq-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--p-text);
+}
+
+.p-wish-pq-branch {
+  font-size: 12px;
+  color: var(--p-text-muted);
+}
+
+.p-wish-pq-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.p-wish-pq-cost {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--p-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.p-wish-pq-ops {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.p-wish-op-btn {
+  appearance: none;
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 4px;
+  border: 1px solid var(--p-border);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--p-text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.p-wish-op-btn:hover:not(:disabled) {
+  border-color: var(--p-gold);
+  color: var(--p-text);
+  background: var(--p-hover);
+}
+
+.p-wish-op-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.p-wish-pq-add {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--p-border);
+}
+
+.p-wish-pq-add input[type="text"] {
+  flex: 1 1 200px;
+  min-height: 32px;
+  font-size: 14px;
+}
+
+.p-wish-pq-add select {
+  flex: 0 0 auto;
+  min-height: 32px;
+  font-size: 12px;
 }
 
 @media (max-width: 720px) {

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { calcWishGoalProjection } from '../js/calculations.js';
+import { calcPullQueueWaterfall, calcWishGoalProjection } from '../js/calculations.js';
 
 const fixedNow = new Date('2026-12-03T00:00:00').getTime(); // 13 days before 2026-12-16
 
@@ -103,5 +103,34 @@ const pC2R1 = calcWishGoalProjection(
 );
 assert.equal(pC2R1.goalSummary.needHard, 180 + 360 + 160);
 assert.equal(pC2R1.goalSummary.canGuaranteeHard, false);
+
+// 7. Multi-Phase Pull Queue Waterfall (Anastasya C0 -> Danica C0 -> Anastasya Sig R1 -> Varka C0)
+const pq = calcPullQueueWaterfall(
+  {
+    primogems: 0,
+    intertwinedFates: 200,
+    wishGoal: { charPity: 30, charGuaranteed: true, weaponPity: 10, weaponFatePoints: 1 }
+  },
+  [
+    { id: '1', label: 'Anastasya', kind: 'character', target: 'C0', phase: '7.3-1' },
+    { id: '2', label: 'Anastasya Sig', kind: 'weapon', target: 'R1', phase: '7.3-1', coFeaturedUseful: true },
+    { id: '3', label: 'Danica', kind: 'character', target: 'C0', phase: '7.3-1' },
+    { id: '4', label: 'Varka', kind: 'character', target: 'C0', phase: '7.3-2' }
+  ],
+  { baseDaysToNext: 10, timing: 'end', simulateWelkin: false, nowMs: fixedNow }
+);
+assert.equal(pq.steps.length, 4);
+// Step 1: Anastasya C0 at pity 30 guaranteed => 60 hard
+assert.equal(pq.steps[0].costHard, 60);
+// Step 2: Anastasya Sig on future banner resets Fate Points to 0 => 150 hard (160 - 10 pity)
+assert.equal(pq.steps[1].costHard, 150);
+assert.equal(pq.steps[1].win1stHard, 70);
+// Step 3: Danica C0 after Anastasya resets char pity/guarantee => 180 hard
+assert.equal(pq.steps[2].costHard, 180);
+// Pull-order guardrail detects Anastasya Sig before Danica in 7.3-1
+assert.equal(pq.orderWarnings.length, 1);
+assert.ok(pq.orderWarnings[0].message.includes('Danica'));
+// Welkin bonus if added should be positive when user has 0 Welkin days
+assert.ok(pq.welkinBonusIfAdded > 0);
 
 console.log('wish-projection.test.js: all assertions passed!');

@@ -48,7 +48,8 @@
       "originRegion": "Liyue",
       "originDomain": "Hidden Palace of Lianshan Formula",
       "mechanicTags": [
-        "hp_scale"
+        "hp_scale",
+        "elem_dmg"
       ],
       "requiresMechanics": [],
       "requiresFullEnergy": false,
@@ -73,7 +74,8 @@
       "originRegion": "Natlan",
       "originDomain": "Ancient Watchtower",
       "mechanicTags": [
-        "burst_dmg"
+        "burst_dmg",
+        "elem_dmg"
       ],
       "requiresMechanics": [],
       "requiresFullEnergy": false,
@@ -321,7 +323,9 @@
       "acquisition": "limited_5",
       "originRegion": "Mondstadt",
       "originDomain": "Cecilia Garden",
-      "mechanicTags": [],
+      "mechanicTags": [
+        "crit_buff"
+      ],
       "requiresMechanics": [],
       "requiresFullEnergy": false,
       "requiresOnFieldStacking": false,
@@ -371,7 +375,9 @@
       "acquisition": "limited_5",
       "originRegion": "Fontaine",
       "originDomain": "Echoes of the Deep Tides",
-      "mechanicTags": [],
+      "mechanicTags": [
+        "elem_dmg"
+      ],
       "requiresMechanics": [],
       "requiresFullEnergy": false,
       "requiresOnFieldStacking": false,
@@ -447,6 +453,8 @@
       "originRegion": "Nod-Krai",
       "originDomain": "Lost Mooncourt",
       "mechanicTags": [
+        "er_battery",
+        "party_buff",
         "atk_buff"
       ],
       "requiresMechanics": [
@@ -761,6 +769,7 @@
       "originRegion": "Sumeru",
       "originDomain": "Tower of Abject Pride",
       "mechanicTags": [
+        "crit_buff",
         "em_scale"
       ],
       "requiresMechanics": [
@@ -813,6 +822,7 @@
       "originRegion": "Natlan",
       "originDomain": "Ancient Watchtower",
       "mechanicTags": [
+        "party_buff",
         "em_scale"
       ],
       "requiresMechanics": [],
@@ -965,7 +975,8 @@
       "originRegion": "Natlan",
       "originDomain": "Ancient Watchtower",
       "mechanicTags": [
-        "atk_buff"
+        "atk_buff",
+        "crit_buff"
       ],
       "requiresMechanics": [],
       "requiresFullEnergy": false,
@@ -1013,7 +1024,8 @@
       "originRegion": "Natlan",
       "originDomain": "Ancient Watchtower",
       "mechanicTags": [
-        "atk_buff"
+        "atk_buff",
+        "crit_buff"
       ],
       "requiresMechanics": [
         "nightsoul"
@@ -1085,7 +1097,10 @@
       "acquisition": "limited_5",
       "originRegion": "Mondstadt",
       "originDomain": "Cecilia Garden",
-      "mechanicTags": [],
+      "mechanicTags": [
+        "crit_buff",
+        "elem_dmg"
+      ],
       "requiresMechanics": [
         "hexerei"
       ],
@@ -1334,7 +1349,9 @@
       "acquisition": "limited_5",
       "originRegion": "Nod-Krai",
       "originDomain": "Lost Mooncourt",
-      "mechanicTags": [],
+      "mechanicTags": [
+        "crit_buff"
+      ],
       "requiresMechanics": [
         "lunar"
       ],
@@ -1520,7 +1537,8 @@
       "originDomain": "Echoes of the Deep Tides",
       "mechanicTags": [
         "er_battery",
-        "atk_buff"
+        "atk_buff",
+        "elem_dmg"
       ],
       "requiresMechanics": [],
       "requiresFullEnergy": false,
@@ -1545,7 +1563,8 @@
       "originRegion": "Liyue",
       "originDomain": "Hidden Palace of Lianshan Formula",
       "mechanicTags": [
-        "atk_buff"
+        "atk_buff",
+        "elem_dmg"
       ],
       "requiresMechanics": [],
       "requiresFullEnergy": false,
@@ -1570,7 +1589,8 @@
       "originRegion": "Mondstadt",
       "originDomain": "Cecilia Garden",
       "mechanicTags": [
-        "er_battery"
+        "er_battery",
+        "crit_buff"
       ],
       "requiresMechanics": [],
       "requiresFullEnergy": false,
@@ -1692,7 +1712,9 @@
       "acquisition": "limited_5",
       "originRegion": "Fontaine",
       "originDomain": "Echoes of the Deep Tides",
-      "mechanicTags": [],
+      "mechanicTags": [
+        "crit_buff"
+      ],
       "requiresMechanics": [
         "bond_of_life"
       ],
@@ -1743,6 +1765,7 @@
       "originRegion": "Mondstadt",
       "originDomain": "Cecilia Garden",
       "mechanicTags": [
+        "party_buff",
         "atk_buff"
       ],
       "requiresMechanics": [
@@ -1922,6 +1945,7 @@
       "mechanicTags": [
         "skill_dmg",
         "na_dmg",
+        "crit_buff",
         "em_scale"
       ],
       "requiresMechanics": [],
@@ -2068,7 +2092,8 @@
       "originRegion": "Mondstadt",
       "originDomain": "Cecilia Garden",
       "mechanicTags": [
-        "er_battery"
+        "er_battery",
+        "crit_buff"
       ],
       "requiresMechanics": [],
       "requiresFullEnergy": false,
@@ -2392,7 +2417,8 @@
       "originRegion": "Liyue",
       "originDomain": "Hidden Palace of Lianshan Formula",
       "mechanicTags": [
-        "er_battery"
+        "er_battery",
+        "elem_dmg"
       ],
       "requiresMechanics": [],
       "requiresFullEnergy": false,
@@ -2712,7 +2738,9 @@
       "acquisition": "starglitter",
       "originRegion": "Mondstadt",
       "originDomain": "Cecilia Garden",
-      "mechanicTags": [],
+      "mechanicTags": [
+        "crit_buff"
+      ],
       "requiresMechanics": [],
       "requiresFullEnergy": false,
       "requiresOnFieldStacking": false,
@@ -3444,7 +3472,9 @@
       "acquisition": "starglitter",
       "originRegion": "Mondstadt",
       "originDomain": "Cecilia Garden",
-      "mechanicTags": [],
+      "mechanicTags": [
+        "crit_buff"
+      ],
       "requiresMechanics": [],
       "requiresFullEnergy": false,
       "requiresOnFieldStacking": false,
@@ -3848,6 +3878,7 @@
       "originRegion": "Natlan",
       "originDomain": "Ancient Watchtower",
       "mechanicTags": [
+        "er_battery",
         "em_scale"
       ],
       "requiresMechanics": [],
@@ -3920,7 +3951,9 @@
       "acquisition": "limited_4",
       "originRegion": "Natlan",
       "originDomain": "Ancient Watchtower",
-      "mechanicTags": [],
+      "mechanicTags": [
+        "crit_buff"
+      ],
       "requiresMechanics": [],
       "requiresFullEnergy": false,
       "requiresOnFieldStacking": false,
@@ -4167,7 +4200,9 @@
       "acquisition": "starglitter",
       "originRegion": "Mondstadt",
       "originDomain": "Cecilia Garden",
-      "mechanicTags": [],
+      "mechanicTags": [
+        "crit_buff"
+      ],
       "requiresMechanics": [],
       "requiresFullEnergy": false,
       "requiresOnFieldStacking": false,
@@ -4366,7 +4401,8 @@
       "originDomain": "Court of Flowing Sand",
       "mechanicTags": [
         "er_battery",
-        "burst_dmg"
+        "burst_dmg",
+        "crit_buff"
       ],
       "requiresMechanics": [],
       "requiresFullEnergy": false,
@@ -4871,7 +4907,9 @@
       "acquisition": "starglitter",
       "originRegion": "Liyue",
       "originDomain": "Hidden Palace of Lianshan Formula",
-      "mechanicTags": [],
+      "mechanicTags": [
+        "crit_buff"
+      ],
       "requiresMechanics": [],
       "requiresFullEnergy": false,
       "requiresOnFieldStacking": false,
@@ -5048,7 +5086,9 @@
       "originRegion": "Natlan",
       "originDomain": "Ancient Watchtower",
       "mechanicTags": [
-        "ca_dmg"
+        "ca_dmg",
+        "crit_buff",
+        "elem_dmg"
       ],
       "requiresMechanics": [],
       "requiresFullEnergy": false,
@@ -5150,7 +5190,8 @@
       "originDomain": "Cecilia Garden",
       "mechanicTags": [
         "er_battery",
-        "skill_dmg"
+        "skill_dmg",
+        "crit_buff"
       ],
       "requiresMechanics": [],
       "requiresFullEnergy": false,
@@ -5203,7 +5244,8 @@
       "originDomain": "Echoes of the Deep Tides",
       "mechanicTags": [
         "er_battery",
-        "skill_dmg"
+        "skill_dmg",
+        "crit_buff"
       ],
       "requiresMechanics": [],
       "requiresFullEnergy": false,
@@ -5440,7 +5482,9 @@
       "acquisition": "starglitter",
       "originRegion": "Mondstadt",
       "originDomain": "Cecilia Garden",
-      "mechanicTags": [],
+      "mechanicTags": [
+        "crit_buff"
+      ],
       "requiresMechanics": [],
       "requiresFullEnergy": false,
       "requiresOnFieldStacking": false,
@@ -5638,7 +5682,8 @@
       "originRegion": "Mondstadt",
       "originDomain": "Cecilia Garden",
       "mechanicTags": [
-        "em_scale"
+        "em_scale",
+        "elem_dmg"
       ],
       "requiresMechanics": [],
       "requiresFullEnergy": false,
@@ -5662,7 +5707,9 @@
       "acquisition": "bp",
       "originRegion": "Mondstadt",
       "originDomain": "Cecilia Garden",
-      "mechanicTags": [],
+      "mechanicTags": [
+        "elem_dmg"
+      ],
       "requiresMechanics": [],
       "requiresFullEnergy": false,
       "requiresOnFieldStacking": false,
@@ -5760,7 +5807,8 @@
       "originDomain": "Cecilia Garden",
       "mechanicTags": [
         "skill_dmg",
-        "burst_dmg"
+        "burst_dmg",
+        "elem_dmg"
       ],
       "requiresMechanics": [],
       "requiresFullEnergy": false,
@@ -6424,7 +6472,9 @@
       "acquisition": "f2p_craft_fish",
       "originRegion": "Mondstadt",
       "originDomain": "Cecilia Garden",
-      "mechanicTags": [],
+      "mechanicTags": [
+        "crit_buff"
+      ],
       "requiresMechanics": [],
       "requiresFullEnergy": false,
       "requiresOnFieldStacking": false,
