@@ -4,6 +4,13 @@ Engineering and release log for **AaruDB**. *(Curated in-app player release note
 
 ---
 
+## [2026-12-07] — Weapon Rankings F2P Baseline & Passive Gating
+### Added & Fixed
+- **F2P Baseline (`100%`) Relative Index (`js/science/context-engine.js`, `js/prototype-app.js`, `prototype.css`):** Anchors every character's Weapon Rankings to their top accessible F2P/4★ weapon (`100%`), renders horizontal relative bars + `%` readouts and a highlighted `F2P Baseline` row, and adds an assumptions footer (`Role · Set · Mode`).
+- **Context-Aware Passive Gating:** Penalizes `Sacrificial Jade` when `isOnField` is true (`Off-field passive (>10s breaks)`), and discounts `Reliquary of Truth` when neither the character nor their saved team includes Dendro (`Half passive (no Lunar-Bloom)`).
+
+---
+
 ## [2026-12-06] — Multi-Phase Pull Queue, 7.3 Data Sync & Today Resin Slack
 ### Added
 - **Multi-Phase Pull Queue (`js/calculations.js`, `js/prototype-app.js`, `prototype.css`):** Added `calcPullQueueWaterfall()` and an ordered Pull Queue inside Wish & Pity Breakdown supporting any permutation of Characters (`C0`–`C6`) and Weapons (`R1`–`R5`) across `7.3 P1`, `7.3 P2`, `7.4 P1`, and `7.4 P2`—with `Day 1` / `Last Day` timing toggle, automatic `+5` monthly Paimon's Bargains Fates, a live `+ Simulate Welkin (30d)` What-If delta, automatic Pull-Order Guardrail warnings when a Weapon precedes a Character in the same phase, and co-featured weapon contingency tags.

@@ -34,13 +34,13 @@
         document.documentElement.dataset.aaruMode = isMobile ? 'mobile' : 'desktop';
         var l = document.createElement('link');
         l.rel = 'stylesheet';
-        l.href = isMobile ? './css/mobile-ios.css?v=20261128v2' : './prototype.css?v=20261206p161';
+        l.href = isMobile ? './css/mobile-ios.css?v=20261128v2' : './prototype.css?v=20261207p162';
         document.head.appendChild(l);
       } catch (e) {
         document.documentElement.dataset.aaruMode = 'desktop';
         var fallback = document.createElement('link');
         fallback.rel = 'stylesheet';
-        fallback.href = './prototype.css?v=20261206p161';
+        fallback.href = './prototype.css?v=20261207p162';
         document.head.appendChild(fallback);
       }
     })();
@@ -287,7 +287,7 @@
       s.type = 'module';
       s.src = document.documentElement.dataset.aaruMode === 'mobile'
         ? './js/mobile-ios-app.js?v=20261128v3'
-        : './js/prototype-app.js?v=20261206p161';
+        : './js/prototype-app.js?v=20261207p162';
       document.body.appendChild(s);
     })();
   </script>

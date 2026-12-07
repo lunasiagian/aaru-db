@@ -5174,12 +5174,25 @@ async function openCharacterWeaponRankingModal({ char, staticProfile, sandboxCtx
       return members.includes(char.key) && members.some((m) => m !== char.key && FLAT_ATK_BUFFERS.has(m));
     }) ||
     (Array.isArray(state.synergyTeamSlots) && state.synergyAnchorKey === char.key && state.synergyTeamSlots.some((m) => FLAT_ATK_BUFFERS.has(m)));
+  const teamMembers = new Set();
+  for (const t of account?.teams || []) {
+    const members = Array.isArray(t?.members) ? t.members : [];
+    if (members.includes(char.key)) {
+      for (const m of members) if (m && m !== char.key) teamMembers.add(m);
+    }
+  }
+  if (Array.isArray(state.synergyTeamSlots) && state.synergyAnchorKey === char.key) {
+    for (const m of state.synergyTeamSlots) if (m && m !== char.key) teamMembers.add(m);
+  }
+  const teamElements = [...teamMembers].map((m) => getCharacterMeta(m)?.element).filter(Boolean);
   const ranked = rankWeaponsByVector(char.meta, staticProfile, sandboxCtx, weaponsIndex, ownedWeapons, kitData, {
     activeSetKey,
     hasFlatAtkBuffer,
+    teamElements,
     constellation: Number(char.constellation || 0)
   });
   const sigWeapon = ranked.find((w) => w.isSignature) || null;
+  const baselineWeapon = ranked.find((w) => w.isF2pBaseline) || null;
   const equippedKey = char.equippedWeapon?.key || '';
   const activeModeLabel = sandboxCtx?.chosenMode?.label || sandboxCtx?.activeLens || 'Default Role';
 
@@ -5257,8 +5270,11 @@ async function openCharacterWeaponRankingModal({ char, staticProfile, sandboxCtx
                     : topCopy
                       ? `Lv.${topCopy.level || 1} R${topCopy.refinement || 1}${holder ? ` (${holder})` : ''}`
                       : 'Unowned';
+                  const relPct = Number.isFinite(w.relativePct) ? w.relativePct : 100;
+                  const barPct = Math.max(12, Math.min(100, Math.round(((relPct - 65) / 65) * 100)));
+                  const pctTone = w.isF2pBaseline ? 'text-gold' : relPct >= 106 ? 'text-mint' : relPct < 96 ? 'muted' : '';
                   return `
-                    <button type="button" class="p-weprank-row ${w.isSignature ? 'is-sig' : ''} ${!w.owned ? 'is-unowned' : ''}" data-wr-inspect="${esc(w.key)}">
+                    <button type="button" class="p-weprank-row ${w.isSignature ? 'is-sig' : ''} ${w.isF2pBaseline ? 'is-baseline' : ''} ${!w.owned ? 'is-unowned' : ''}" data-wr-inspect="${esc(w.key)}">
                       <div class="p-weprank-row-left">
                         <span class="p-weprank-num mono">#${idx + 1}</span>
                         ${renderAssetIcon('weapons', w.key, w.name, 'icon-sm')}
@@ -5267,10 +5283,15 @@ async function openCharacterWeaponRankingModal({ char, staticProfile, sandboxCtx
                             <span>${esc(w.name)}</span>
                             <span class="mono text-gold" style="font-size:11.5px;">${w.rarity}★</span>
                             ${w.isSignature ? '<span class="p-badge p-badge-gold mono" style="font-size:10px;padding:1px 6px;">Signature</span>' : ''}
+                            ${w.isF2pBaseline ? '<span class="p-badge p-badge-mint mono" style="font-size:10px;padding:1px 6px;">F2P Baseline</span>' : ''}
                             ${isEquipped ? '<span class="p-badge mono text-mint" style="font-size:10px;padding:1px 6px;">Equipped</span>' : ''}
                             ${w.overcapWarning ? `<span class="p-badge p-badge-amber mono" style="font-size:10px;padding:1px 6px;" title="${esc(w.overcapWarning)}">CR Overcap</span>` : ''}
                           </div>
                           <div class="p-row-sub mono" style="font-size:11.5px;">${w.baseAtk} ATK · ${esc(w.substat || '—')} ${esc(w.substatValue || '')}${w.reasons.length ? ` · ${esc(w.reasons.join(' · '))}` : ''}</div>
+                          <div class="p-weprank-bar-wrap" aria-hidden="true">
+                            <span class="p-weprank-bar"><i class="${w.isF2pBaseline ? 'is-baseline' : relPct >= 106 ? 'is-top' : ''}" style="width:${barPct}%;"></i></span>
+                            <span class="p-weprank-pct mono ${pctTone}">${relPct}%</span>
+                          </div>
                         </div>
                       </div>
                       <span class="p-twopc-owned mono ${w.owned ? 'has-pair' : ''}">${esc(ownLabel)}</span>
@@ -5281,6 +5302,11 @@ async function openCharacterWeaponRankingModal({ char, staticProfile, sandboxCtx
             : '<div class="muted" style="padding:16px 4px;font-size:13px;">No weapons match the selected Owned / Rarity filter.</div>'
         }
       </div>
+      ${
+        baselineWeapon
+          ? `<div class="p-weprank-assumptions mono">Relative index anchored to <strong>${esc(baselineWeapon.name)} (100% F2P Baseline)</strong> · ${esc(activeModeLabel)}${activeSetKey ? ` · ${esc(activeSetKey)}` : ''} · ${esc(sandboxCtx?.deploymentMode?.shortLabel || 'Abyss')}</div>`
+          : ''
+      }
     `;
 
     bodyEl.querySelectorAll('[data-wr-own]').forEach((btn) => {

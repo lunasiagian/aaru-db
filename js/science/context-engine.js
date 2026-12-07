@@ -984,7 +984,12 @@ export function rankWeaponsByVector(
   extraOptions = {}
 ) {
   if (!Array.isArray(weaponsIndex) || !weaponsIndex.length) return [];
-  const { activeSetKey = '', hasFlatAtkBuffer = false } = extraOptions || {};
+  const { activeSetKey = '', hasFlatAtkBuffer = false, teamElements = [] } = extraOptions || {};
+  const teamElemSet = new Set((teamElements || []).map((e) => String(e || '').toLowerCase()));
+  const hasDendroContext =
+    String(charMeta?.element || profile?.element || '').toLowerCase() === 'dendro' ||
+    teamElemSet.has('dendro') ||
+    /bloom/i.test(String(context?.activeLens || '') + ' ' + String(context?.chosenMode?.label || ''));
   const normActiveSet = String(activeSetKey || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const activeSetCR =
     normActiveSet.includes('nightoftheskysunveiling')
@@ -1048,7 +1053,7 @@ export function rankWeaponsByVector(
   const baseAtkMod = lowBaseAtkProtected ? 1.0 : 0.45;
   const baselineCritRate = Number(profile?.baselineCritRate ?? 5.0);
 
-  return weaponsIndex
+  const sorted = weaponsIndex
     .filter(
       (w) =>
         w.weaponType === wepType &&
@@ -1101,6 +1106,14 @@ export function rankWeaponsByVector(
       }
       if (w.requiresOnFieldStacking && !isOnField) {
         score -= 3.5;
+      }
+      if (w.key === 'SacrificialJade' && isOnField) {
+        score -= 2.8;
+        reasons.push('Off-field passive (>10s breaks)');
+      }
+      if (w.key === 'ReliquaryOfTruth' && !hasDendroContext) {
+        score -= 1.4;
+        reasons.push('Half passive (no Lunar-Bloom)');
       }
 
       // 2. Substat alignment with active context weights
@@ -1268,6 +1281,31 @@ export function rankWeaponsByVector(
       };
     })
     .sort((a, b) => b.score - a.score || b.rarity - a.rarity || b.baseAtk - a.baseAtk);
+
+  // Anchor relative % index to top accessible F2P / 4★ baseline (100%)
+  const baselineCand =
+    sorted.find(
+      (w) =>
+        w.acquisition === 'f2p_craft_fish' ||
+        (w.rarity === 4 && w.acquisition === 'gacha_4') ||
+        w.key === 'ThrillingTalesOfDragonSlayers' ||
+        w.key === 'BlackTassel'
+    ) || sorted[Math.min(2, Math.max(0, sorted.length - 1))];
+  const baselineScore = baselineCand ? baselineCand.score : 0;
+  const baselineName = baselineCand ? baselineCand.name : '';
+
+  return sorted.map((w) => {
+    const isF2pBaseline = Boolean(baselineCand && w.key === baselineCand.key);
+    const relativePct = isF2pBaseline
+      ? 100
+      : Math.max(65, Math.min(135, Math.round(100 + (w.score - baselineScore) * 2.5)));
+    return {
+      ...w,
+      isF2pBaseline,
+      baselineName,
+      relativePct
+    };
+  });
 }
 
 /**
