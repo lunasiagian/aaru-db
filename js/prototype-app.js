@@ -1301,6 +1301,7 @@ function attachCardTilt(container) {
 
 const RESIN_CAP = 200;
 const CONDENSED_CAP = 5;
+const CONDENSED_COST = 60;
 const RESIN_REGEN_MS = 8 * 60 * 1000;
 let resinTickerId = null;
 
@@ -1611,7 +1612,7 @@ function renderTodayView(container, account) {
           : `Guaranteed mats need ~${guaranteedMatDays}d vs. ${daysToPatch}d left — finish #1 Lv.80 Ready first and hold Fragile Resin.`;
   const launchPrepLine =
     daysToPatch <= 2
-      ? `Launch Eve: Bank 5 Condensed Resin (200) + hold Original Resin before maintenance → enter ${patchCal.nextLabel} with ~360–400 Day-1 Resin.`
+      ? `Launch Eve: Bank 5 Condensed Resin (300) + hold Original Resin before maintenance → enter ${patchCal.nextLabel} with ~460–500 Day-1 Resin.`
       : daysToPatch <= 14
         ? `7.3 Prep (${daysToPatch}d to ${patchCal.nextPhaseDateShort}): New sets (Epochal Advent · Empyrean Sojourn) & new Boss drop Day 1 — save Fragile Resin.`
         : '';
@@ -1696,7 +1697,7 @@ function renderTodayView(container, account) {
             </div>
           </div>
           <div class="p-resin-stamps">
-            <div class="p-resin-condensed" title="Condensed Resin (${resinState.condensed}/5 — 40 Original Resin each)">
+            <div class="p-resin-condensed" title="Condensed Resin (${resinState.condensed}/5 — ${CONDENSED_COST} Original Resin each)">
               <span class="p-resin-sub-lbl mono">CONDENSED</span>
               <div class="p-resin-pips" aria-label="${resinState.condensed} of 5 Condensed Resin">
                 ${[0, 1, 2, 3, 4].map((i) => `<span class="p-resin-pip${i < resinState.condensed ? ' is-filled' : ''}" aria-hidden="true"></span>`).join('')}
@@ -1727,7 +1728,7 @@ function renderTodayView(container, account) {
         <div id="p-resin-action-rail" class="p-resin-rail">
           <button type="button" class="p-btn p-btn-outline p-btn-xs mono" data-p-resin-act="spend20" ${readOnly || resinState.current < 20 ? 'disabled' : ''} title="Spend 20 Original Resin (Domain / Ley Line)">-20</button>
           <button type="button" class="p-btn p-btn-outline p-btn-xs mono" data-p-resin-act="spend40" ${readOnly || resinState.current < 40 ? 'disabled' : ''} title="Spend 40 Original Resin (World Boss)">-40</button>
-          <button type="button" class="p-btn p-btn-outline p-btn-xs mono" data-p-resin-act="condense" ${readOnly || resinState.current < 40 || resinState.condensed >= 5 ? 'disabled' : ''} title="Craft 1 Condensed Resin (-40 Original, +1 Condensed)">Condense</button>
+          <button type="button" class="p-btn p-btn-outline p-btn-xs mono" data-p-resin-act="condense" ${readOnly || resinState.current < CONDENSED_COST || resinState.condensed >= CONDENSED_CAP ? 'disabled' : ''} title="Craft 1 Condensed Resin (-${CONDENSED_COST} Original, +1 Condensed)">Condense</button>
           <button type="button" class="p-btn p-btn-outline p-btn-xs mono" data-p-resin-act="useCond" ${readOnly || resinState.condensed <= 0 ? 'disabled' : ''} title="Spend 1 Condensed Resin">-1 Cond</button>
           ${!readOnly ? `<button type="button" id="p-resin-edit-btn" class="p-inline-edit-btn" aria-expanded="false" aria-controls="p-resin-edit-form">Edit</button>` : ''}
         </div>
@@ -2168,9 +2169,9 @@ function renderTodayView(container, account) {
         commitResinChange(live.current - 20, live.condensed, true, `Spent 20 Resin (${live.current - 20}/200)`);
       } else if (act === 'spend40' && live.current >= 40) {
         commitResinChange(live.current - 40, live.condensed, true, `Spent 40 Resin (${live.current - 40}/200)`);
-      } else if (act === 'condense' && live.current >= 40 && live.condensed < CONDENSED_CAP) {
+      } else if (act === 'condense' && live.current >= CONDENSED_COST && live.condensed < CONDENSED_CAP) {
         commitResinChange(
-          live.current - 40,
+          live.current - CONDENSED_COST,
           live.condensed + 1,
           true,
           `Condensed Resin crafted (${live.condensed + 1}/5)`
@@ -2255,7 +2256,7 @@ function renderTodayView(container, account) {
       const bCond = container.querySelector('[data-p-resin-act="condense"]');
       if (b20) b20.disabled = live.current < 20;
       if (b40) b40.disabled = live.current < 40;
-      if (bCond) bCond.disabled = live.current < 40 || live.condensed >= CONDENSED_CAP;
+      if (bCond) bCond.disabled = live.current < CONDENSED_COST || live.condensed >= CONDENSED_CAP;
     }
   }, 60_000);
   const moraEditBtn = document.getElementById('p-hud-edit-mora');

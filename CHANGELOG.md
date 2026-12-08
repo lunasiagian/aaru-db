@@ -4,8 +4,9 @@ Engineering and release log for **AaruDB**. *(Curated in-app player release note
 
 ---
 
-## [2026-12-07] — Weapon Rankings F2P Baseline & Passive Gating
+## [2026-12-07] — Weapon Rankings F2P Baseline, Passive Gating & Condensed Resin 60 Hotfix
 ### Added & Fixed
+- **Condensed Resin Cost Hotfix (`js/prototype-app.js`, `js/ui-hud.js`):** Updated Condensed Resin crafting cost from `40` → `60` Original Resin (`CONDENSED_COST = 60`), updated button disable thresholds, tooltips, and Launch-Eve 5-Condensed callout (`300` Condensed / `~460–500` Day-1 Resin).
 - **F2P Baseline (`100%`) Relative Index (`js/science/context-engine.js`, `js/prototype-app.js`, `prototype.css`):** Anchors every character's Weapon Rankings to their top accessible F2P/4★ weapon (`100%`), renders horizontal relative bars + `%` readouts and a highlighted `F2P Baseline` row, and adds an assumptions footer (`Role · Set · Mode`).
 - **Context-Aware Passive Gating:** Penalizes `Sacrificial Jade` when `isOnField` is true (`Off-field passive (>10s breaks)`), and discounts `Reliquary of Truth` when neither the character nor their saved team includes Dendro (`Half passive (no Lunar-Bloom)`).
 

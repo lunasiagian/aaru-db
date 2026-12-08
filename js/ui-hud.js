@@ -374,7 +374,7 @@ export function renderHudTab(container, state, handlers) {
       ? `<div class="resin-gizmo-actions">
                          <button type="button" class="btn btn-ghost btn-xs mono" data-resin-spend="20" ${curResin < 20 ? 'disabled' : ''}>-20</button>
                          <button type="button" class="btn btn-ghost btn-xs mono" data-resin-spend="40" ${curResin < 40 ? 'disabled' : ''}>-40</button>
-                         <button type="button" class="btn btn-outline btn-xs mono" data-resin-condense ${curResin < 40 || curCondensed >= 5 ? 'disabled' : ''}>Condense</button>
+                         <button type="button" class="btn btn-outline btn-xs mono" data-resin-condense ${curResin < 60 || curCondensed >= 5 ? 'disabled' : ''}>Condense</button>
                        </div>`
       : ''
     }
@@ -466,8 +466,8 @@ export function renderHudTab(container, state, handlers) {
     container.querySelector('[data-resin-condense]')?.addEventListener('click', () => {
       const curR = Math.max(0, Number(wallet.resin ?? 160));
       const curC = Math.max(0, Number(wallet.condensedResin ?? 0));
-      if (curR < 40 || curC >= 5) return;
-      handlers.onUpdateWalletPatch?.({ resin: curR - 40, condensedResin: curC + 1 }, 'Condensed 1 Resin (+1)');
+      if (curR < 60 || curC >= 5) return;
+      handlers.onUpdateWalletPatch?.({ resin: curR - 60, condensedResin: curC + 1 }, 'Condensed 1 Resin (+1)');
     });
     container.querySelectorAll('[data-check-group]').forEach((cb) => {
       cb.addEventListener('change', () => handlers.onToggleChecklist(cb.dataset.checkGroup, cb.dataset.checkId, cb.checked));
