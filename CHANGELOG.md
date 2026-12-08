@@ -4,6 +4,12 @@ Engineering and release log for **AaruDB**. *(Curated in-app player release note
 
 ---
 
+## [2026-12-08] — Resin & Wallet Persistence Race Fix
+### Fixed
+- **Serialized Wallet Save Queue & SWR Race Guard (`js/prototype-app.js`):** Replaced render-scoped `resinSaveInFlight`/`moraSaveInFlight` flags with a module-level serialized `enqueueWalletSave()` queue, live `SAVING…` badge on Resin Dispatch while Apps Script writes are in flight, `beforeunload` warning during pending saves, and a startup SWR guard preventing slow `getSheet` responses from overwriting newer local Resin/Mora edits.
+
+---
+
 ## [2026-12-07] — Weapon Rankings F2P Baseline, Passive Gating & Condensed Resin 60 Hotfix
 ### Added & Fixed
 - **Condensed Resin Cost Hotfix (`js/prototype-app.js`, `js/ui-hud.js`):** Updated Condensed Resin crafting cost from `40` → `60` Original Resin (`CONDENSED_COST = 60`), updated button disable thresholds, tooltips, and Launch-Eve 5-Condensed callout (`300` Condensed / `~460–500` Day-1 Resin).

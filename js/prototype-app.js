@@ -1304,6 +1304,46 @@ const CONDENSED_CAP = 5;
 const CONDENSED_COST = 60;
 const RESIN_REGEN_MS = 8 * 60 * 1000;
 let resinTickerId = null;
+let walletSaveChain = Promise.resolve();
+let walletSavePending = 0;
+let lastLocalWalletEditMs = 0;
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('beforeunload', (ev) => {
+    if (walletSavePending > 0) {
+      ev.preventDefault();
+      ev.returnValue = '';
+    }
+  });
+}
+
+function syncResinSavingBadge(account) {
+  const regenEl = document.getElementById('p-resin-regen');
+  if (!regenEl) return;
+  if (walletSavePending > 0) {
+    regenEl.textContent = 'SAVING…';
+    regenEl.classList.remove('p-badge-coral');
+    regenEl.classList.add('p-badge-amber');
+    return;
+  }
+  const live = calcLiveResinState(account?.wallet);
+  regenEl.textContent = live.regenLabel;
+  regenEl.classList.remove('p-badge-amber');
+  regenEl.classList.toggle('p-badge-coral', live.isCapped);
+}
+
+function enqueueWalletSave(username, walletSnapshot) {
+  lastLocalWalletEditMs = Date.now();
+  if (state.isPreviewDemo) return Promise.resolve({ ok: true, mode: 'demo' });
+  walletSavePending += 1;
+  const run = walletSaveChain
+    .catch(() => {})
+    .then(() => saveAccountSection(username, 'wallet', walletSnapshot));
+  walletSaveChain = run.finally(() => {
+    walletSavePending = Math.max(0, walletSavePending - 1);
+  });
+  return run;
+}
 
 function clearResinTicker() {
   if (resinTickerId) {
@@ -1692,7 +1732,7 @@ function renderTodayView(container, account) {
               <span class="p-res-label">Resin Dispatch</span>
               <div class="p-resin-val-row">
                 <strong id="p-resin-current" class="p-resin-val mono ${resinState.isCapped ? 'text-amber' : 'text-cyan'}">${resinState.current}<span class="p-resin-cap">/200</span></strong>
-                <span id="p-resin-regen" class="p-badge mono ${resinState.isCapped ? 'p-badge-coral' : ''}">${esc(resinState.regenLabel)}</span>
+                <span id="p-resin-regen" class="p-badge mono ${walletSavePending > 0 ? 'p-badge-amber' : resinState.isCapped ? 'p-badge-coral' : ''}" aria-live="polite">${esc(walletSavePending > 0 ? 'SAVING…' : resinState.regenLabel)}</span>
               </div>
             </div>
           </div>
@@ -2116,10 +2156,8 @@ function renderTodayView(container, account) {
   });
 
   // Live Resin Dispatch controls + 60s regen ticker
-  let resinSaveInFlight = false;
   const commitResinChange = async (nextOrig, nextCond, preserveRemainder, toastMsg) => {
-    if (readOnly || resinSaveInFlight) return;
-    resinSaveInFlight = true;
+    if (readOnly) return;
     const nowMs = Date.now();
     const liveBefore = calcLiveResinState(account.wallet, nowMs);
     const prevWallet = { ...(account.wallet || {}) };
@@ -2130,23 +2168,28 @@ function renderTodayView(container, account) {
         ? nowMs - liveBefore.remainderMs
         : nowMs;
 
-    account.wallet = {
+    const nextWallet = {
       ...prevWallet,
       resin: clampedOrig,
       condensedResin: clampedCond,
       resinUpdatedAt: new Date(anchorMs).toISOString(),
       lastManualEditAt: new Date(nowMs).toISOString()
     };
+    account.wallet = nextWallet;
     recordDataStamp('edit', 'RESIN');
+    const savePromise = enqueueWalletSave(state.sessionUser, nextWallet);
     renderTodayView(container, account);
     try {
-      if (!state.isPreviewDemo) {
-        await saveAccountSection(state.sessionUser, 'wallet', account.wallet);
-      }
+      await savePromise;
+      syncResinSavingBadge(account);
       if (toastMsg) showToast(toastMsg);
     } catch (err) {
-      account.wallet = prevWallet;
-      renderTodayView(container, account);
+      if (account.wallet === nextWallet) {
+        account.wallet = prevWallet;
+        renderTodayView(container, account);
+      } else {
+        syncResinSavingBadge(account);
+      }
       if (isSessionExpiredError(err)) {
         handleSessionExpired('Your session expired. Please sign in again.');
         return;
@@ -2156,8 +2199,6 @@ function renderTodayView(container, account) {
         actionLabel: 'Retry',
         onAction: () => commitResinChange(nextOrig, nextCond, preserveRemainder, toastMsg)
       });
-    } finally {
-      resinSaveInFlight = false;
     }
   };
 
@@ -2242,8 +2283,15 @@ function renderTodayView(container, account) {
       valEl.classList.toggle('text-cyan', !live.isCapped);
     }
     if (regenEl) {
-      regenEl.textContent = live.regenLabel;
-      regenEl.classList.toggle('p-badge-coral', live.isCapped);
+      if (walletSavePending > 0) {
+        regenEl.textContent = 'SAVING…';
+        regenEl.classList.remove('p-badge-coral');
+        regenEl.classList.add('p-badge-amber');
+      } else {
+        regenEl.textContent = live.regenLabel;
+        regenEl.classList.remove('p-badge-amber');
+        regenEl.classList.toggle('p-badge-coral', live.isCapped);
+      }
     }
     if (fillEl) {
       fillEl.style.width = `${live.pct}%`;
@@ -2265,10 +2313,8 @@ function renderTodayView(container, account) {
   const moraInput = document.getElementById('p-hud-mora-input');
   const moraPreview = document.getElementById('p-hud-mora-preview');
   const moraCancel = document.getElementById('p-hud-mora-cancel');
-  let moraSaveInFlight = false;
   const commitMoraChange = async (nextMora) => {
-    if (readOnly || moraSaveInFlight) return;
-    moraSaveInFlight = true;
+    if (readOnly) return;
     const clamped = Math.max(0, Math.min(999_999_999, Math.round(Number(nextMora) || 0)));
     const prevWallet = { ...(account.wallet || {}) };
     const prevInvMora =
@@ -2277,27 +2323,32 @@ function renderTodayView(container, account) {
         : account.inventory?.Mora;
     const hadInvMora = Boolean(account.inventory && 'Mora' in account.inventory);
 
-    account.wallet = {
+    const nextWallet = {
       ...prevWallet,
       mora: clamped,
       lastManualEditAt: new Date().toISOString()
     };
+    account.wallet = nextWallet;
     if (!account.inventory) account.inventory = {};
     account.inventory.Mora = { ...(typeof prevInvMora === 'object' && prevInvMora ? prevInvMora : {}), count: clamped };
     recordDataStamp('edit', 'MORA');
+    const savePromise = enqueueWalletSave(state.sessionUser, nextWallet);
     renderTodayView(container, account);
     try {
-      if (!state.isPreviewDemo) {
-        await saveAccountSection(state.sessionUser, 'wallet', account.wallet);
-      }
+      await savePromise;
+      syncResinSavingBadge(account);
       showToast(`Bag Mora updated to ${clamped.toLocaleString()}`);
     } catch (err) {
-      account.wallet = prevWallet;
-      if (account.inventory) {
-        if (hadInvMora) account.inventory.Mora = prevInvMora;
-        else delete account.inventory.Mora;
+      if (account.wallet === nextWallet) {
+        account.wallet = prevWallet;
+        if (account.inventory) {
+          if (hadInvMora) account.inventory.Mora = prevInvMora;
+          else delete account.inventory.Mora;
+        }
+        renderTodayView(container, account);
+      } else {
+        syncResinSavingBadge(account);
       }
-      renderTodayView(container, account);
       if (isSessionExpiredError(err)) {
         handleSessionExpired('Your session expired. Please sign in again.');
         return;
@@ -2307,8 +2358,6 @@ function renderTodayView(container, account) {
         actionLabel: 'Retry',
         onAction: () => commitMoraChange(clamped)
       });
-    } finally {
-      moraSaveInFlight = false;
     }
   };
   if (moraEditBtn && moraForm && moraInput) {
@@ -8570,9 +8619,18 @@ async function bootstrap() {
         if (cached) {
           await applySession(cached);
           if (!isOfflineMode()) {
+            const swrFetchStartedAt = Date.now();
             restoreAccountSession(user)
               .then((fresh) => {
-                if (state.sessionUser === user && fresh?.account) applySession(fresh);
+                if (state.sessionUser === user && fresh?.account) {
+                  if ((walletSavePending > 0 || lastLocalWalletEditMs >= swrFetchStartedAt) && state.ownAccount?.wallet) {
+                    fresh.account.wallet = { ...state.ownAccount.wallet };
+                    if (state.ownAccount.inventory?.Mora) {
+                      fresh.account.inventory = { ...(fresh.account.inventory || {}), Mora: state.ownAccount.inventory.Mora };
+                    }
+                  }
+                  applySession(fresh);
+                }
               })
               .catch((err) => {
                 if (isSessionExpiredError(err)) {
