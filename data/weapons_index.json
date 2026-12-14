@@ -2,8 +2,8 @@
   "meta": {
     "source": "dimbreath+lunaris",
     "dimbreath": 236,
-    "lunaris": 23,
-    "count": 259
+    "lunaris": 24,
+    "count": 260
   },
   "weapons": [
     {
@@ -1696,6 +1696,29 @@
       "isLowBaseAtkSpecialist": false,
       "dataSource": "dimbreath",
       "icon": "https://enka.network/ui/UI_EquipIcon_Pole_Kunwu.png"
+    },
+    {
+      "id": 13518,
+      "key": "WeaponPolearm",
+      "name": "Weapon: Polearm",
+      "rarity": 5,
+      "weaponType": "Polearm",
+      "baseAtk": 674,
+      "baseAtk90": 674,
+      "substat": "CRIT Rate",
+      "substatKey": "critRate_",
+      "substatValue": "22.1%",
+      "substatVal90": 22.1,
+      "acquisition": "limited_5",
+      "originRegion": "Liyue",
+      "originDomain": "Hidden Palace of Lianshan Formula",
+      "mechanicTags": [],
+      "requiresMechanics": [],
+      "requiresFullEnergy": false,
+      "requiresOnFieldStacking": false,
+      "isLowBaseAtkSpecialist": false,
+      "dataSource": "lunaris",
+      "icon": "https://api.lunaris.moe/data/assets/weaponicon/UI_EquipIcon_Pole_Carpio.webp"
     },
     {
       "id": 11515,

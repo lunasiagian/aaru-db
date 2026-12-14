@@ -1,8 +1,8 @@
 {
-  "version": "7.2.54",
+  "version": "7.3.50",
   "engine": "python-sklearn-pandas-dimbreath",
-  "count": 127,
-  "reviewCount": 10,
+  "count": 129,
+  "reviewCount": 12,
   "profiles": {
     "KamisatoAyaka": {
       "name": "Kamisato Ayaka",
@@ -124,11 +124,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.3234,
-        "off_field_sub_dps": 0.625,
-        "support_buffer": 0.0117,
-        "sustain_utility": 0.124,
-        "reaction_enabler": 0.4129
+        "on_field_carry": 0.3326,
+        "off_field_sub_dps": 0.6307,
+        "support_buffer": 0.012,
+        "sustain_utility": 0.1238,
+        "reaction_enabler": 0.4123
       },
       "roles": [
         "off_field_sub_dps"
@@ -194,18 +194,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 0,
       "clusterProbs": [
-        0.06,
-        0.527,
-        0.103,
-        0.02,
-        0.099,
-        0.078,
-        0.012,
-        0.101
+        0.359,
+        0.07,
+        0.274,
+        0.016,
+        0.063,
+        0.007,
+        0.082,
+        0.129
       ],
-      "clusterDistance": 2.352,
+      "clusterDistance": 2.27,
       "nearestPeers": [
         {
           "key": "Chasca",
@@ -345,11 +345,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.018,
-        "off_field_sub_dps": 0.2025,
-        "support_buffer": 0.9737,
-        "sustain_utility": 0.9879,
-        "reaction_enabler": 0.176
+        "on_field_carry": 0.0178,
+        "off_field_sub_dps": 0.2124,
+        "support_buffer": 0.9735,
+        "sustain_utility": 0.9884,
+        "reaction_enabler": 0.1727
       },
       "roles": [
         "support_buffer",
@@ -430,18 +430,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
+        0.218,
+        0.091,
+        0.289,
+        0.02,
+        0.08,
+        0.019,
         0.094,
-        0.407,
-        0.12,
-        0.023,
-        0.101,
-        0.09,
-        0.011,
-        0.153
+        0.189
       ],
-      "clusterDistance": 3.394,
+      "clusterDistance": 3.46,
       "nearestPeers": [
         {
           "key": "Lynette",
@@ -581,11 +581,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.2399,
-        "off_field_sub_dps": 0.8672,
-        "support_buffer": 0.0052,
-        "sustain_utility": 0.8457,
-        "reaction_enabler": 0.034
+        "on_field_carry": 0.2417,
+        "off_field_sub_dps": 0.8571,
+        "support_buffer": 0.0055,
+        "sustain_utility": 0.8447,
+        "reaction_enabler": 0.0383
       },
       "roles": [
         "off_field_sub_dps",
@@ -660,18 +660,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.093,
-        0.372,
-        0.095,
-        0.026,
-        0.168,
-        0.102,
-        0.015,
-        0.128
+        0.231,
+        0.075,
+        0.265,
+        0.02,
+        0.086,
+        0.012,
+        0.146,
+        0.163
       ],
-      "clusterDistance": 4.744,
+      "clusterDistance": 4.797,
       "nearestPeers": [
         {
           "key": "Freminet",
@@ -811,11 +811,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.8979,
-        "off_field_sub_dps": 0.1859,
-        "support_buffer": 0.0133,
+        "on_field_carry": 0.8935,
+        "off_field_sub_dps": 0.1887,
+        "support_buffer": 0.0138,
         "sustain_utility": 0.0003,
-        "reaction_enabler": 0.2316
+        "reaction_enabler": 0.2153
       },
       "roles": [
         "on_field_carry"
@@ -860,18 +860,18 @@
         "passives": [],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 0,
       "clusterProbs": [
-        0.067,
-        0.466,
-        0.097,
-        0.025,
-        0.099,
-        0.106,
-        0.021,
-        0.118
+        0.375,
+        0.066,
+        0.238,
+        0.024,
+        0.081,
+        0.008,
+        0.078,
+        0.129
       ],
-      "clusterDistance": 4.129,
+      "clusterDistance": 3.609,
       "nearestPeers": [
         {
           "key": "Manekina",
@@ -1011,11 +1011,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0009,
-        "off_field_sub_dps": 0.3574,
-        "support_buffer": 0.8854,
-        "sustain_utility": 0.9962,
-        "reaction_enabler": 0.4035
+        "on_field_carry": 0.0008,
+        "off_field_sub_dps": 0.354,
+        "support_buffer": 0.8821,
+        "sustain_utility": 0.9963,
+        "reaction_enabler": 0.4198
       },
       "roles": [
         "support_buffer",
@@ -1090,18 +1090,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 7,
       "clusterProbs": [
-        0.061,
-        0.417,
-        0.105,
-        0.019,
-        0.093,
-        0.091,
-        0.013,
-        0.201
+        0.212,
+        0.062,
+        0.215,
+        0.021,
+        0.071,
+        0.008,
+        0.073,
+        0.335
       ],
-      "clusterDistance": 2.975,
+      "clusterDistance": 2.484,
       "nearestPeers": [
         {
           "key": "Diona",
@@ -1241,11 +1241,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.4276,
-        "off_field_sub_dps": 0.4689,
-        "support_buffer": 0.0282,
-        "sustain_utility": 0.4748,
-        "reaction_enabler": 0.1418
+        "on_field_carry": 0.4176,
+        "off_field_sub_dps": 0.4718,
+        "support_buffer": 0.0288,
+        "sustain_utility": 0.4729,
+        "reaction_enabler": 0.1342
       },
       "roles": [
         "off_field_sub_dps",
@@ -1310,18 +1310,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 0,
       "clusterProbs": [
-        0.067,
-        0.504,
-        0.08,
-        0.019,
-        0.094,
-        0.089,
-        0.014,
-        0.133
+        0.368,
+        0.055,
+        0.257,
+        0.018,
+        0.069,
+        0.008,
+        0.076,
+        0.149
       ],
-      "clusterDistance": 2.852,
+      "clusterDistance": 2.552,
       "nearestPeers": [
         {
           "key": "Qiqi",
@@ -1461,11 +1461,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9988,
-        "off_field_sub_dps": 0.2996,
+        "on_field_carry": 0.9989,
+        "off_field_sub_dps": 0.2938,
         "support_buffer": 0.002,
         "sustain_utility": 0.0002,
-        "reaction_enabler": 0.0484
+        "reaction_enabler": 0.0447
       },
       "roles": [
         "on_field_carry"
@@ -1532,18 +1532,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.075,
-        0.514,
-        0.09,
-        0.02,
-        0.103,
-        0.076,
-        0.015,
-        0.107
+        0.306,
+        0.071,
+        0.324,
+        0.019,
+        0.062,
+        0.011,
+        0.088,
+        0.118
       ],
-      "clusterDistance": 2.787,
+      "clusterDistance": 2.946,
       "nearestPeers": [
         {
           "key": "Chongyun",
@@ -1685,11 +1685,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.8221,
-        "off_field_sub_dps": 0.5476,
-        "support_buffer": 0.1173,
-        "sustain_utility": 0.1618,
-        "reaction_enabler": 0.0228
+        "on_field_carry": 0.7499,
+        "off_field_sub_dps": 0.5489,
+        "support_buffer": 0.161,
+        "sustain_utility": 0.154,
+        "reaction_enabler": 0.0213
       },
       "roles": [
         "on_field_carry",
@@ -1700,6 +1700,11 @@
           "id": "On-Field Carry",
           "label": "On-Field Carry",
           "condition": "Active infusion / Charged / Normal Attack carry"
+        },
+        {
+          "id": "Off-Field Sub-DPS",
+          "label": "Off-Field Sub-DPS",
+          "condition": "Personal off-field Skill/Burst damage"
         }
       ],
       "statWeights": {
@@ -1778,16 +1783,16 @@
       },
       "clusterId": 2,
       "clusterProbs": [
-        0.063,
-        0.207,
-        0.446,
-        0.022,
-        0.089,
-        0.071,
-        0.015,
-        0.087
+        0.209,
+        0.159,
+        0.227,
+        0.028,
+        0.088,
+        0.014,
+        0.118,
+        0.157
       ],
-      "clusterDistance": 4.766,
+      "clusterDistance": 6.239,
       "nearestPeers": [
         {
           "key": "Keqing",
@@ -1805,7 +1810,7 @@
           "similarity": 0.879
         }
       ],
-      "needsReview": false
+      "needsReview": true
     },
     "Amber": {
       "name": "Amber",
@@ -1927,11 +1932,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.2162,
-        "off_field_sub_dps": 0.9059,
-        "support_buffer": 0.0343,
-        "sustain_utility": 0.0009,
-        "reaction_enabler": 0.1228
+        "on_field_carry": 0.2209,
+        "off_field_sub_dps": 0.9081,
+        "support_buffer": 0.0339,
+        "sustain_utility": 0.0008,
+        "reaction_enabler": 0.1122
       },
       "roles": [
         "off_field_sub_dps"
@@ -1998,18 +2003,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.068,
-        0.474,
-        0.097,
-        0.021,
-        0.106,
-        0.082,
-        0.018,
-        0.133
+        0.224,
+        0.074,
+        0.318,
+        0.026,
+        0.071,
+        0.01,
+        0.092,
+        0.185
       ],
-      "clusterDistance": 2.809,
+      "clusterDistance": 2.917,
       "nearestPeers": [
         {
           "key": "Collei",
@@ -2151,11 +2156,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.1056,
-        "off_field_sub_dps": 0.3766,
+        "on_field_carry": 0.1055,
+        "off_field_sub_dps": 0.3725,
         "support_buffer": 0.8641,
-        "sustain_utility": 0.0156,
-        "reaction_enabler": 0.8394
+        "sustain_utility": 0.0157,
+        "reaction_enabler": 0.8445
       },
       "roles": [
         "support_buffer",
@@ -2244,18 +2249,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 3,
+      "clusterId": 1,
       "clusterProbs": [
-        0.057,
-        0.167,
-        0.104,
-        0.44,
-        0.077,
-        0.067,
-        0.013,
-        0.075
+        0.144,
+        0.407,
+        0.147,
+        0.023,
+        0.074,
+        0.014,
+        0.088,
+        0.103
       ],
-      "clusterDistance": 5.58,
+      "clusterDistance": 5.735,
       "nearestPeers": [
         {
           "key": "KujouSara",
@@ -2273,7 +2278,7 @@
           "similarity": 0.811
         }
       ],
-      "needsReview": true
+      "needsReview": false
     },
     "Xiangling": {
       "name": "Xiangling",
@@ -2395,9 +2400,9 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.1974,
-        "off_field_sub_dps": 0.5996,
-        "support_buffer": 0.0236,
+        "on_field_carry": 0.211,
+        "off_field_sub_dps": 0.6075,
+        "support_buffer": 0.0238,
         "sustain_utility": 0.0791,
         "reaction_enabler": 0.6687
       },
@@ -2464,18 +2469,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.065,
-        0.487,
-        0.126,
-        0.022,
-        0.1,
-        0.081,
-        0.013,
-        0.107
+        0.287,
+        0.088,
+        0.299,
+        0.019,
+        0.07,
+        0.008,
+        0.088,
+        0.141
       ],
-      "clusterDistance": 2.7,
+      "clusterDistance": 2.984,
       "nearestPeers": [
         {
           "key": "Collei",
@@ -2615,11 +2620,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.2305,
-        "off_field_sub_dps": 0.582,
-        "support_buffer": 0.007,
-        "sustain_utility": 0.1996,
-        "reaction_enabler": 0.2536
+        "on_field_carry": 0.2322,
+        "off_field_sub_dps": 0.5842,
+        "support_buffer": 0.0072,
+        "sustain_utility": 0.1992,
+        "reaction_enabler": 0.2553
       },
       "roles": [
         "off_field_sub_dps",
@@ -2701,18 +2706,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 0,
       "clusterProbs": [
-        0.054,
-        0.52,
-        0.091,
+        0.413,
+        0.055,
+        0.209,
         0.018,
-        0.102,
-        0.081,
-        0.015,
-        0.118
+        0.059,
+        0.006,
+        0.074,
+        0.166
       ],
-      "clusterDistance": 2.514,
+      "clusterDistance": 1.897,
       "nearestPeers": [
         {
           "key": "Ningguang",
@@ -2852,11 +2857,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0777,
-        "off_field_sub_dps": 0.4326,
-        "support_buffer": 0.0116,
-        "sustain_utility": 0.988,
-        "reaction_enabler": 0.305
+        "on_field_carry": 0.0759,
+        "off_field_sub_dps": 0.4255,
+        "support_buffer": 0.012,
+        "sustain_utility": 0.9882,
+        "reaction_enabler": 0.3231
       },
       "roles": [
         "off_field_sub_dps",
@@ -2932,18 +2937,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 0,
       "clusterProbs": [
-        0.065,
-        0.47,
-        0.082,
+        0.316,
+        0.054,
+        0.222,
         0.018,
-        0.11,
-        0.091,
-        0.013,
-        0.151
+        0.069,
+        0.008,
+        0.085,
+        0.228
       ],
-      "clusterDistance": 2.988,
+      "clusterDistance": 2.873,
       "nearestPeers": [
         {
           "key": "Sayu",
@@ -3084,10 +3089,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.9988,
-        "off_field_sub_dps": 0.0391,
+        "off_field_sub_dps": 0.0366,
         "support_buffer": 0.0007,
-        "sustain_utility": 0.0059,
-        "reaction_enabler": 0.283
+        "sustain_utility": 0.0058,
+        "reaction_enabler": 0.2974
       },
       "roles": [
         "on_field_carry"
@@ -3159,18 +3164,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 0,
       "clusterProbs": [
-        0.069,
-        0.525,
-        0.09,
-        0.019,
-        0.104,
-        0.082,
-        0.013,
-        0.098
+        0.366,
+        0.065,
+        0.277,
+        0.016,
+        0.064,
+        0.008,
+        0.084,
+        0.12
       ],
-      "clusterDistance": 2.818,
+      "clusterDistance": 2.649,
       "nearestPeers": [
         {
           "key": "Chongyun",
@@ -3310,11 +3315,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.5102,
-        "off_field_sub_dps": 0.9032,
-        "support_buffer": 0.0069,
-        "sustain_utility": 0.0021,
-        "reaction_enabler": 0.0238
+        "on_field_carry": 0.4938,
+        "off_field_sub_dps": 0.9022,
+        "support_buffer": 0.0071,
+        "sustain_utility": 0.002,
+        "reaction_enabler": 0.0224
       },
       "roles": [
         "on_field_carry",
@@ -3390,18 +3395,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.066,
-        0.509,
-        0.069,
-        0.018,
-        0.114,
-        0.085,
-        0.017,
-        0.121
+        0.285,
+        0.054,
+        0.292,
+        0.021,
+        0.07,
+        0.008,
+        0.096,
+        0.174
       ],
-      "clusterDistance": 2.617,
+      "clusterDistance": 2.985,
       "nearestPeers": [
         {
           "key": "Beidou",
@@ -3543,11 +3548,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.1577,
-        "off_field_sub_dps": 0.5005,
-        "support_buffer": 0.6132,
-        "sustain_utility": 0.0173,
-        "reaction_enabler": 0.0397
+        "on_field_carry": 0.1375,
+        "off_field_sub_dps": 0.5023,
+        "support_buffer": 0.6191,
+        "sustain_utility": 0.017,
+        "reaction_enabler": 0.0369
       },
       "roles": [
         "off_field_sub_dps",
@@ -3642,18 +3647,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 0,
       "clusterProbs": [
-        0.065,
-        0.502,
-        0.087,
-        0.021,
-        0.094,
-        0.097,
-        0.014,
-        0.12
+        0.359,
+        0.06,
+        0.268,
+        0.018,
+        0.076,
+        0.007,
+        0.079,
+        0.133
       ],
-      "clusterDistance": 2.888,
+      "clusterDistance": 2.651,
       "nearestPeers": [
         {
           "key": "Rosaria",
@@ -3838,11 +3843,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0035,
-        "off_field_sub_dps": 0.0262,
+        "on_field_carry": 0.0045,
+        "off_field_sub_dps": 0.0259,
         "support_buffer": 0.9999,
-        "sustain_utility": 0.9668,
-        "reaction_enabler": 0.0003
+        "sustain_utility": 0.9671,
+        "reaction_enabler": 0.0004
       },
       "roles": [
         "support_buffer",
@@ -3931,18 +3936,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 6,
+      "clusterId": 3,
       "clusterProbs": [
-        0.005,
-        0.01,
-        0.004,
-        0.003,
-        0.005,
-        0.005,
-        0.952,
-        0.016
+        0.062,
+        0.036,
+        0.068,
+        0.662,
+        0.037,
+        0.018,
+        0.037,
+        0.08
       ],
-      "clusterDistance": 0.0,
+      "clusterDistance": 5.113,
       "nearestPeers": [
         {
           "key": "Layla",
@@ -4084,11 +4089,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0189,
-        "off_field_sub_dps": 0.6218,
-        "support_buffer": 0.754,
-        "sustain_utility": 0.0122,
-        "reaction_enabler": 0.6951
+        "on_field_carry": 0.0159,
+        "off_field_sub_dps": 0.6169,
+        "support_buffer": 0.757,
+        "sustain_utility": 0.0119,
+        "reaction_enabler": 0.71
       },
       "roles": [
         "off_field_sub_dps",
@@ -4179,18 +4184,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.062,
-        0.518,
-        0.088,
-        0.018,
-        0.1,
-        0.088,
-        0.011,
-        0.114
+        0.226,
+        0.063,
+        0.369,
+        0.017,
+        0.075,
+        0.007,
+        0.09,
+        0.153
       ],
-      "clusterDistance": 2.154,
+      "clusterDistance": 2.08,
       "nearestPeers": [
         {
           "key": "ShikanoinHeizou",
@@ -4338,10 +4343,10 @@
       ],
       "roleProbabilities": {
         "on_field_carry": 0.0,
-        "off_field_sub_dps": 0.1081,
-        "support_buffer": 0.9986,
-        "sustain_utility": 0.9342,
-        "reaction_enabler": 0.3204
+        "off_field_sub_dps": 0.1364,
+        "support_buffer": 0.9982,
+        "sustain_utility": 0.9349,
+        "reaction_enabler": 0.3018
       },
       "roles": [
         "support_buffer",
@@ -4416,18 +4421,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 5,
+      "clusterId": 4,
       "clusterProbs": [
-        0.043,
-        0.122,
-        0.045,
-        0.014,
-        0.051,
-        0.65,
-        0.008,
-        0.067
+        0.105,
+        0.048,
+        0.131,
+        0.015,
+        0.53,
+        0.011,
+        0.063,
+        0.096
       ],
-      "clusterDistance": 2.707,
+      "clusterDistance": 2.8,
       "nearestPeers": [
         {
           "key": "Lynette",
@@ -4567,11 +4572,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9991,
-        "off_field_sub_dps": 0.092,
-        "support_buffer": 0.0241,
+        "on_field_carry": 0.9993,
+        "off_field_sub_dps": 0.0935,
+        "support_buffer": 0.0221,
         "sustain_utility": 0.001,
-        "reaction_enabler": 0.6405
+        "reaction_enabler": 0.6424
       },
       "roles": [
         "on_field_carry",
@@ -4656,16 +4661,16 @@
       },
       "clusterId": 1,
       "clusterProbs": [
-        0.081,
-        0.259,
-        0.172,
-        0.211,
-        0.105,
-        0.067,
-        0.016,
-        0.091
+        0.151,
+        0.446,
+        0.149,
+        0.019,
+        0.051,
+        0.017,
+        0.078,
+        0.088
       ],
-      "clusterDistance": 6.029,
+      "clusterDistance": 3.914,
       "nearestPeers": [
         {
           "key": "KamisatoAyato",
@@ -4805,9 +4810,9 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.6751,
+        "on_field_carry": 0.6917,
         "off_field_sub_dps": 0.0002,
-        "support_buffer": 0.9717,
+        "support_buffer": 0.9695,
         "sustain_utility": 1.0,
         "reaction_enabler": 0.0001
       },
@@ -4889,18 +4894,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 0,
       "clusterProbs": [
-        0.082,
-        0.256,
-        0.103,
-        0.03,
-        0.113,
-        0.097,
-        0.139,
-        0.179
+        0.212,
+        0.086,
+        0.209,
+        0.102,
+        0.092,
+        0.023,
+        0.104,
+        0.173
       ],
-      "clusterDistance": 8.18,
+      "clusterDistance": 8.258,
       "nearestPeers": [
         {
           "key": "Lohen",
@@ -5040,11 +5045,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.1008,
-        "off_field_sub_dps": 0.6049,
-        "support_buffer": 0.0362,
-        "sustain_utility": 0.982,
-        "reaction_enabler": 0.352
+        "on_field_carry": 0.1042,
+        "off_field_sub_dps": 0.6131,
+        "support_buffer": 0.0363,
+        "sustain_utility": 0.9824,
+        "reaction_enabler": 0.3461
       },
       "roles": [
         "off_field_sub_dps",
@@ -5119,18 +5124,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 0,
       "clusterProbs": [
-        0.066,
-        0.485,
-        0.103,
-        0.02,
-        0.097,
-        0.081,
-        0.012,
-        0.136
+        0.358,
+        0.068,
+        0.246,
+        0.018,
+        0.064,
+        0.009,
+        0.079,
+        0.159
       ],
-      "clusterDistance": 2.75,
+      "clusterDistance": 2.475,
       "nearestPeers": [
         {
           "key": "Wriothesley",
@@ -5271,10 +5276,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.9995,
-        "off_field_sub_dps": 0.1204,
+        "off_field_sub_dps": 0.1154,
         "support_buffer": 0.0016,
         "sustain_utility": 0.0001,
-        "reaction_enabler": 0.0669
+        "reaction_enabler": 0.0634
       },
       "roles": [
         "on_field_carry"
@@ -5339,18 +5344,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 0,
       "clusterProbs": [
-        0.074,
-        0.513,
-        0.085,
+        0.318,
+        0.066,
+        0.313,
         0.02,
-        0.102,
-        0.083,
-        0.016,
-        0.106
+        0.067,
+        0.01,
+        0.086,
+        0.119
       ],
-      "clusterDistance": 3.032,
+      "clusterDistance": 3.197,
       "nearestPeers": [
         {
           "key": "Diluc",
@@ -5491,10 +5496,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.999,
-        "off_field_sub_dps": 0.1177,
+        "off_field_sub_dps": 0.1144,
         "support_buffer": 0.0005,
-        "sustain_utility": 0.007,
-        "reaction_enabler": 0.0161
+        "sustain_utility": 0.0068,
+        "reaction_enabler": 0.0149
       },
       "roles": [
         "on_field_carry",
@@ -5566,18 +5571,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 0,
       "clusterProbs": [
-        0.068,
-        0.45,
-        0.091,
-        0.022,
-        0.117,
-        0.091,
-        0.024,
-        0.137
+        0.439,
+        0.058,
+        0.185,
+        0.025,
+        0.063,
+        0.008,
+        0.079,
+        0.142
       ],
-      "clusterDistance": 4.43,
+      "clusterDistance": 3.318,
       "nearestPeers": [
         {
           "key": "Yanfei",
@@ -5719,11 +5724,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0386,
-        "off_field_sub_dps": 0.2911,
-        "support_buffer": 0.9998,
-        "sustain_utility": 0.0068,
-        "reaction_enabler": 0.0023
+        "on_field_carry": 0.0406,
+        "off_field_sub_dps": 0.331,
+        "support_buffer": 0.9997,
+        "sustain_utility": 0.0066,
+        "reaction_enabler": 0.0015
       },
       "roles": [
         "support_buffer"
@@ -5808,18 +5813,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.075,
-        0.368,
-        0.092,
-        0.024,
-        0.117,
-        0.112,
-        0.031,
-        0.18
+        0.21,
+        0.069,
+        0.31,
+        0.037,
+        0.101,
+        0.011,
+        0.103,
+        0.158
       ],
-      "clusterDistance": 4.766,
+      "clusterDistance": 4.447,
       "nearestPeers": [
         {
           "key": "Sucrose",
@@ -5959,15 +5964,16 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0007,
-        "off_field_sub_dps": 0.1955,
-        "support_buffer": 0.8859,
-        "sustain_utility": 0.9929,
-        "reaction_enabler": 0.4366
+        "on_field_carry": 0.0006,
+        "off_field_sub_dps": 0.1921,
+        "support_buffer": 0.8819,
+        "sustain_utility": 0.9931,
+        "reaction_enabler": 0.4534
       },
       "roles": [
         "support_buffer",
-        "sustain_utility"
+        "sustain_utility",
+        "reaction_enabler"
       ],
       "playstyleLenses": [
         {
@@ -6035,18 +6041,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 7,
       "clusterProbs": [
+        0.21,
         0.058,
-        0.379,
-        0.105,
-        0.02,
-        0.094,
-        0.099,
-        0.018,
-        0.227
+        0.176,
+        0.027,
+        0.072,
+        0.008,
+        0.067,
+        0.381
       ],
-      "clusterDistance": 3.765,
+      "clusterDistance": 2.67,
       "nearestPeers": [
         {
           "key": "Baizhu",
@@ -6188,11 +6194,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0804,
-        "off_field_sub_dps": 0.8384,
-        "support_buffer": 0.9725,
-        "sustain_utility": 0.0815,
-        "reaction_enabler": 0.0088
+        "on_field_carry": 0.0573,
+        "off_field_sub_dps": 0.8447,
+        "support_buffer": 0.9773,
+        "sustain_utility": 0.0781,
+        "reaction_enabler": 0.0074
       },
       "roles": [
         "off_field_sub_dps",
@@ -6295,16 +6301,16 @@
       },
       "clusterId": 2,
       "clusterProbs": [
-        0.064,
-        0.252,
-        0.389,
-        0.021,
+        0.203,
+        0.151,
+        0.262,
+        0.027,
         0.083,
-        0.071,
         0.013,
-        0.106
+        0.103,
+        0.158
       ],
-      "clusterDistance": 3.844,
+      "clusterDistance": 4.554,
       "nearestPeers": [
         {
           "key": "Iansan",
@@ -6444,11 +6450,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.8333,
-        "off_field_sub_dps": 0.9064,
-        "support_buffer": 0.1293,
-        "sustain_utility": 0.0009,
-        "reaction_enabler": 0.0077
+        "on_field_carry": 0.7868,
+        "off_field_sub_dps": 0.9089,
+        "support_buffer": 0.1576,
+        "sustain_utility": 0.0008,
+        "reaction_enabler": 0.0064
       },
       "roles": [
         "on_field_carry",
@@ -6519,18 +6525,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.076,
-        0.303,
-        0.293,
-        0.022,
-        0.103,
-        0.079,
-        0.017,
-        0.106
+        0.203,
+        0.127,
+        0.29,
+        0.027,
+        0.081,
+        0.013,
+        0.112,
+        0.148
       ],
-      "clusterDistance": 4.733,
+      "clusterDistance": 4.387,
       "nearestPeers": [
         {
           "key": "Collei",
@@ -6672,11 +6678,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0035,
-        "off_field_sub_dps": 0.119,
+        "on_field_carry": 0.0032,
+        "off_field_sub_dps": 0.1434,
         "support_buffer": 0.9961,
-        "sustain_utility": 0.218,
-        "reaction_enabler": 0.9636
+        "sustain_utility": 0.2192,
+        "reaction_enabler": 0.9608
       },
       "roles": [
         "support_buffer",
@@ -6764,18 +6770,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.071,
-        0.381,
-        0.105,
-        0.024,
-        0.128,
-        0.12,
-        0.025,
-        0.145
+        0.24,
+        0.072,
+        0.27,
+        0.031,
+        0.104,
+        0.009,
+        0.109,
+        0.165
       ],
-      "clusterDistance": 4.676,
+      "clusterDistance": 4.696,
       "nearestPeers": [
         {
           "key": "Albedo",
@@ -6915,11 +6921,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9961,
-        "off_field_sub_dps": 0.0555,
-        "support_buffer": 0.0332,
-        "sustain_utility": 0.0049,
-        "reaction_enabler": 0.0131
+        "on_field_carry": 0.9967,
+        "off_field_sub_dps": 0.0488,
+        "support_buffer": 0.0315,
+        "sustain_utility": 0.0048,
+        "reaction_enabler": 0.0127
       },
       "roles": [
         "on_field_carry"
@@ -6992,18 +6998,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.074,
-        0.404,
-        0.112,
-        0.023,
-        0.127,
-        0.086,
-        0.02,
-        0.154
+        0.249,
+        0.081,
+        0.292,
+        0.027,
+        0.073,
+        0.012,
+        0.104,
+        0.162
       ],
-      "clusterDistance": 4.375,
+      "clusterDistance": 4.391,
       "nearestPeers": [
         {
           "key": "AratakiItto",
@@ -7143,11 +7149,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0294,
-        "off_field_sub_dps": 0.6583,
-        "support_buffer": 0.816,
-        "sustain_utility": 0.0238,
-        "reaction_enabler": 0.1914
+        "on_field_carry": 0.0272,
+        "off_field_sub_dps": 0.6605,
+        "support_buffer": 0.8154,
+        "sustain_utility": 0.0235,
+        "reaction_enabler": 0.1865
       },
       "roles": [
         "off_field_sub_dps",
@@ -7222,18 +7228,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.068,
-        0.502,
-        0.105,
-        0.021,
-        0.091,
-        0.086,
-        0.011,
-        0.116
+        0.22,
+        0.077,
+        0.374,
+        0.017,
+        0.075,
+        0.009,
+        0.085,
+        0.143
       ],
-      "clusterDistance": 2.267,
+      "clusterDistance": 2.104,
       "nearestPeers": [
         {
           "key": "Iansan",
@@ -7373,11 +7379,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9222,
-        "off_field_sub_dps": 0.1542,
-        "support_buffer": 0.0111,
-        "sustain_utility": 0.6415,
-        "reaction_enabler": 0.3488
+        "on_field_carry": 0.9291,
+        "off_field_sub_dps": 0.151,
+        "support_buffer": 0.0105,
+        "sustain_utility": 0.642,
+        "reaction_enabler": 0.3473
       },
       "roles": [
         "on_field_carry"
@@ -7452,18 +7458,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.073,
-        0.428,
-        0.117,
-        0.02,
-        0.102,
-        0.076,
-        0.016,
-        0.168
+        0.25,
+        0.083,
+        0.261,
+        0.026,
+        0.065,
+        0.014,
+        0.085,
+        0.216
       ],
-      "clusterDistance": 3.342,
+      "clusterDistance": 3.677,
       "nearestPeers": [
         {
           "key": "Arlecchino",
@@ -7610,10 +7616,10 @@
       ],
       "roleProbabilities": {
         "on_field_carry": 0.0001,
-        "off_field_sub_dps": 0.0078,
+        "off_field_sub_dps": 0.0128,
         "support_buffer": 1.0,
-        "sustain_utility": 0.0107,
-        "reaction_enabler": 0.8297
+        "sustain_utility": 0.0106,
+        "reaction_enabler": 0.7844
       },
       "roles": [
         "support_buffer",
@@ -7695,19 +7701,24 @@
         ],
         "constellations": []
       },
-      "clusterId": 5,
+      "clusterId": 4,
       "clusterProbs": [
-        0.036,
-        0.118,
-        0.043,
-        0.013,
-        0.048,
-        0.673,
-        0.012,
-        0.056
+        0.092,
+        0.042,
+        0.13,
+        0.018,
+        0.58,
+        0.008,
+        0.056,
+        0.074
       ],
-      "clusterDistance": 2.784,
+      "clusterDistance": 2.638,
       "nearestPeers": [
+        {
+          "key": "Pingmo",
+          "name": "Pingmo",
+          "similarity": 0.881
+        },
         {
           "key": "Prune",
           "name": "Prune",
@@ -7717,11 +7728,6 @@
           "key": "Varesa",
           "name": "Varesa",
           "similarity": 0.841
-        },
-        {
-          "key": "Sucrose",
-          "name": "Sucrose",
-          "similarity": 0.815
         }
       ],
       "needsReview": false
@@ -7846,11 +7852,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9987,
-        "off_field_sub_dps": 0.0804,
+        "on_field_carry": 0.9988,
+        "off_field_sub_dps": 0.0802,
         "support_buffer": 0.0008,
         "sustain_utility": 0.0645,
-        "reaction_enabler": 0.0846
+        "reaction_enabler": 0.0803
       },
       "roles": [
         "on_field_carry"
@@ -7925,18 +7931,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 0,
       "clusterProbs": [
+        0.44,
         0.073,
-        0.439,
-        0.117,
-        0.025,
-        0.114,
-        0.089,
-        0.02,
-        0.123
+        0.193,
+        0.022,
+        0.063,
+        0.009,
+        0.081,
+        0.118
       ],
-      "clusterDistance": 4.592,
+      "clusterDistance": 3.462,
       "nearestPeers": [
         {
           "key": "Ganyu",
@@ -8078,9 +8084,9 @@
       "roleProbabilities": {
         "on_field_carry": 0.9998,
         "off_field_sub_dps": 0.0006,
-        "support_buffer": 0.9116,
+        "support_buffer": 0.9139,
         "sustain_utility": 0.0002,
-        "reaction_enabler": 0.0153
+        "reaction_enabler": 0.0139
       },
       "roles": [
         "on_field_carry",
@@ -8155,18 +8161,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.135,
-        0.357,
-        0.115,
-        0.031,
-        0.117,
-        0.102,
-        0.02,
-        0.123
+        0.218,
+        0.103,
+        0.264,
+        0.028,
+        0.089,
+        0.049,
+        0.105,
+        0.143
       ],
-      "clusterDistance": 5.753,
+      "clusterDistance": 5.803,
       "nearestPeers": [
         {
           "key": "Aloy",
@@ -8306,11 +8312,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0022,
-        "off_field_sub_dps": 0.3018,
-        "support_buffer": 0.5913,
-        "sustain_utility": 0.4974,
-        "reaction_enabler": 0.4035
+        "on_field_carry": 0.002,
+        "off_field_sub_dps": 0.291,
+        "support_buffer": 0.5905,
+        "sustain_utility": 0.4994,
+        "reaction_enabler": 0.4361
       },
       "roles": [
         "support_buffer",
@@ -8385,18 +8391,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 7,
       "clusterProbs": [
-        0.058,
-        0.417,
-        0.102,
-        0.02,
-        0.109,
-        0.102,
-        0.018,
-        0.174
+        0.203,
+        0.059,
+        0.2,
+        0.024,
+        0.076,
+        0.007,
+        0.079,
+        0.352
       ],
-      "clusterDistance": 3.331,
+      "clusterDistance": 2.654,
       "nearestPeers": [
         {
           "key": "Baizhu",
@@ -8536,11 +8542,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.1623,
-        "off_field_sub_dps": 0.6242,
+        "on_field_carry": 0.1772,
+        "off_field_sub_dps": 0.6187,
         "support_buffer": 0.0477,
-        "sustain_utility": 0.213,
-        "reaction_enabler": 0.2547
+        "sustain_utility": 0.2134,
+        "reaction_enabler": 0.2581
       },
       "roles": [
         "off_field_sub_dps"
@@ -8614,18 +8620,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.064,
-        0.479,
-        0.114,
-        0.02,
-        0.112,
+        0.257,
         0.079,
-        0.012,
-        0.119
+        0.319,
+        0.018,
+        0.068,
+        0.008,
+        0.097,
+        0.155
       ],
-      "clusterDistance": 2.66,
+      "clusterDistance": 2.783,
       "nearestPeers": [
         {
           "key": "Xiangling",
@@ -8765,11 +8771,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.8655,
-        "off_field_sub_dps": 0.9887,
-        "support_buffer": 0.9069,
-        "sustain_utility": 0.1061,
-        "reaction_enabler": 0.7936
+        "on_field_carry": 0.8498,
+        "off_field_sub_dps": 0.9895,
+        "support_buffer": 0.9142,
+        "sustain_utility": 0.1047,
+        "reaction_enabler": 0.7787
       },
       "roles": [
         "on_field_carry",
@@ -8864,18 +8870,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 2,
+      "clusterId": 1,
       "clusterProbs": [
-        0.054,
-        0.092,
-        0.646,
-        0.039,
-        0.055,
-        0.038,
-        0.008,
-        0.068
+        0.097,
+        0.436,
+        0.144,
+        0.027,
+        0.064,
+        0.026,
+        0.095,
+        0.111
       ],
-      "clusterDistance": 3.701,
+      "clusterDistance": 5.289,
       "nearestPeers": [
         {
           "key": "Ororon",
@@ -9015,11 +9021,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0543,
-        "off_field_sub_dps": 0.5874,
-        "support_buffer": 0.0185,
-        "sustain_utility": 0.9752,
-        "reaction_enabler": 0.8717
+        "on_field_carry": 0.0509,
+        "off_field_sub_dps": 0.5821,
+        "support_buffer": 0.0192,
+        "sustain_utility": 0.9756,
+        "reaction_enabler": 0.8862
       },
       "roles": [
         "off_field_sub_dps",
@@ -9101,18 +9107,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 0,
       "clusterProbs": [
-        0.069,
-        0.47,
-        0.088,
-        0.019,
-        0.12,
-        0.088,
-        0.012,
-        0.135
+        0.298,
+        0.06,
+        0.264,
+        0.017,
+        0.071,
+        0.009,
+        0.098,
+        0.182
       ],
-      "clusterDistance": 2.955,
+      "clusterDistance": 3.099,
       "nearestPeers": [
         {
           "key": "Xingqiu",
@@ -9253,10 +9259,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.0003,
-        "off_field_sub_dps": 0.6065,
-        "support_buffer": 0.893,
+        "off_field_sub_dps": 0.6033,
+        "support_buffer": 0.8879,
         "sustain_utility": 0.9959,
-        "reaction_enabler": 0.1835
+        "reaction_enabler": 0.1891
       },
       "roles": [
         "sustain_utility",
@@ -9345,18 +9351,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 7,
       "clusterProbs": [
-        0.061,
-        0.362,
-        0.101,
-        0.019,
-        0.1,
-        0.091,
-        0.018,
-        0.249
+        0.171,
+        0.054,
+        0.167,
+        0.026,
+        0.064,
+        0.008,
+        0.068,
+        0.442
       ],
-      "clusterDistance": 3.651,
+      "clusterDistance": 2.03,
       "nearestPeers": [
         {
           "key": "Diona",
@@ -9496,10 +9502,10 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0124,
-        "off_field_sub_dps": 0.2255,
-        "support_buffer": 0.9864,
-        "sustain_utility": 0.4193,
+        "on_field_carry": 0.0129,
+        "off_field_sub_dps": 0.2082,
+        "support_buffer": 0.9857,
+        "sustain_utility": 0.4247,
         "reaction_enabler": 0.021
       },
       "roles": [
@@ -9574,18 +9580,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.071,
-        0.353,
-        0.128,
-        0.027,
-        0.122,
-        0.102,
-        0.018,
-        0.179
+        0.21,
+        0.088,
+        0.273,
+        0.028,
+        0.091,
+        0.011,
+        0.106,
+        0.193
       ],
-      "clusterDistance": 4.808,
+      "clusterDistance": 4.752,
       "nearestPeers": [
         {
           "key": "Kachina",
@@ -9725,11 +9731,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0652,
-        "off_field_sub_dps": 0.6164,
-        "support_buffer": 0.9884,
-        "sustain_utility": 0.0268,
-        "reaction_enabler": 0.1789
+        "on_field_carry": 0.0626,
+        "off_field_sub_dps": 0.6185,
+        "support_buffer": 0.9886,
+        "sustain_utility": 0.0264,
+        "reaction_enabler": 0.1904
       },
       "roles": [
         "support_buffer",
@@ -9810,18 +9816,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 2,
+      "clusterId": 1,
       "clusterProbs": [
-        0.033,
-        0.121,
-        0.678,
+        0.157,
+        0.337,
+        0.185,
         0.022,
-        0.046,
-        0.039,
-        0.007,
-        0.054
+        0.071,
+        0.011,
+        0.087,
+        0.129
       ],
-      "clusterDistance": 1.863,
+      "clusterDistance": 4.293,
       "nearestPeers": [
         {
           "key": "Venti",
@@ -9961,11 +9967,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9986,
-        "off_field_sub_dps": 0.0296,
-        "support_buffer": 0.0059,
-        "sustain_utility": 0.0227,
-        "reaction_enabler": 0.005
+        "on_field_carry": 0.9987,
+        "off_field_sub_dps": 0.0262,
+        "support_buffer": 0.0057,
+        "sustain_utility": 0.0226,
+        "reaction_enabler": 0.0048
       },
       "roles": [
         "on_field_carry"
@@ -10048,18 +10054,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 0,
       "clusterProbs": [
-        0.066,
-        0.423,
-        0.096,
-        0.022,
-        0.126,
+        0.366,
+        0.063,
+        0.217,
+        0.027,
+        0.068,
+        0.009,
         0.09,
-        0.023,
-        0.155
+        0.16
       ],
-      "clusterDistance": 4.665,
+      "clusterDistance": 4.039,
       "nearestPeers": [
         {
           "key": "Xinyan",
@@ -10199,11 +10205,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0052,
-        "off_field_sub_dps": 0.8546,
-        "support_buffer": 0.021,
-        "sustain_utility": 0.3677,
-        "reaction_enabler": 0.9994
+        "on_field_carry": 0.005,
+        "off_field_sub_dps": 0.852,
+        "support_buffer": 0.0215,
+        "sustain_utility": 0.3689,
+        "reaction_enabler": 0.9996
       },
       "roles": [
         "off_field_sub_dps",
@@ -10273,18 +10279,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.078,
-        0.362,
-        0.139,
-        0.025,
-        0.162,
-        0.092,
-        0.016,
-        0.126
+        0.195,
+        0.095,
+        0.27,
+        0.024,
+        0.081,
+        0.012,
+        0.137,
+        0.186
       ],
-      "clusterDistance": 4.417,
+      "clusterDistance": 4.455,
       "nearestPeers": [
         {
           "key": "LanYan",
@@ -10424,11 +10430,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0163,
-        "off_field_sub_dps": 0.9197,
-        "support_buffer": 0.776,
-        "sustain_utility": 0.0035,
-        "reaction_enabler": 0.3389
+        "on_field_carry": 0.0135,
+        "off_field_sub_dps": 0.9179,
+        "support_buffer": 0.7775,
+        "sustain_utility": 0.0034,
+        "reaction_enabler": 0.3466
       },
       "roles": [
         "off_field_sub_dps",
@@ -10514,18 +10520,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.081,
-        0.453,
-        0.089,
-        0.021,
-        0.122,
-        0.094,
-        0.013,
-        0.127
+        0.17,
+        0.067,
+        0.392,
+        0.019,
+        0.079,
+        0.01,
+        0.11,
+        0.153
       ],
-      "clusterDistance": 2.838,
+      "clusterDistance": 2.329,
       "nearestPeers": [
         {
           "key": "Fischl",
@@ -10670,11 +10676,11 @@
         }
       ],
       "roleProbabilities": {
-        "on_field_carry": 0.0001,
-        "off_field_sub_dps": 0.8744,
-        "support_buffer": 0.9856,
-        "sustain_utility": 0.0583,
-        "reaction_enabler": 0.8425
+        "on_field_carry": 0.0,
+        "off_field_sub_dps": 0.9054,
+        "support_buffer": 0.9841,
+        "sustain_utility": 0.0573,
+        "reaction_enabler": 0.8108
       },
       "roles": [
         "off_field_sub_dps",
@@ -10758,19 +10764,24 @@
         ],
         "constellations": []
       },
-      "clusterId": 5,
+      "clusterId": 4,
       "clusterProbs": [
-        0.043,
-        0.114,
-        0.053,
-        0.017,
-        0.058,
-        0.609,
-        0.012,
-        0.094
+        0.092,
+        0.051,
+        0.106,
+        0.026,
+        0.499,
+        0.01,
+        0.067,
+        0.15
       ],
-      "clusterDistance": 3.339,
+      "clusterDistance": 3.334,
       "nearestPeers": [
+        {
+          "key": "Pingmo",
+          "name": "Pingmo",
+          "similarity": 0.804
+        },
         {
           "key": "Yaoyao",
           "name": "Yaoyao",
@@ -10780,11 +10791,6 @@
           "key": "Dehya",
           "name": "Dehya",
           "similarity": 0.775
-        },
-        {
-          "key": "Thoma",
-          "name": "Thoma",
-          "similarity": 0.765
         }
       ],
       "needsReview": false
@@ -10909,11 +10915,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0174,
-        "off_field_sub_dps": 0.8488,
-        "support_buffer": 0.0175,
-        "sustain_utility": 0.0566,
-        "reaction_enabler": 0.3261
+        "on_field_carry": 0.0182,
+        "off_field_sub_dps": 0.8469,
+        "support_buffer": 0.0173,
+        "sustain_utility": 0.0553,
+        "reaction_enabler": 0.3358
       },
       "roles": [
         "off_field_sub_dps"
@@ -10991,18 +10997,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 7,
       "clusterProbs": [
-        0.064,
-        0.402,
-        0.105,
-        0.02,
-        0.124,
-        0.088,
-        0.023,
-        0.173
+        0.184,
+        0.066,
+        0.216,
+        0.031,
+        0.069,
+        0.009,
+        0.091,
+        0.335
       ],
-      "clusterDistance": 3.545,
+      "clusterDistance": 3.0,
       "nearestPeers": [
         {
           "key": "Candace",
@@ -11143,10 +11149,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.9985,
-        "off_field_sub_dps": 0.0206,
-        "support_buffer": 0.8134,
+        "off_field_sub_dps": 0.0211,
+        "support_buffer": 0.8141,
         "sustain_utility": 0.0002,
-        "reaction_enabler": 0.0087
+        "reaction_enabler": 0.008
       },
       "roles": [
         "on_field_carry",
@@ -11221,18 +11227,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.137,
-        0.381,
-        0.105,
-        0.027,
-        0.121,
-        0.092,
-        0.016,
-        0.122
+        0.18,
+        0.097,
+        0.326,
+        0.023,
+        0.082,
+        0.04,
+        0.113,
+        0.139
       ],
-      "clusterDistance": 4.454,
+      "clusterDistance": 4.163,
       "nearestPeers": [
         {
           "key": "Yoimiya",
@@ -11372,11 +11378,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0347,
-        "off_field_sub_dps": 0.016,
+        "on_field_carry": 0.0378,
+        "off_field_sub_dps": 0.0188,
         "support_buffer": 0.9997,
-        "sustain_utility": 0.2999,
-        "reaction_enabler": 0.075
+        "sustain_utility": 0.2997,
+        "reaction_enabler": 0.0668
       },
       "roles": [
         "support_buffer"
@@ -11449,18 +11455,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.077,
-        0.315,
-        0.097,
-        0.026,
-        0.1,
-        0.11,
-        0.036,
-        0.24
+        0.203,
+        0.078,
+        0.293,
+        0.052,
+        0.105,
+        0.011,
+        0.101,
+        0.156
       ],
-      "clusterDistance": 5.217,
+      "clusterDistance": 4.825,
       "nearestPeers": [
         {
           "key": "Faruzan",
@@ -11600,10 +11606,10 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0702,
-        "off_field_sub_dps": 0.4462,
-        "support_buffer": 0.9722,
-        "sustain_utility": 0.2135,
+        "on_field_carry": 0.0688,
+        "off_field_sub_dps": 0.4257,
+        "support_buffer": 0.9723,
+        "sustain_utility": 0.2119,
         "reaction_enabler": 0.0014
       },
       "roles": [
@@ -11674,18 +11680,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.103,
-        0.343,
-        0.092,
-        0.025,
-        0.154,
-        0.102,
-        0.016,
-        0.165
+        0.166,
+        0.075,
+        0.289,
+        0.024,
+        0.089,
+        0.019,
+        0.135,
+        0.202
       ],
-      "clusterDistance": 4.76,
+      "clusterDistance": 4.509,
       "nearestPeers": [
         {
           "key": "Kachina",
@@ -11826,10 +11832,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.0001,
-        "off_field_sub_dps": 0.8301,
-        "support_buffer": 0.9704,
-        "sustain_utility": 0.9542,
-        "reaction_enabler": 0.8782
+        "off_field_sub_dps": 0.8306,
+        "support_buffer": 0.9684,
+        "sustain_utility": 0.9547,
+        "reaction_enabler": 0.8855
       },
       "roles": [
         "off_field_sub_dps",
@@ -11905,18 +11911,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 7,
       "clusterProbs": [
-        0.073,
-        0.327,
-        0.126,
-        0.023,
-        0.113,
-        0.092,
-        0.018,
-        0.228
+        0.153,
+        0.081,
+        0.23,
+        0.034,
+        0.079,
+        0.013,
+        0.094,
+        0.316
       ],
-      "clusterDistance": 4.293,
+      "clusterDistance": 3.644,
       "nearestPeers": [
         {
           "key": "SangonomiyaKokomi",
@@ -12057,10 +12063,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.9999,
-        "off_field_sub_dps": 0.0027,
-        "support_buffer": 0.0151,
-        "sustain_utility": 0.0003,
-        "reaction_enabler": 0.2464
+        "off_field_sub_dps": 0.0026,
+        "support_buffer": 0.0132,
+        "sustain_utility": 0.0004,
+        "reaction_enabler": 0.2844
       },
       "roles": [
         "on_field_carry"
@@ -12129,18 +12135,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 0,
       "clusterProbs": [
-        0.095,
-        0.354,
-        0.162,
-        0.043,
-        0.127,
-        0.087,
-        0.019,
-        0.113
+        0.25,
+        0.168,
+        0.204,
+        0.024,
+        0.073,
+        0.024,
+        0.101,
+        0.156
       ],
-      "clusterDistance": 5.378,
+      "clusterDistance": 5.441,
       "nearestPeers": [
         {
           "key": "Tartaglia",
@@ -12280,11 +12286,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.4643,
-        "off_field_sub_dps": 0.7188,
-        "support_buffer": 0.0192,
-        "sustain_utility": 0.0051,
-        "reaction_enabler": 0.2705
+        "on_field_carry": 0.4702,
+        "off_field_sub_dps": 0.7236,
+        "support_buffer": 0.0196,
+        "sustain_utility": 0.0049,
+        "reaction_enabler": 0.2598
       },
       "roles": [
         "on_field_carry",
@@ -12362,18 +12368,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.062,
-        0.543,
-        0.093,
-        0.019,
-        0.094,
-        0.077,
-        0.013,
-        0.1
+        0.297,
+        0.069,
+        0.334,
+        0.017,
+        0.065,
+        0.008,
+        0.083,
+        0.128
       ],
-      "clusterDistance": 2.138,
+      "clusterDistance": 2.373,
       "nearestPeers": [
         {
           "key": "Chasca",
@@ -12513,11 +12519,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.7945,
-        "off_field_sub_dps": 0.216,
-        "support_buffer": 0.2894,
-        "sustain_utility": 0.4933,
-        "reaction_enabler": 0.1953
+        "on_field_carry": 0.7818,
+        "off_field_sub_dps": 0.2166,
+        "support_buffer": 0.309,
+        "sustain_utility": 0.4915,
+        "reaction_enabler": 0.1991
       },
       "roles": [
         "on_field_carry",
@@ -12586,18 +12592,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 2,
+      "clusterId": 1,
       "clusterProbs": [
-        0.056,
-        0.233,
-        0.385,
-        0.054,
-        0.083,
-        0.073,
-        0.015,
-        0.102
+        0.238,
+        0.266,
+        0.166,
+        0.024,
+        0.072,
+        0.011,
+        0.084,
+        0.138
       ],
-      "clusterDistance": 5.119,
+      "clusterDistance": 5.533,
       "nearestPeers": [
         {
           "key": "Kaeya",
@@ -12737,11 +12743,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9969,
-        "off_field_sub_dps": 0.4129,
+        "on_field_carry": 0.9962,
+        "off_field_sub_dps": 0.4023,
         "support_buffer": 0.0012,
         "sustain_utility": 0.0001,
-        "reaction_enabler": 0.7703
+        "reaction_enabler": 0.7767
       },
       "roles": [
         "on_field_carry",
@@ -12815,18 +12821,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 0,
       "clusterProbs": [
-        0.078,
-        0.396,
-        0.091,
-        0.024,
-        0.148,
-        0.097,
-        0.029,
-        0.138
+        0.33,
+        0.066,
+        0.226,
+        0.034,
+        0.076,
+        0.012,
+        0.11,
+        0.146
       ],
-      "clusterDistance": 5.58,
+      "clusterDistance": 5.157,
       "nearestPeers": [
         {
           "key": "Ganyu",
@@ -12844,7 +12850,7 @@
           "similarity": 0.807
         }
       ],
-      "needsReview": true
+      "needsReview": false
     },
     "Nilou": {
       "name": "Nilou",
@@ -12979,11 +12985,11 @@
       },
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.3693,
-        "off_field_sub_dps": 0.0746,
-        "support_buffer": 0.02,
-        "sustain_utility": 0.5394,
-        "reaction_enabler": 0.8506
+        "on_field_carry": 0.3662,
+        "off_field_sub_dps": 0.073,
+        "support_buffer": 0.0194,
+        "sustain_utility": 0.5413,
+        "reaction_enabler": 0.8597
       },
       "roles": [
         "reaction_enabler",
@@ -13068,18 +13074,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 7,
       "clusterProbs": [
-        0.104,
-        0.323,
-        0.099,
-        0.02,
-        0.19,
-        0.075,
-        0.018,
-        0.172
+        0.165,
+        0.071,
+        0.203,
+        0.032,
+        0.063,
+        0.016,
+        0.158,
+        0.291
       ],
-      "clusterDistance": 4.465,
+      "clusterDistance": 3.989,
       "nearestPeers": [
         {
           "key": "Dahlia",
@@ -13219,11 +13225,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9683,
-        "off_field_sub_dps": 0.0541,
-        "support_buffer": 0.012,
-        "sustain_utility": 0.0089,
-        "reaction_enabler": 0.9973
+        "on_field_carry": 0.969,
+        "off_field_sub_dps": 0.0531,
+        "support_buffer": 0.0121,
+        "sustain_utility": 0.0088,
+        "reaction_enabler": 0.9979
       },
       "roles": [
         "on_field_carry",
@@ -13294,18 +13300,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.093,
-        0.374,
-        0.135,
-        0.024,
-        0.154,
-        0.083,
-        0.017,
-        0.12
+        0.207,
+        0.101,
+        0.277,
+        0.026,
+        0.074,
+        0.02,
+        0.127,
+        0.168
       ],
-      "clusterDistance": 4.585,
+      "clusterDistance": 4.644,
       "nearestPeers": [
         {
           "key": "Alhaitham",
@@ -13445,11 +13451,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.3087,
-        "off_field_sub_dps": 0.4413,
-        "support_buffer": 0.0195,
-        "sustain_utility": 0.0208,
-        "reaction_enabler": 0.0597
+        "on_field_carry": 0.3121,
+        "off_field_sub_dps": 0.441,
+        "support_buffer": 0.0203,
+        "sustain_utility": 0.0202,
+        "reaction_enabler": 0.0618
       },
       "roles": [
         "off_field_sub_dps"
@@ -13518,18 +13524,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 7,
       "clusterProbs": [
-        0.077,
-        0.423,
-        0.081,
-        0.019,
-        0.134,
-        0.092,
-        0.021,
-        0.152
+        0.208,
+        0.058,
+        0.223,
+        0.027,
+        0.072,
+        0.012,
+        0.1,
+        0.3
       ],
-      "clusterDistance": 3.593,
+      "clusterDistance": 3.442,
       "nearestPeers": [
         {
           "key": "Kirara",
@@ -13674,11 +13680,11 @@
       },
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0007,
-        "off_field_sub_dps": 0.6597,
-        "support_buffer": 0.9441,
-        "sustain_utility": 0.0729,
-        "reaction_enabler": 0.9835
+        "on_field_carry": 0.0005,
+        "off_field_sub_dps": 0.6544,
+        "support_buffer": 0.9466,
+        "sustain_utility": 0.0715,
+        "reaction_enabler": 0.9857
       },
       "roles": [
         "off_field_sub_dps",
@@ -13762,18 +13768,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.122,
-        0.299,
-        0.074,
-        0.023,
-        0.219,
-        0.101,
-        0.016,
-        0.146
+        0.157,
+        0.061,
+        0.247,
+        0.028,
+        0.09,
+        0.017,
+        0.207,
+        0.192
       ],
-      "clusterDistance": 5.4,
+      "clusterDistance": 5.269,
       "nearestPeers": [
         {
           "key": "Emilie",
@@ -13913,11 +13919,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.3442,
-        "off_field_sub_dps": 0.5318,
-        "support_buffer": 0.0142,
+        "on_field_carry": 0.3312,
+        "off_field_sub_dps": 0.528,
+        "support_buffer": 0.0143,
         "sustain_utility": 0.0002,
-        "reaction_enabler": 0.0842
+        "reaction_enabler": 0.0791
       },
       "roles": [
         "off_field_sub_dps"
@@ -13989,18 +13995,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 0,
       "clusterProbs": [
-        0.06,
-        0.433,
-        0.082,
-        0.02,
-        0.108,
-        0.101,
-        0.031,
-        0.164
+        0.271,
+        0.055,
+        0.215,
+        0.037,
+        0.079,
+        0.008,
+        0.081,
+        0.255
       ],
-      "clusterDistance": 3.98,
+      "clusterDistance": 4.073,
       "nearestPeers": [
         {
           "key": "Candace",
@@ -14141,10 +14147,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.9998,
-        "off_field_sub_dps": 0.0154,
-        "support_buffer": 0.029,
+        "off_field_sub_dps": 0.0163,
+        "support_buffer": 0.0293,
         "sustain_utility": 0.0005,
-        "reaction_enabler": 0.0762
+        "reaction_enabler": 0.0712
       },
       "roles": [
         "on_field_carry"
@@ -14220,18 +14226,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.119,
-        0.406,
-        0.121,
-        0.026,
-        0.121,
-        0.081,
-        0.016,
-        0.11
+        0.221,
+        0.106,
+        0.302,
+        0.023,
+        0.072,
+        0.034,
+        0.107,
+        0.135
       ],
-      "clusterDistance": 4.229,
+      "clusterDistance": 4.227,
       "nearestPeers": [
         {
           "key": "Diluc",
@@ -14371,11 +14377,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0178,
-        "off_field_sub_dps": 0.2059,
-        "support_buffer": 0.9836,
-        "sustain_utility": 0.2289,
-        "reaction_enabler": 0.2695
+        "on_field_carry": 0.0173,
+        "off_field_sub_dps": 0.1971,
+        "support_buffer": 0.9835,
+        "sustain_utility": 0.2287,
+        "reaction_enabler": 0.2946
       },
       "roles": [
         "support_buffer"
@@ -14451,18 +14457,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.073,
-        0.328,
-        0.114,
-        0.025,
-        0.099,
-        0.09,
-        0.023,
-        0.249
+        0.203,
+        0.089,
+        0.296,
+        0.043,
+        0.085,
+        0.011,
+        0.1,
+        0.173
       ],
-      "clusterDistance": 4.4,
+      "clusterDistance": 4.111,
       "nearestPeers": [
         {
           "key": "Shenhe",
@@ -14602,11 +14608,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0033,
-        "off_field_sub_dps": 0.9746,
-        "support_buffer": 0.7069,
-        "sustain_utility": 0.9758,
-        "reaction_enabler": 0.6903
+        "on_field_carry": 0.0024,
+        "off_field_sub_dps": 0.9762,
+        "support_buffer": 0.7274,
+        "sustain_utility": 0.9761,
+        "reaction_enabler": 0.652
       },
       "roles": [
         "off_field_sub_dps",
@@ -14616,14 +14622,14 @@
       ],
       "playstyleLenses": [
         {
-          "id": "Quickswap Support",
-          "label": "Support / Utility",
-          "condition": "Team buffing, shred, or sustain focus"
-        },
-        {
           "id": "Off-Field Sub-DPS",
           "label": "Off-Field Sub-DPS",
           "condition": "Personal off-field Skill/Burst damage"
+        },
+        {
+          "id": "Quickswap Support",
+          "label": "Support / Utility",
+          "condition": "Team buffing, shred, or sustain focus"
         }
       ],
       "statWeights": {
@@ -14699,18 +14705,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 7,
       "clusterProbs": [
-        0.073,
-        0.291,
-        0.111,
-        0.025,
-        0.097,
-        0.101,
-        0.018,
-        0.285
+        0.181,
+        0.072,
+        0.168,
+        0.036,
+        0.085,
+        0.012,
+        0.082,
+        0.365
       ],
-      "clusterDistance": 4.706,
+      "clusterDistance": 3.375,
       "nearestPeers": [
         {
           "key": "Dehya",
@@ -14850,11 +14856,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.961,
-        "off_field_sub_dps": 0.0225,
-        "support_buffer": 0.0693,
-        "sustain_utility": 0.0173,
-        "reaction_enabler": 0.9825
+        "on_field_carry": 0.9619,
+        "off_field_sub_dps": 0.0252,
+        "support_buffer": 0.0701,
+        "sustain_utility": 0.0169,
+        "reaction_enabler": 0.9835
       },
       "roles": [
         "on_field_carry",
@@ -14924,18 +14930,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.085,
-        0.384,
+        0.219,
+        0.07,
+        0.295,
+        0.027,
         0.093,
-        0.022,
-        0.159,
-        0.108,
-        0.025,
-        0.125
+        0.013,
+        0.132,
+        0.151
       ],
-      "clusterDistance": 4.881,
+      "clusterDistance": 4.756,
       "nearestPeers": [
         {
           "key": "Kaveh",
@@ -15075,11 +15081,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0006,
-        "off_field_sub_dps": 0.9987,
-        "support_buffer": 0.6651,
+        "on_field_carry": 0.0004,
+        "off_field_sub_dps": 0.9988,
+        "support_buffer": 0.6858,
         "sustain_utility": 0.9971,
-        "reaction_enabler": 0.4482
+        "reaction_enabler": 0.4165
       },
       "roles": [
         "off_field_sub_dps",
@@ -15176,16 +15182,16 @@
       },
       "clusterId": 7,
       "clusterProbs": [
-        0.094,
-        0.251,
-        0.11,
-        0.026,
-        0.119,
-        0.094,
-        0.015,
-        0.29
+        0.123,
+        0.08,
+        0.182,
+        0.032,
+        0.083,
+        0.017,
+        0.109,
+        0.373
       ],
-      "clusterDistance": 4.61,
+      "clusterDistance": 3.368,
       "nearestPeers": [
         {
           "key": "Yaoyao",
@@ -15325,11 +15331,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0033,
-        "off_field_sub_dps": 0.1897,
-        "support_buffer": 0.6926,
-        "sustain_utility": 0.9784,
-        "reaction_enabler": 0.124
+        "on_field_carry": 0.0028,
+        "off_field_sub_dps": 0.1803,
+        "support_buffer": 0.6923,
+        "sustain_utility": 0.9787,
+        "reaction_enabler": 0.1341
       },
       "roles": [
         "sustain_utility",
@@ -15405,18 +15411,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 7,
       "clusterProbs": [
-        0.061,
-        0.402,
-        0.078,
-        0.019,
-        0.102,
-        0.108,
-        0.018,
-        0.212
+        0.236,
+        0.046,
+        0.18,
+        0.025,
+        0.077,
+        0.008,
+        0.073,
+        0.356
       ],
-      "clusterDistance": 3.755,
+      "clusterDistance": 2.91,
       "nearestPeers": [
         {
           "key": "Baizhu",
@@ -15556,11 +15562,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9892,
-        "off_field_sub_dps": 0.0029,
-        "support_buffer": 0.1253,
+        "on_field_carry": 0.9904,
+        "off_field_sub_dps": 0.0034,
+        "support_buffer": 0.1245,
         "sustain_utility": 0.0102,
-        "reaction_enabler": 0.9556
+        "reaction_enabler": 0.9528
       },
       "roles": [
         "on_field_carry",
@@ -15629,18 +15635,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 0,
       "clusterProbs": [
-        0.071,
-        0.433,
-        0.105,
-        0.022,
-        0.12,
-        0.104,
-        0.025,
-        0.121
+        0.287,
+        0.072,
+        0.281,
+        0.027,
+        0.087,
+        0.01,
+        0.098,
+        0.138
       ],
-      "clusterDistance": 4.282,
+      "clusterDistance": 4.359,
       "nearestPeers": [
         {
           "key": "Alhaitham",
@@ -15781,10 +15787,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.0007,
-        "off_field_sub_dps": 0.1728,
-        "support_buffer": 0.812,
-        "sustain_utility": 0.9949,
-        "reaction_enabler": 0.3426
+        "off_field_sub_dps": 0.1665,
+        "support_buffer": 0.808,
+        "sustain_utility": 0.995,
+        "reaction_enabler": 0.3661
       },
       "roles": [
         "support_buffer",
@@ -15863,18 +15869,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 7,
       "clusterProbs": [
-        0.059,
-        0.375,
-        0.095,
-        0.019,
-        0.099,
-        0.103,
-        0.019,
-        0.231
+        0.204,
+        0.051,
+        0.162,
+        0.026,
+        0.072,
+        0.007,
+        0.067,
+        0.411
       ],
-      "clusterDistance": 3.927,
+      "clusterDistance": 2.542,
       "nearestPeers": [
         {
           "key": "Diona",
@@ -16014,11 +16020,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.007,
-        "off_field_sub_dps": 0.6493,
-        "support_buffer": 0.7768,
-        "sustain_utility": 0.9929,
-        "reaction_enabler": 0.1185
+        "on_field_carry": 0.0062,
+        "off_field_sub_dps": 0.6436,
+        "support_buffer": 0.7779,
+        "sustain_utility": 0.993,
+        "reaction_enabler": 0.1243
       },
       "roles": [
         "off_field_sub_dps",
@@ -16101,18 +16107,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.084,
-        0.434,
-        0.092,
-        0.021,
-        0.109,
-        0.098,
-        0.01,
-        0.152
+        0.226,
+        0.069,
+        0.304,
+        0.017,
+        0.083,
+        0.011,
+        0.101,
+        0.187
       ],
-      "clusterDistance": 3.064,
+      "clusterDistance": 3.074,
       "nearestPeers": [
         {
           "key": "Jean",
@@ -16261,11 +16267,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9843,
-        "off_field_sub_dps": 0.2529,
-        "support_buffer": 0.0093,
-        "sustain_utility": 0.2482,
-        "reaction_enabler": 0.0797
+        "on_field_carry": 0.9883,
+        "off_field_sub_dps": 0.2481,
+        "support_buffer": 0.0075,
+        "sustain_utility": 0.25,
+        "reaction_enabler": 0.0829
       },
       "roles": [
         "on_field_carry"
@@ -16345,18 +16351,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 0,
       "clusterProbs": [
-        0.066,
-        0.353,
-        0.158,
-        0.04,
-        0.11,
-        0.079,
-        0.023,
-        0.171
+        0.329,
+        0.142,
+        0.162,
+        0.031,
+        0.061,
+        0.012,
+        0.08,
+        0.183
       ],
-      "clusterDistance": 5.107,
+      "clusterDistance": 4.375,
       "nearestPeers": [
         {
           "key": "HuTao",
@@ -16496,11 +16502,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.4226,
-        "off_field_sub_dps": 0.8699,
-        "support_buffer": 0.0064,
-        "sustain_utility": 0.0322,
-        "reaction_enabler": 0.133
+        "on_field_carry": 0.4191,
+        "off_field_sub_dps": 0.8682,
+        "support_buffer": 0.0067,
+        "sustain_utility": 0.0312,
+        "reaction_enabler": 0.1358
       },
       "roles": [
         "off_field_sub_dps"
@@ -16574,18 +16580,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.078,
-        0.49,
-        0.086,
-        0.021,
-        0.122,
-        0.087,
-        0.012,
-        0.104
+        0.248,
+        0.068,
+        0.338,
+        0.016,
+        0.073,
+        0.009,
+        0.111,
+        0.137
       ],
-      "clusterDistance": 2.737,
+      "clusterDistance": 2.745,
       "nearestPeers": [
         {
           "key": "Chasca",
@@ -16725,11 +16731,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.1023,
-        "off_field_sub_dps": 0.8129,
-        "support_buffer": 0.1054,
-        "sustain_utility": 0.7334,
-        "reaction_enabler": 0.2153
+        "on_field_carry": 0.1078,
+        "off_field_sub_dps": 0.8229,
+        "support_buffer": 0.1029,
+        "sustain_utility": 0.7336,
+        "reaction_enabler": 0.1933
       },
       "roles": [
         "off_field_sub_dps",
@@ -16807,18 +16813,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 0,
       "clusterProbs": [
-        0.071,
-        0.454,
-        0.113,
-        0.022,
-        0.095,
-        0.08,
-        0.015,
-        0.15
+        0.298,
+        0.081,
+        0.274,
+        0.023,
+        0.068,
+        0.011,
+        0.082,
+        0.163
       ],
-      "clusterDistance": 3.096,
+      "clusterDistance": 3.218,
       "nearestPeers": [
         {
           "key": "Qiqi",
@@ -16958,11 +16964,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9666,
-        "off_field_sub_dps": 0.2064,
+        "on_field_carry": 0.9679,
+        "off_field_sub_dps": 0.2006,
         "support_buffer": 0.0008,
-        "sustain_utility": 0.1405,
-        "reaction_enabler": 0.0592
+        "sustain_utility": 0.1394,
+        "reaction_enabler": 0.059
       },
       "roles": [
         "on_field_carry"
@@ -17037,18 +17043,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 0,
       "clusterProbs": [
+        0.323,
+        0.069,
+        0.175,
+        0.036,
         0.066,
-        0.388,
-        0.109,
-        0.022,
-        0.126,
+        0.01,
         0.088,
-        0.029,
-        0.173
+        0.233
       ],
-      "clusterDistance": 4.87,
+      "clusterDistance": 4.325,
       "nearestPeers": [
         {
           "key": "Ganyu",
@@ -17188,11 +17194,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0106,
-        "off_field_sub_dps": 0.6235,
-        "support_buffer": 0.7139,
+        "on_field_carry": 0.0092,
+        "off_field_sub_dps": 0.6249,
+        "support_buffer": 0.7157,
         "sustain_utility": 0.9987,
-        "reaction_enabler": 0.0521
+        "reaction_enabler": 0.0518
       },
       "roles": [
         "sustain_utility",
@@ -17268,18 +17274,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 0,
       "clusterProbs": [
-        0.077,
-        0.426,
-        0.097,
-        0.023,
-        0.108,
-        0.098,
-        0.012,
-        0.16
+        0.327,
+        0.067,
+        0.233,
+        0.019,
+        0.078,
+        0.01,
+        0.092,
+        0.175
       ],
-      "clusterDistance": 3.6,
+      "clusterDistance": 3.291,
       "nearestPeers": [
         {
           "key": "Lynette",
@@ -17457,11 +17463,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0006,
+        "on_field_carry": 0.0004,
         "off_field_sub_dps": 0.9999,
-        "support_buffer": 0.9803,
-        "sustain_utility": 0.9317,
-        "reaction_enabler": 0.026
+        "support_buffer": 0.981,
+        "sustain_utility": 0.931,
+        "reaction_enabler": 0.0264
       },
       "roles": [
         "off_field_sub_dps",
@@ -17550,16 +17556,16 @@
       },
       "clusterId": 7,
       "clusterProbs": [
-        0.104,
-        0.179,
-        0.068,
-        0.056,
-        0.093,
-        0.081,
-        0.057,
-        0.362
+        0.144,
+        0.077,
+        0.13,
+        0.155,
+        0.078,
+        0.046,
+        0.09,
+        0.28
       ],
-      "clusterDistance": 5.622,
+      "clusterDistance": 5.808,
       "nearestPeers": [
         {
           "key": "Dehya",
@@ -17712,11 +17718,11 @@
       },
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0001,
-        "off_field_sub_dps": 0.1945,
+        "on_field_carry": 0.0,
+        "off_field_sub_dps": 0.1878,
         "support_buffer": 0.9992,
         "sustain_utility": 0.9991,
-        "reaction_enabler": 0.098
+        "reaction_enabler": 0.1031
       },
       "roles": [
         "support_buffer",
@@ -17795,16 +17801,16 @@
       },
       "clusterId": 7,
       "clusterProbs": [
-        0.081,
-        0.187,
-        0.059,
-        0.016,
-        0.117,
-        0.068,
-        0.026,
-        0.447
+        0.122,
+        0.053,
+        0.17,
+        0.073,
+        0.07,
+        0.017,
+        0.127,
+        0.369
       ],
-      "clusterDistance": 3.96,
+      "clusterDistance": 4.181,
       "nearestPeers": [
         {
           "key": "Sigewinne",
@@ -17944,11 +17950,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9993,
-        "off_field_sub_dps": 0.0095,
-        "support_buffer": 0.0794,
-        "sustain_utility": 0.0042,
-        "reaction_enabler": 0.0248
+        "on_field_carry": 0.9994,
+        "off_field_sub_dps": 0.0116,
+        "support_buffer": 0.0787,
+        "sustain_utility": 0.0041,
+        "reaction_enabler": 0.0185
       },
       "roles": [
         "on_field_carry"
@@ -18023,18 +18029,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 0,
       "clusterProbs": [
-        0.074,
-        0.467,
-        0.088,
-        0.022,
-        0.106,
-        0.1,
-        0.025,
-        0.118
+        0.356,
+        0.064,
+        0.271,
+        0.024,
+        0.079,
+        0.01,
+        0.085,
+        0.113
       ],
-      "clusterDistance": 3.951,
+      "clusterDistance": 3.559,
       "nearestPeers": [
         {
           "key": "Kaveh",
@@ -18174,11 +18180,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9839,
-        "off_field_sub_dps": 0.0046,
-        "support_buffer": 0.3357,
-        "sustain_utility": 0.4909,
-        "reaction_enabler": 0.0895
+        "on_field_carry": 0.9866,
+        "off_field_sub_dps": 0.0055,
+        "support_buffer": 0.3227,
+        "sustain_utility": 0.491,
+        "reaction_enabler": 0.0703
       },
       "roles": [
         "on_field_carry",
@@ -18250,18 +18256,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 0,
       "clusterProbs": [
-        0.07,
-        0.435,
-        0.089,
-        0.019,
-        0.096,
-        0.097,
-        0.026,
-        0.167
+        0.293,
+        0.063,
+        0.261,
+        0.031,
+        0.081,
+        0.012,
+        0.079,
+        0.18
       ],
-      "clusterDistance": 3.852,
+      "clusterDistance": 3.855,
       "nearestPeers": [
         {
           "key": "Arlecchino",
@@ -18401,11 +18407,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.1656,
-        "off_field_sub_dps": 0.9589,
-        "support_buffer": 0.9763,
-        "sustain_utility": 0.1002,
-        "reaction_enabler": 0.1562
+        "on_field_carry": 0.1375,
+        "off_field_sub_dps": 0.9693,
+        "support_buffer": 0.9794,
+        "sustain_utility": 0.0979,
+        "reaction_enabler": 0.1057
       },
       "roles": [
         "off_field_sub_dps",
@@ -18501,33 +18507,33 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.108,
-        0.337,
-        0.103,
-        0.031,
-        0.116,
-        0.127,
-        0.018,
-        0.16
+        0.185,
+        0.086,
+        0.3,
+        0.027,
+        0.12,
+        0.014,
+        0.122,
+        0.145
       ],
-      "clusterDistance": 4.541,
+      "clusterDistance": 4.1,
       "nearestPeers": [
+        {
+          "key": "Qingping",
+          "name": "Qingping",
+          "similarity": 0.915
+        },
         {
           "key": "Prune",
           "name": "Prune",
           "similarity": 0.89
         },
         {
-          "key": "Varesa",
-          "name": "Varesa",
-          "similarity": 0.864
-        },
-        {
-          "key": "Mavuika",
-          "name": "Mavuika",
-          "similarity": 0.842
+          "key": "Pingmo",
+          "name": "Pingmo",
+          "similarity": 0.888
         }
       ],
       "needsReview": false
@@ -18652,11 +18658,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.7275,
-        "off_field_sub_dps": 0.999,
-        "support_buffer": 0.0897,
-        "sustain_utility": 0.005,
-        "reaction_enabler": 0.007
+        "on_field_carry": 0.6969,
+        "off_field_sub_dps": 0.9991,
+        "support_buffer": 0.0988,
+        "sustain_utility": 0.0048,
+        "reaction_enabler": 0.0049
       },
       "roles": [
         "on_field_carry",
@@ -18732,19 +18738,24 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.097,
-        0.311,
-        0.108,
-        0.03,
-        0.143,
-        0.093,
-        0.02,
-        0.199
+        0.193,
+        0.091,
+        0.271,
+        0.034,
+        0.087,
+        0.016,
+        0.135,
+        0.174
       ],
-      "clusterDistance": 5.189,
+      "clusterDistance": 4.954,
       "nearestPeers": [
+        {
+          "key": "Qingping",
+          "name": "Qingping",
+          "similarity": 0.661
+        },
         {
           "key": "Nicole",
           "name": "Nicole",
@@ -18754,11 +18765,6 @@
           "key": "Eula",
           "name": "Eula",
           "similarity": 0.642
-        },
-        {
-          "key": "Kachina",
-          "name": "Kachina",
-          "similarity": 0.62
         }
       ],
       "needsReview": false
@@ -18883,11 +18889,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0009,
-        "off_field_sub_dps": 0.8771,
-        "support_buffer": 0.9995,
-        "sustain_utility": 0.8319,
-        "reaction_enabler": 0.6954
+        "on_field_carry": 0.0008,
+        "off_field_sub_dps": 0.8836,
+        "support_buffer": 0.9994,
+        "sustain_utility": 0.8346,
+        "reaction_enabler": 0.6744
       },
       "roles": [
         "off_field_sub_dps",
@@ -18984,16 +18990,16 @@
       },
       "clusterId": 7,
       "clusterProbs": [
-        0.078,
-        0.162,
-        0.107,
-        0.034,
-        0.101,
-        0.069,
-        0.03,
-        0.42
+        0.139,
+        0.114,
+        0.141,
+        0.1,
+        0.076,
+        0.02,
+        0.114,
+        0.296
       ],
-      "clusterDistance": 5.14,
+      "clusterDistance": 5.833,
       "nearestPeers": [
         {
           "key": "Chevreuse",
@@ -19011,7 +19017,7 @@
           "similarity": 0.769
         }
       ],
-      "needsReview": false
+      "needsReview": true
     },
     "Arlecchino": {
       "name": "Arlecchino",
@@ -19133,11 +19139,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9806,
-        "off_field_sub_dps": 0.09,
-        "support_buffer": 0.0068,
-        "sustain_utility": 0.4592,
-        "reaction_enabler": 0.2589
+        "on_field_carry": 0.9816,
+        "off_field_sub_dps": 0.0873,
+        "support_buffer": 0.0066,
+        "sustain_utility": 0.4589,
+        "reaction_enabler": 0.2569
       },
       "roles": [
         "on_field_carry",
@@ -19219,18 +19225,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 0,
       "clusterProbs": [
-        0.069,
-        0.487,
-        0.099,
-        0.018,
-        0.094,
-        0.074,
-        0.014,
-        0.144
+        0.31,
+        0.071,
+        0.273,
+        0.021,
+        0.061,
+        0.011,
+        0.079,
+        0.175
       ],
-      "clusterDistance": 2.783,
+      "clusterDistance": 2.936,
       "nearestPeers": [
         {
           "key": "HuTao",
@@ -19370,11 +19376,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.4844,
-        "off_field_sub_dps": 0.7621,
-        "support_buffer": 0.0513,
+        "on_field_carry": 0.5148,
+        "off_field_sub_dps": 0.7667,
+        "support_buffer": 0.0466,
         "sustain_utility": 0.0003,
-        "reaction_enabler": 0.9617
+        "reaction_enabler": 0.9641
       },
       "roles": [
         "on_field_carry",
@@ -19455,18 +19461,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 0,
       "clusterProbs": [
-        0.062,
-        0.348,
-        0.158,
-        0.092,
-        0.119,
-        0.085,
-        0.021,
-        0.114
+        0.285,
+        0.221,
+        0.18,
+        0.026,
+        0.067,
+        0.009,
+        0.089,
+        0.124
       ],
-      "clusterDistance": 5.218,
+      "clusterDistance": 4.817,
       "nearestPeers": [
         {
           "key": "Dori",
@@ -19606,11 +19612,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9914,
-        "off_field_sub_dps": 0.1076,
-        "support_buffer": 0.0394,
-        "sustain_utility": 0.5783,
-        "reaction_enabler": 0.1268
+        "on_field_carry": 0.9927,
+        "off_field_sub_dps": 0.1109,
+        "support_buffer": 0.038,
+        "sustain_utility": 0.5792,
+        "reaction_enabler": 0.1203
       },
       "roles": [
         "on_field_carry",
@@ -19694,18 +19700,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.112,
-        0.387,
-        0.126,
+        0.213,
+        0.106,
+        0.293,
         0.024,
-        0.116,
-        0.077,
-        0.014,
-        0.143
+        0.068,
+        0.03,
+        0.105,
+        0.161
       ],
-      "clusterDistance": 4.045,
+      "clusterDistance": 4.027,
       "nearestPeers": [
         {
           "key": "Arlecchino",
@@ -19845,11 +19851,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0064,
-        "off_field_sub_dps": 0.4661,
+        "on_field_carry": 0.0053,
+        "off_field_sub_dps": 0.4814,
         "support_buffer": 0.9792,
-        "sustain_utility": 0.0875,
-        "reaction_enabler": 0.1621
+        "sustain_utility": 0.0869,
+        "reaction_enabler": 0.1425
       },
       "roles": [
         "off_field_sub_dps",
@@ -19927,18 +19933,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.121,
-        0.376,
-        0.087,
-        0.022,
-        0.149,
-        0.089,
-        0.013,
-        0.143
+        0.183,
+        0.071,
+        0.299,
+        0.024,
+        0.08,
+        0.015,
+        0.157,
+        0.17
       ],
-      "clusterDistance": 3.6,
+      "clusterDistance": 3.453,
       "nearestPeers": [
         {
           "key": "Rosaria",
@@ -20080,11 +20086,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0069,
-        "off_field_sub_dps": 0.517,
-        "support_buffer": 0.991,
-        "sustain_utility": 0.3058,
-        "reaction_enabler": 0.0147
+        "on_field_carry": 0.0073,
+        "off_field_sub_dps": 0.4948,
+        "support_buffer": 0.9904,
+        "sustain_utility": 0.3083,
+        "reaction_enabler": 0.0142
       },
       "roles": [
         "off_field_sub_dps",
@@ -20095,11 +20101,6 @@
           "id": "Quickswap Support",
           "label": "Support / Utility",
           "condition": "Team buffing, shred, or sustain focus"
-        },
-        {
-          "id": "Off-Field Sub-DPS",
-          "label": "Off-Field Sub-DPS",
-          "condition": "Personal off-field Skill/Burst damage"
         }
       ],
       "statWeights": {
@@ -20181,18 +20182,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.076,
-        0.341,
-        0.133,
-        0.027,
-        0.125,
-        0.097,
-        0.018,
-        0.183
+        0.182,
+        0.094,
+        0.291,
+        0.029,
+        0.088,
+        0.013,
+        0.111,
+        0.193
       ],
-      "clusterDistance": 4.714,
+      "clusterDistance": 4.479,
       "nearestPeers": [
         {
           "key": "Gorou",
@@ -20334,11 +20335,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0288,
-        "off_field_sub_dps": 0.6566,
-        "support_buffer": 0.5472,
-        "sustain_utility": 0.2425,
-        "reaction_enabler": 0.1583
+        "on_field_carry": 0.0257,
+        "off_field_sub_dps": 0.6494,
+        "support_buffer": 0.5546,
+        "sustain_utility": 0.241,
+        "reaction_enabler": 0.1681
       },
       "roles": [
         "off_field_sub_dps",
@@ -20349,6 +20350,11 @@
           "id": "Off-Field Sub-DPS",
           "label": "Off-Field Sub-DPS",
           "condition": "Personal off-field Skill/Burst damage"
+        },
+        {
+          "id": "Quickswap Support",
+          "label": "Support / Utility",
+          "condition": "Team buffing, shred, or sustain focus"
         }
       ],
       "statWeights": {
@@ -20435,18 +20441,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.076,
-        0.479,
-        0.095,
-        0.021,
-        0.11,
-        0.095,
-        0.01,
-        0.113
+        0.222,
+        0.071,
+        0.348,
+        0.015,
+        0.081,
+        0.009,
+        0.103,
+        0.15
       ],
-      "clusterDistance": 2.602,
+      "clusterDistance": 2.498,
       "nearestPeers": [
         {
           "key": "Iansan",
@@ -20588,11 +20594,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.8788,
-        "off_field_sub_dps": 0.0207,
-        "support_buffer": 0.7623,
-        "sustain_utility": 0.0311,
-        "reaction_enabler": 0.0432
+        "on_field_carry": 0.884,
+        "off_field_sub_dps": 0.0203,
+        "support_buffer": 0.7575,
+        "sustain_utility": 0.0308,
+        "reaction_enabler": 0.0466
       },
       "roles": [
         "on_field_carry",
@@ -20695,18 +20701,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 7,
       "clusterProbs": [
-        0.117,
-        0.318,
-        0.118,
-        0.025,
-        0.139,
-        0.092,
-        0.021,
-        0.17
+        0.143,
+        0.094,
+        0.232,
+        0.033,
+        0.079,
+        0.036,
+        0.114,
+        0.268
       ],
-      "clusterDistance": 5.157,
+      "clusterDistance": 4.88,
       "nearestPeers": [
         {
           "key": "Aloy",
@@ -20860,11 +20866,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9454,
-        "off_field_sub_dps": 0.108,
+        "on_field_carry": 0.9442,
+        "off_field_sub_dps": 0.1207,
         "support_buffer": 1.0,
-        "sustain_utility": 0.6801,
-        "reaction_enabler": 0.0019
+        "sustain_utility": 0.6789,
+        "reaction_enabler": 0.0012
       },
       "roles": [
         "support_buffer",
@@ -20978,18 +20984,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 7,
+      "clusterId": 2,
       "clusterProbs": [
-        0.082,
-        0.2,
-        0.088,
-        0.026,
-        0.091,
-        0.085,
-        0.039,
-        0.39
+        0.161,
+        0.087,
+        0.248,
+        0.086,
+        0.099,
+        0.024,
+        0.109,
+        0.185
       ],
-      "clusterDistance": 5.811,
+      "clusterDistance": 6.793,
       "nearestPeers": [
         {
           "key": "Noelle",
@@ -21131,11 +21137,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.5065,
-        "off_field_sub_dps": 0.7829,
-        "support_buffer": 0.0154,
-        "sustain_utility": 0.0084,
-        "reaction_enabler": 0.1567
+        "on_field_carry": 0.5096,
+        "off_field_sub_dps": 0.788,
+        "support_buffer": 0.0158,
+        "sustain_utility": 0.0082,
+        "reaction_enabler": 0.147
       },
       "roles": [
         "on_field_carry",
@@ -21237,18 +21243,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 0,
       "clusterProbs": [
-        0.059,
-        0.559,
-        0.087,
-        0.018,
-        0.093,
-        0.074,
-        0.012,
-        0.098
+        0.345,
+        0.063,
+        0.308,
+        0.016,
+        0.061,
+        0.007,
+        0.079,
+        0.121
       ],
-      "clusterDistance": 2.001,
+      "clusterDistance": 2.162,
       "nearestPeers": [
         {
           "key": "KamisatoAyaka",
@@ -21390,11 +21396,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.8208,
-        "off_field_sub_dps": 0.9799,
-        "support_buffer": 0.9022,
+        "on_field_carry": 0.8104,
+        "off_field_sub_dps": 0.9824,
+        "support_buffer": 0.9026,
         "sustain_utility": 0.0001,
-        "reaction_enabler": 0.3562
+        "reaction_enabler": 0.3098
       },
       "roles": [
         "on_field_carry",
@@ -21501,16 +21507,16 @@
       },
       "clusterId": 1,
       "clusterProbs": [
-        0.103,
-        0.292,
-        0.179,
+        0.18,
+        0.264,
+        0.205,
+        0.023,
         0.082,
-        0.105,
-        0.092,
-        0.014,
-        0.133
+        0.02,
+        0.099,
+        0.126
       ],
-      "clusterDistance": 5.05,
+      "clusterDistance": 4.575,
       "nearestPeers": [
         {
           "key": "Durin",
@@ -21523,9 +21529,9 @@
           "similarity": 0.855
         },
         {
-          "key": "Venti",
-          "name": "Venti",
-          "similarity": 0.848
+          "key": "Qingping",
+          "name": "Qingping",
+          "similarity": 0.853
         }
       ],
       "needsReview": false
@@ -21652,11 +21658,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9991,
-        "off_field_sub_dps": 0.9519,
-        "support_buffer": 0.9143,
+        "on_field_carry": 0.9988,
+        "off_field_sub_dps": 0.9623,
+        "support_buffer": 0.9217,
         "sustain_utility": 0.0,
-        "reaction_enabler": 0.0018
+        "reaction_enabler": 0.0009
       },
       "roles": [
         "on_field_carry",
@@ -21763,18 +21769,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.139,
-        0.296,
-        0.086,
-        0.036,
-        0.122,
-        0.123,
-        0.031,
-        0.167
+        0.165,
+        0.087,
+        0.299,
+        0.041,
+        0.119,
+        0.029,
+        0.13,
+        0.131
       ],
-      "clusterDistance": 6.354,
+      "clusterDistance": 5.793,
       "nearestPeers": [
         {
           "key": "Xianyun",
@@ -21916,11 +21922,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0008,
-        "off_field_sub_dps": 0.9446,
-        "support_buffer": 0.9225,
-        "sustain_utility": 0.0371,
-        "reaction_enabler": 0.9815
+        "on_field_carry": 0.0007,
+        "off_field_sub_dps": 0.9457,
+        "support_buffer": 0.9206,
+        "sustain_utility": 0.0366,
+        "reaction_enabler": 0.9831
       },
       "roles": [
         "off_field_sub_dps",
@@ -22019,18 +22025,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.079,
-        0.352,
-        0.14,
-        0.027,
-        0.137,
-        0.094,
-        0.018,
-        0.152
+        0.186,
+        0.099,
+        0.281,
+        0.031,
+        0.085,
+        0.013,
+        0.121,
+        0.184
       ],
-      "clusterDistance": 4.495,
+      "clusterDistance": 4.39,
       "nearestPeers": [
         {
           "key": "Sucrose",
@@ -22170,11 +22176,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0545,
-        "off_field_sub_dps": 0.9114,
-        "support_buffer": 0.0597,
-        "sustain_utility": 0.0072,
-        "reaction_enabler": 0.9164
+        "on_field_carry": 0.0566,
+        "off_field_sub_dps": 0.9145,
+        "support_buffer": 0.0591,
+        "sustain_utility": 0.007,
+        "reaction_enabler": 0.9172
       },
       "roles": [
         "off_field_sub_dps",
@@ -22246,18 +22252,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.074,
-        0.431,
-        0.134,
+        0.205,
+        0.096,
+        0.33,
         0.024,
-        0.119,
-        0.081,
-        0.016,
-        0.122
+        0.072,
+        0.011,
+        0.105,
+        0.156
       ],
-      "clusterDistance": 3.238,
+      "clusterDistance": 3.128,
       "nearestPeers": [
         {
           "key": "Xiangling",
@@ -22397,11 +22403,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0007,
-        "off_field_sub_dps": 0.7226,
-        "support_buffer": 0.9487,
-        "sustain_utility": 0.7276,
-        "reaction_enabler": 0.9854
+        "on_field_carry": 0.0006,
+        "off_field_sub_dps": 0.7195,
+        "support_buffer": 0.9478,
+        "sustain_utility": 0.7282,
+        "reaction_enabler": 0.9873
       },
       "roles": [
         "off_field_sub_dps",
@@ -22488,18 +22494,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.075,
-        0.385,
-        0.106,
-        0.022,
-        0.122,
-        0.098,
-        0.015,
-        0.177
+        0.197,
+        0.073,
+        0.284,
+        0.026,
+        0.085,
+        0.012,
+        0.105,
+        0.218
       ],
-      "clusterDistance": 3.855,
+      "clusterDistance": 3.827,
       "nearestPeers": [
         {
           "key": "Ifa",
@@ -22641,11 +22647,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.012,
-        "off_field_sub_dps": 0.7116,
-        "support_buffer": 0.789,
-        "sustain_utility": 0.1839,
-        "reaction_enabler": 0.3059
+        "on_field_carry": 0.0114,
+        "off_field_sub_dps": 0.7124,
+        "support_buffer": 0.7885,
+        "sustain_utility": 0.1836,
+        "reaction_enabler": 0.3104
       },
       "roles": [
         "support_buffer",
@@ -22748,18 +22754,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.072,
-        0.475,
-        0.118,
-        0.022,
-        0.099,
-        0.086,
-        0.01,
-        0.117
+        0.2,
+        0.085,
+        0.369,
+        0.016,
+        0.076,
+        0.009,
+        0.093,
+        0.15
       ],
-      "clusterDistance": 2.41,
+      "clusterDistance": 2.184,
       "nearestPeers": [
         {
           "key": "Rosaria",
@@ -22901,11 +22907,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0143,
-        "off_field_sub_dps": 0.102,
-        "support_buffer": 0.9988,
-        "sustain_utility": 0.0916,
-        "reaction_enabler": 0.2094
+        "on_field_carry": 0.0162,
+        "off_field_sub_dps": 0.129,
+        "support_buffer": 0.9987,
+        "sustain_utility": 0.0919,
+        "reaction_enabler": 0.1641
       },
       "roles": [
         "support_buffer"
@@ -23014,18 +23020,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.076,
-        0.403,
-        0.13,
-        0.027,
-        0.094,
-        0.111,
-        0.021,
-        0.138
+        0.207,
+        0.093,
+        0.33,
+        0.028,
+        0.102,
+        0.011,
+        0.089,
+        0.142
       ],
-      "clusterDistance": 3.832,
+      "clusterDistance": 3.51,
       "nearestPeers": [
         {
           "key": "Prune",
@@ -23173,11 +23179,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0034,
-        "off_field_sub_dps": 0.5427,
-        "support_buffer": 0.9975,
-        "sustain_utility": 0.9375,
-        "reaction_enabler": 0.0933
+        "on_field_carry": 0.0033,
+        "off_field_sub_dps": 0.536,
+        "support_buffer": 0.9973,
+        "sustain_utility": 0.9376,
+        "reaction_enabler": 0.0954
       },
       "roles": [
         "off_field_sub_dps",
@@ -23250,18 +23256,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 7,
+      "clusterId": 2,
       "clusterProbs": [
-        0.078,
-        0.273,
-        0.103,
-        0.024,
-        0.089,
-        0.079,
-        0.022,
-        0.332
+        0.172,
+        0.09,
+        0.29,
+        0.051,
+        0.083,
+        0.016,
+        0.1,
+        0.197
       ],
-      "clusterDistance": 4.334,
+      "clusterDistance": 4.348,
       "nearestPeers": [
         {
           "key": "Jean",
@@ -23403,11 +23409,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0023,
-        "off_field_sub_dps": 0.6641,
-        "support_buffer": 0.9548,
-        "sustain_utility": 0.808,
-        "reaction_enabler": 0.7585
+        "on_field_carry": 0.002,
+        "off_field_sub_dps": 0.6671,
+        "support_buffer": 0.9533,
+        "sustain_utility": 0.8092,
+        "reaction_enabler": 0.7614
       },
       "roles": [
         "off_field_sub_dps",
@@ -23504,18 +23510,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.071,
-        0.434,
-        0.108,
-        0.021,
-        0.098,
-        0.089,
-        0.012,
-        0.168
+        0.215,
+        0.075,
+        0.313,
+        0.022,
+        0.078,
+        0.011,
+        0.088,
+        0.2
       ],
-      "clusterDistance": 2.943,
+      "clusterDistance": 2.92,
       "nearestPeers": [
         {
           "key": "Jean",
@@ -23664,10 +23670,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.9999,
-        "off_field_sub_dps": 0.7275,
-        "support_buffer": 0.0045,
+        "off_field_sub_dps": 0.7261,
+        "support_buffer": 0.0046,
         "sustain_utility": 0.0,
-        "reaction_enabler": 0.0007
+        "reaction_enabler": 0.0006
       },
       "roles": [
         "on_field_carry",
@@ -23740,18 +23746,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.134,
-        0.361,
-        0.086,
-        0.029,
-        0.145,
-        0.094,
-        0.024,
-        0.127
+        0.201,
+        0.085,
+        0.303,
+        0.03,
+        0.083,
+        0.033,
+        0.133,
+        0.132
       ],
-      "clusterDistance": 5.545,
+      "clusterDistance": 5.322,
       "nearestPeers": [
         {
           "key": "Diluc",
@@ -23891,11 +23897,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0029,
-        "off_field_sub_dps": 0.5231,
-        "support_buffer": 0.206,
-        "sustain_utility": 0.2929,
-        "reaction_enabler": 0.5253
+        "on_field_carry": 0.0028,
+        "off_field_sub_dps": 0.5355,
+        "support_buffer": 0.203,
+        "sustain_utility": 0.2922,
+        "reaction_enabler": 0.507
       },
       "roles": [
         "off_field_sub_dps",
@@ -23965,18 +23971,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 7,
       "clusterProbs": [
-        0.091,
-        0.329,
-        0.091,
-        0.02,
-        0.169,
-        0.083,
-        0.022,
-        0.195
+        0.162,
+        0.06,
+        0.184,
+        0.038,
+        0.066,
+        0.012,
+        0.133,
+        0.345
       ],
-      "clusterDistance": 4.351,
+      "clusterDistance": 3.384,
       "nearestPeers": [
         {
           "key": "Nilou",
@@ -24118,11 +24124,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.037,
-        "off_field_sub_dps": 0.7485,
-        "support_buffer": 0.7192,
+        "on_field_carry": 0.0361,
+        "off_field_sub_dps": 0.7684,
+        "support_buffer": 0.7136,
         "sustain_utility": 0.0119,
-        "reaction_enabler": 0.9996
+        "reaction_enabler": 0.9995
       },
       "roles": [
         "off_field_sub_dps",
@@ -24213,18 +24219,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 4,
+      "clusterId": 6,
       "clusterProbs": [
-        0.103,
-        0.147,
-        0.065,
-        0.016,
-        0.531,
-        0.047,
-        0.011,
-        0.081
+        0.115,
+        0.068,
+        0.154,
+        0.03,
+        0.057,
+        0.023,
+        0.442,
+        0.111
       ],
-      "clusterDistance": 3.263,
+      "clusterDistance": 3.761,
       "nearestPeers": [
         {
           "key": "Flins",
@@ -24364,11 +24370,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.8979,
-        "off_field_sub_dps": 0.1859,
-        "support_buffer": 0.0133,
+        "on_field_carry": 0.8935,
+        "off_field_sub_dps": 0.1887,
+        "support_buffer": 0.0138,
         "sustain_utility": 0.0003,
-        "reaction_enabler": 0.2316
+        "reaction_enabler": 0.2153
       },
       "roles": [
         "on_field_carry"
@@ -24432,18 +24438,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 0,
       "clusterProbs": [
-        0.067,
-        0.466,
-        0.097,
-        0.025,
-        0.099,
-        0.106,
-        0.021,
-        0.118
+        0.375,
+        0.066,
+        0.238,
+        0.024,
+        0.081,
+        0.008,
+        0.078,
+        0.129
       ],
-      "clusterDistance": 4.129,
+      "clusterDistance": 3.609,
       "nearestPeers": [
         {
           "key": "Traveler",
@@ -24583,11 +24589,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.8979,
-        "off_field_sub_dps": 0.1859,
-        "support_buffer": 0.0133,
+        "on_field_carry": 0.8935,
+        "off_field_sub_dps": 0.1887,
+        "support_buffer": 0.0138,
         "sustain_utility": 0.0003,
-        "reaction_enabler": 0.2316
+        "reaction_enabler": 0.2153
       },
       "roles": [
         "on_field_carry"
@@ -24651,18 +24657,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 0,
       "clusterProbs": [
-        0.067,
-        0.466,
-        0.097,
-        0.025,
-        0.099,
-        0.106,
-        0.021,
-        0.118
+        0.375,
+        0.066,
+        0.238,
+        0.024,
+        0.081,
+        0.008,
+        0.078,
+        0.129
       ],
-      "clusterDistance": 4.129,
+      "clusterDistance": 3.609,
       "nearestPeers": [
         {
           "key": "Traveler",
@@ -24804,10 +24810,10 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0187,
-        "off_field_sub_dps": 0.9993,
-        "support_buffer": 0.9768,
-        "sustain_utility": 0.0031,
+        "on_field_carry": 0.0114,
+        "off_field_sub_dps": 0.9992,
+        "support_buffer": 0.9797,
+        "sustain_utility": 0.003,
         "reaction_enabler": 1.0
       },
       "roles": [
@@ -24913,18 +24919,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 4,
+      "clusterId": 6,
       "clusterProbs": [
-        0.107,
-        0.138,
-        0.066,
-        0.023,
-        0.396,
-        0.066,
-        0.02,
-        0.184
+        0.103,
+        0.071,
+        0.171,
+        0.058,
+        0.078,
+        0.024,
+        0.358,
+        0.136
       ],
-      "clusterDistance": 5.423,
+      "clusterDistance": 5.741,
       "nearestPeers": [
         {
           "key": "Illuga",
@@ -24942,7 +24948,7 @@
           "similarity": 0.747
         }
       ],
-      "needsReview": false
+      "needsReview": true
     },
     "Flins": {
       "name": "Flins",
@@ -25072,10 +25078,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.9928,
-        "off_field_sub_dps": 0.0157,
-        "support_buffer": 0.1287,
-        "sustain_utility": 0.0504,
-        "reaction_enabler": 0.9988
+        "off_field_sub_dps": 0.0165,
+        "support_buffer": 0.1291,
+        "sustain_utility": 0.0517,
+        "reaction_enabler": 0.9987
       },
       "roles": [
         "on_field_carry",
@@ -25153,18 +25159,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 4,
+      "clusterId": 6,
       "clusterProbs": [
-        0.109,
-        0.149,
-        0.055,
-        0.013,
-        0.554,
-        0.042,
-        0.009,
-        0.069
+        0.14,
+        0.062,
+        0.145,
+        0.024,
+        0.051,
+        0.029,
+        0.445,
+        0.104
       ],
-      "clusterDistance": 3.163,
+      "clusterDistance": 3.791,
       "nearestPeers": [
         {
           "key": "Ineffa",
@@ -25306,11 +25312,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.8237,
-        "off_field_sub_dps": 0.7396,
-        "support_buffer": 0.0251,
+        "on_field_carry": 0.8024,
+        "off_field_sub_dps": 0.7351,
+        "support_buffer": 0.0261,
         "sustain_utility": 0.0001,
-        "reaction_enabler": 0.9975
+        "reaction_enabler": 0.9976
       },
       "roles": [
         "on_field_carry",
@@ -25388,18 +25394,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 4,
+      "clusterId": 6,
       "clusterProbs": [
-        0.08,
-        0.23,
-        0.057,
-        0.017,
-        0.449,
-        0.07,
-        0.014,
-        0.084
+        0.193,
+        0.056,
+        0.195,
+        0.026,
+        0.074,
+        0.013,
+        0.327,
+        0.116
       ],
-      "clusterDistance": 3.903,
+      "clusterDistance": 4.402,
       "nearestPeers": [
         {
           "key": "Nefer",
@@ -25541,10 +25547,10 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0228,
-        "off_field_sub_dps": 0.9823,
-        "support_buffer": 0.1188,
-        "sustain_utility": 0.0023,
+        "on_field_carry": 0.021,
+        "off_field_sub_dps": 0.9825,
+        "support_buffer": 0.1178,
+        "sustain_utility": 0.0022,
         "reaction_enabler": 1.0
       },
       "roles": [
@@ -25626,18 +25632,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 4,
+      "clusterId": 6,
       "clusterProbs": [
-        0.083,
-        0.171,
+        0.131,
         0.078,
+        0.182,
+        0.034,
+        0.07,
         0.019,
-        0.484,
-        0.06,
-        0.015,
-        0.089
+        0.357,
+        0.13
       ],
-      "clusterDistance": 4.3,
+      "clusterDistance": 5.054,
       "nearestPeers": [
         {
           "key": "Illuga",
@@ -25817,11 +25823,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0045,
+        "on_field_carry": 0.0039,
         "off_field_sub_dps": 0.9997,
         "support_buffer": 0.9992,
-        "sustain_utility": 0.0052,
-        "reaction_enabler": 0.9924
+        "sustain_utility": 0.0053,
+        "reaction_enabler": 0.9923
       },
       "roles": [
         "off_field_sub_dps",
@@ -25925,18 +25931,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 3,
+      "clusterId": 1,
       "clusterProbs": [
-        0.013,
-        0.017,
-        0.019,
-        0.908,
-        0.01,
-        0.009,
-        0.005,
-        0.018
+        0.078,
+        0.514,
+        0.092,
+        0.064,
+        0.054,
+        0.047,
+        0.065,
+        0.084
       ],
-      "clusterDistance": 1.395,
+      "clusterDistance": 6.477,
       "nearestPeers": [
         {
           "key": "Ororon",
@@ -26078,11 +26084,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.1733,
-        "off_field_sub_dps": 0.9145,
-        "support_buffer": 0.124,
-        "sustain_utility": 0.2275,
-        "reaction_enabler": 0.9996
+        "on_field_carry": 0.2032,
+        "off_field_sub_dps": 0.9112,
+        "support_buffer": 0.1068,
+        "sustain_utility": 0.2299,
+        "reaction_enabler": 0.9997
       },
       "roles": [
         "off_field_sub_dps",
@@ -26162,18 +26168,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 4,
+      "clusterId": 6,
       "clusterProbs": [
-        0.087,
-        0.183,
-        0.098,
-        0.032,
-        0.429,
-        0.064,
-        0.011,
-        0.096
+        0.16,
+        0.12,
+        0.16,
+        0.025,
+        0.07,
+        0.019,
+        0.318,
+        0.129
       ],
-      "clusterDistance": 4.581,
+      "clusterDistance": 5.181,
       "nearestPeers": [
         {
           "key": "Aino",
@@ -26315,11 +26321,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0026,
-        "off_field_sub_dps": 0.9961,
-        "support_buffer": 0.96,
-        "sustain_utility": 0.15,
-        "reaction_enabler": 0.9971
+        "on_field_carry": 0.0017,
+        "off_field_sub_dps": 0.9965,
+        "support_buffer": 0.9641,
+        "sustain_utility": 0.1487,
+        "reaction_enabler": 0.9963
       },
       "roles": [
         "support_buffer",
@@ -26422,18 +26428,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 4,
+      "clusterId": 6,
       "clusterProbs": [
-        0.115,
-        0.113,
-        0.051,
-        0.017,
-        0.514,
-        0.053,
-        0.011,
-        0.126
+        0.082,
+        0.054,
+        0.116,
+        0.038,
+        0.063,
+        0.025,
+        0.449,
+        0.173
       ],
-      "clusterDistance": 3.577,
+      "clusterDistance": 3.94,
       "nearestPeers": [
         {
           "key": "Odette",
@@ -26575,11 +26581,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9247,
-        "off_field_sub_dps": 0.0428,
-        "support_buffer": 0.9976,
-        "sustain_utility": 0.0056,
-        "reaction_enabler": 0.9347
+        "on_field_carry": 0.9359,
+        "off_field_sub_dps": 0.0398,
+        "support_buffer": 0.9969,
+        "sustain_utility": 0.0057,
+        "reaction_enabler": 0.9396
       },
       "roles": [
         "on_field_carry",
@@ -26666,18 +26672,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 4,
+      "clusterId": 6,
       "clusterProbs": [
-        0.117,
-        0.138,
-        0.081,
-        0.026,
-        0.482,
-        0.05,
-        0.011,
-        0.095
+        0.115,
+        0.105,
+        0.147,
+        0.029,
+        0.06,
+        0.037,
+        0.389,
+        0.119
       ],
-      "clusterDistance": 4.821,
+      "clusterDistance": 5.443,
       "nearestPeers": [
         {
           "key": "Flins",
@@ -26819,10 +26825,10 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0023,
-        "off_field_sub_dps": 0.9557,
-        "support_buffer": 0.9087,
-        "sustain_utility": 0.0109,
+        "on_field_carry": 0.0018,
+        "off_field_sub_dps": 0.9534,
+        "support_buffer": 0.9089,
+        "sustain_utility": 0.0107,
         "reaction_enabler": 1.0
       },
       "roles": [
@@ -26922,18 +26928,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 4,
+      "clusterId": 6,
       "clusterProbs": [
-        0.085,
-        0.157,
-        0.065,
+        0.108,
+        0.067,
+        0.181,
+        0.026,
+        0.074,
         0.018,
-        0.515,
-        0.062,
-        0.011,
-        0.085
+        0.396,
+        0.128
       ],
-      "clusterDistance": 3.693,
+      "clusterDistance": 4.38,
       "nearestPeers": [
         {
           "key": "Nefer",
@@ -27075,11 +27081,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9879,
-        "off_field_sub_dps": 0.0729,
-        "support_buffer": 0.2429,
-        "sustain_utility": 0.0316,
-        "reaction_enabler": 0.0205
+        "on_field_carry": 0.987,
+        "off_field_sub_dps": 0.0698,
+        "support_buffer": 0.246,
+        "sustain_utility": 0.0311,
+        "reaction_enabler": 0.0214
       },
       "roles": [
         "on_field_carry"
@@ -27174,18 +27180,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.101,
-        0.457,
-        0.092,
-        0.021,
-        0.12,
-        0.085,
-        0.011,
-        0.112
+        0.23,
+        0.078,
+        0.337,
+        0.016,
+        0.073,
+        0.017,
+        0.111,
+        0.138
       ],
-      "clusterDistance": 3.106,
+      "clusterDistance": 3.025,
       "nearestPeers": [
         {
           "key": "Aloy",
@@ -27327,11 +27333,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9259,
-        "off_field_sub_dps": 0.1026,
-        "support_buffer": 0.5148,
-        "sustain_utility": 0.9564,
-        "reaction_enabler": 0.0162
+        "on_field_carry": 0.9216,
+        "off_field_sub_dps": 0.0993,
+        "support_buffer": 0.5118,
+        "sustain_utility": 0.9567,
+        "reaction_enabler": 0.0166
       },
       "roles": [
         "on_field_carry",
@@ -27420,18 +27426,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.115,
-        0.399,
-        0.095,
-        0.022,
-        0.122,
-        0.087,
-        0.011,
-        0.149
+        0.216,
+        0.081,
+        0.301,
+        0.018,
+        0.076,
+        0.024,
+        0.114,
+        0.17
       ],
-      "clusterDistance": 3.731,
+      "clusterDistance": 3.673,
       "nearestPeers": [
         {
           "key": "Varka",
@@ -27573,10 +27579,10 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0267,
-        "off_field_sub_dps": 0.5746,
-        "support_buffer": 0.734,
-        "sustain_utility": 0.9514,
+        "on_field_carry": 0.0224,
+        "off_field_sub_dps": 0.563,
+        "support_buffer": 0.7344,
+        "sustain_utility": 0.9522,
         "reaction_enabler": 0.993
       },
       "roles": [
@@ -27677,18 +27683,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 4,
+      "clusterId": 6,
       "clusterProbs": [
-        0.101,
-        0.141,
-        0.043,
-        0.014,
-        0.53,
-        0.055,
-        0.011,
-        0.105
+        0.125,
+        0.047,
+        0.147,
+        0.029,
+        0.064,
+        0.024,
+        0.425,
+        0.14
       ],
-      "clusterDistance": 4.367,
+      "clusterDistance": 4.988,
       "nearestPeers": [
         {
           "key": "Jahoda",
@@ -27830,11 +27836,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.3262,
-        "off_field_sub_dps": 0.9462,
-        "support_buffer": 0.0191,
-        "sustain_utility": 0.9983,
-        "reaction_enabler": 0.0342
+        "on_field_carry": 0.3035,
+        "off_field_sub_dps": 0.9486,
+        "support_buffer": 0.0221,
+        "sustain_utility": 0.9984,
+        "reaction_enabler": 0.0311
       },
       "roles": [
         "off_field_sub_dps",
@@ -27921,18 +27927,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.104,
-        0.241,
-        0.128,
-        0.042,
-        0.116,
+        0.185,
+        0.117,
+        0.209,
+        0.107,
         0.094,
-        0.139,
-        0.138
+        0.025,
+        0.121,
+        0.14
       ],
-      "clusterDistance": 7.478,
+      "clusterDistance": 7.467,
       "nearestPeers": [
         {
           "key": "Chasca",
@@ -28074,11 +28080,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0374,
-        "off_field_sub_dps": 0.0861,
+        "on_field_carry": 0.0393,
+        "off_field_sub_dps": 0.1052,
         "support_buffer": 0.9951,
-        "sustain_utility": 0.1539,
-        "reaction_enabler": 0.0849
+        "sustain_utility": 0.1535,
+        "reaction_enabler": 0.0684
       },
       "roles": [
         "support_buffer"
@@ -28169,18 +28175,18 @@
         ],
         "constellations": []
       },
-      "clusterId": 1,
+      "clusterId": 2,
       "clusterProbs": [
-        0.077,
-        0.434,
-        0.098,
-        0.024,
-        0.102,
-        0.118,
-        0.019,
-        0.129
+        0.224,
+        0.072,
+        0.337,
+        0.022,
+        0.104,
+        0.009,
+        0.094,
+        0.138
       ],
-      "clusterDistance": 3.542,
+      "clusterDistance": 3.262,
       "nearestPeers": [
         {
           "key": "Varesa",
@@ -28322,9 +28328,9 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.4956,
-        "off_field_sub_dps": 0.8138,
-        "support_buffer": 0.2012,
+        "on_field_carry": 0.5804,
+        "off_field_sub_dps": 0.8165,
+        "support_buffer": 0.1801,
         "sustain_utility": 0.0004,
         "reaction_enabler": 1.0
       },
@@ -28480,18 +28486,18 @@
           }
         ]
       },
-      "clusterId": 0,
+      "clusterId": 6,
       "clusterProbs": [
-        0.36,
-        0.179,
-        0.08,
-        0.02,
-        0.166,
-        0.062,
-        0.014,
-        0.119
+        0.136,
+        0.077,
+        0.172,
+        0.055,
+        0.069,
+        0.049,
+        0.314,
+        0.128
       ],
-      "clusterDistance": 4.759,
+      "clusterDistance": 5.004,
       "nearestPeers": [
         {
           "key": "Vesna",
@@ -28633,9 +28639,9 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.3858,
+        "on_field_carry": 0.3582,
         "off_field_sub_dps": 0.9998,
-        "support_buffer": 0.2713,
+        "support_buffer": 0.2759,
         "sustain_utility": 0.0001,
         "reaction_enabler": 1.0
       },
@@ -28792,18 +28798,18 @@
           }
         ]
       },
-      "clusterId": 0,
+      "clusterId": 6,
       "clusterProbs": [
-        0.3,
-        0.176,
-        0.087,
-        0.026,
-        0.163,
-        0.081,
-        0.015,
-        0.152
+        0.132,
+        0.083,
+        0.177,
+        0.055,
+        0.09,
+        0.043,
+        0.281,
+        0.139
       ],
-      "clusterDistance": 5.712,
+      "clusterDistance": 5.755,
       "nearestPeers": [
         {
           "key": "Odette",
@@ -28945,11 +28951,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0762,
-        "off_field_sub_dps": 0.0877,
-        "support_buffer": 0.987,
+        "on_field_carry": 0.0927,
+        "off_field_sub_dps": 0.1056,
+        "support_buffer": 0.9819,
         "sustain_utility": 0.0001,
-        "reaction_enabler": 0.9984
+        "reaction_enabler": 0.9983
       },
       "roles": [
         "support_buffer",
@@ -29098,18 +29104,18 @@
           }
         ]
       },
-      "clusterId": 5,
+      "clusterId": 4,
       "clusterProbs": [
-        0.139,
-        0.145,
+        0.148,
         0.059,
-        0.02,
-        0.085,
-        0.451,
-        0.015,
-        0.086
+        0.132,
+        0.039,
+        0.368,
+        0.026,
+        0.135,
+        0.093
       ],
-      "clusterDistance": 5.505,
+      "clusterDistance": 5.56,
       "nearestPeers": [
         {
           "key": "Alyosha",
@@ -29294,8 +29300,8 @@
         "on_field_carry": 0.0034,
         "off_field_sub_dps": 0.999,
         "support_buffer": 1.0,
-        "sustain_utility": 0.1019,
-        "reaction_enabler": 0.9985
+        "sustain_utility": 0.1028,
+        "reaction_enabler": 0.9986
       },
       "roles": [
         "support_buffer",
@@ -29449,18 +29455,18 @@
           }
         ]
       },
-      "clusterId": 7,
+      "clusterId": 3,
       "clusterProbs": [
-        0.259,
-        0.079,
-        0.045,
-        0.035,
-        0.08,
-        0.043,
-        0.057,
-        0.403
+        0.054,
+        0.044,
+        0.064,
+        0.46,
+        0.039,
+        0.121,
+        0.101,
+        0.116
       ],
-      "clusterDistance": 5.871,
+      "clusterDistance": 5.113,
       "nearestPeers": [
         {
           "key": "Anastasya",
@@ -29476,6 +29482,303 @@
           "key": "Sigewinne",
           "name": "Sigewinne",
           "similarity": 0.769
+        }
+      ],
+      "needsReview": false
+    },
+    "Pingmo": {
+      "name": "Pingmo",
+      "element": "Hydro",
+      "weaponType": "Polearm",
+      "dataSource": "lunaris",
+      "baseAtkOnlyBuffer": false,
+      "canSnapshot": false,
+      "baselineCritRate": 5.0,
+      "mvShares": {
+        "na": 0.1834,
+        "ca": 0.0705,
+        "plunge": 0.2384,
+        "skill": 0.1259,
+        "burst": 0.3818
+      },
+      "damageConversion": "none",
+      "preferDoubleHp": false,
+      "primaryScaler": "atk_",
+      "isGoldAnchor": false,
+      "factions": [],
+      "features": {
+        "hp_scaling_share": 0.0,
+        "atk_scaling_share": 1.0,
+        "def_scaling_share": 0.0,
+        "em_scaling_share": 0.0,
+        "er_scaling_share": 0.0,
+        "burst_dmg_share": 0.3818,
+        "skill_dmg_share": 0.1259,
+        "normal_charged_plunge_share": 0.4923,
+        "na_focus_score": 0.35,
+        "ca_focus_score": 0.2,
+        "plunge_focus_score": 0.85,
+        "has_lv2_charged_shot": false,
+        "has_skill_stance_na_combo": false,
+        "burst_energy_cost": 55,
+        "zero_energy": false,
+        "has_self_energy_refund": false,
+        "flat_energy_refund_est": 0,
+        "net_energy_demand": "moderate",
+        "has_party_buff": true,
+        "has_res_shred": false,
+        "has_stat_threshold_cap": false,
+        "threshold_stat": null,
+        "threshold_cap_value": null,
+        "has_heal": false,
+        "has_shield": false,
+        "has_off_field": true,
+        "has_infusion": false,
+        "reaction_converter_type": "none",
+        "enables_reaction_crit": false,
+        "is_hexerei": false,
+        "is_nightsoul": false,
+        "is_stellar_swirl": false,
+        "is_stellar_conduct": false,
+        "has_bond_of_life": false,
+        "has_burning_focus": false,
+        "has_burst_hp_drain": false,
+        "is_physical_carry": false,
+        "has_dual_stance_or_mode": false,
+        "has_constellation_role_shift": true,
+        "quadratic_aoe": false
+      },
+      "channelShares": {
+        "direct": 1.0,
+        "amp": 0.0,
+        "additive": 0.0,
+        "transformative": 0.0,
+        "lunar_crit": 0.0,
+        "stellar_crit": 0.0
+      },
+      "supply": {
+        "resShred": 0.0,
+        "teamHeal": 0.0,
+        "shield": 0.0,
+        "teamAtk": 0.75,
+        "teamEm": 0.0,
+        "teamDmgPct": 0.75,
+        "teamBaseDmg": 0.0,
+        "offFieldAura": 0.8,
+        "battery": 0.0,
+        "hpFluctuation": 0.0,
+        "crowdControl": 0.0
+      },
+      "demand": {
+        "resShred": 0.8,
+        "teamHeal": 0.0,
+        "shield": 0.0,
+        "teamAtk": 0.8,
+        "teamEm": 0.0,
+        "teamDmgPct": 0.75,
+        "teamBaseDmg": 0.0,
+        "offFieldAura": 0.8,
+        "battery": 0.45,
+        "hpFluctuation": 0.0,
+        "crowdControl": 0.0
+      },
+      "talentVector": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "passiveVector": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "divergenceScore": 0.0,
+      "hasTradeoff": false,
+      "teamElementLock": null,
+      "elementCountRule": null,
+      "explicitModes": null,
+      "statThresholdCurve": null,
+      "constellationShifts": null,
+      "roleProbabilities": {
+        "on_field_carry": 0.0008,
+        "off_field_sub_dps": 0.7305,
+        "support_buffer": 1.0,
+        "sustain_utility": 0.0019,
+        "reaction_enabler": 0.381
+      },
+      "roles": [
+        "off_field_sub_dps",
+        "support_buffer"
+      ],
+      "playstyleLenses": [
+        {
+          "id": "Quickswap Support",
+          "label": "Support / Utility",
+          "condition": "Team buffing, shred, or sustain focus"
+        },
+        {
+          "id": "Off-Field Sub-DPS",
+          "label": "Off-Field Sub-DPS",
+          "condition": "Personal off-field Skill/Burst damage"
+        },
+        {
+          "id": "On-Field Carry",
+          "label": "On-Field Carry (Constellation Shift)",
+          "condition": "Constellation-unlocked carry mode"
+        }
+      ],
+      "statWeights": {
+        "hp": 0.0,
+        "hp_": 0.0,
+        "atk": 0.25,
+        "atk_": 1.0,
+        "def": 0.0,
+        "def_": 0.0,
+        "eleMas": 0.0,
+        "enerRech_": 0.65,
+        "critRate_": 1.0,
+        "critDMG_": 1.0
+      },
+      "recommendedSets": [
+        {
+          "set": "4pc Noblesse Oblige",
+          "lens": "Support / Utility",
+          "note": "Team +20% ATK after Burst"
+        }
+      ],
+      "razorSummary": {
+        "statsRule": "Scales off ATK%",
+        "na": [
+          "Performs up to 5 consecutive spear strikes."
+        ],
+        "skill": [
+          "\u00b7 When an Enigma manifests, it will apply Hydro to enemies, and grant 1 Cleansing stack."
+        ],
+        "burst": [
+          "Uses the zither's song to manifest the true shape of the \"Alignment of Spheres,\" designating an AoE as a Sub-Space Epiphany realm that follows the current on-field unit around, dealing AoE Hydro DMG and granting 3 Cleansing stacks.",
+          "If there is already a Sub-Space Creation realm created by on the field, it will be upgraded to a Sub-Space Epiphany realm, and its duration will be refreshed.",
+          "\u00b7 When Enigmas manifest, they will instead deal AoE Hydro DMG to enemies, and grant 1 Cleansing stack."
+        ],
+        "passives": [
+          {
+            "name": "Cloudborne Grandeur",
+            "bullets": [
+              "For each party member from Liyue apart from , all Enigma has its creation interval decreased by 0.4s and its manifestation trigger CD decreased by 0.4s.",
+              "This effect can have a maximum of 2 stacks.",
+              "When Enigmasmanifest, they will apply Hydro to enemies while granting 1 Cleansing stack, increasing on-field Normal, Charged, and Plunge DMG, or off-field E and Burst DMG."
+            ]
+          },
+          {
+            "name": "The Grand View Shines Upon All",
+            "bullets": [
+              "When an Enigma manifests, if all 3 different manifestation types have been triggered within the last 6s (including this manifestation), will gain Preserved Panorama for 10s: team gain 1.6% All Elemental DMG Bonus for every 100 ATK points has, up to a maximum of 40% Elemental DMG Bonus to be gained this way.",
+              "Using the Q Threefold Heart-Strings will be viewed as having manifested 3 different sceneries, which will grant Preserved Panorama for 10s.",
+              "When Enigmasmanifest, they will apply Hydro to enemies while granting 1 Cleansing stack, increasing on-field Normal, Charged, and Plunge DMG, or off-field E and Burst DMG."
+            ]
+          },
+          {
+            "name": "Vistas of the Realm",
+            "bullets": [
+              "When crafts Landscape, Building, and Outdoor-type Furnishings, she has a 100% chance to refund a portion of the materials used."
+            ]
+          },
+          {
+            "name": "Enlightenment: Baneward",
+            "bullets": [
+              "Accord: When gains Cleansing, she will also grant other Enlightened party members an identical number of Cleansing stacks.",
+              "Grand Accord: Pingo and all Enlightened party members gain 30% ATK.",
+              "Cleansing: When an on-field unit possessing Cleansing stacks hits an opponent with Normal, Charged, or Plunges, or when an off-field character hits an opponent with their E or Q, they will consume 1 Cleansing stack and increase their DMG dealt based on current ATK.",
+              "Max 5 stacks.",
+              "When 1 DMG instance hits multiple enemies, it will consume stacks based on the number of enemies hit.",
+              "The number of times the effect is triggered is calculated independently for each party member with Cleansing stacks."
+            ]
+          }
+        ],
+        "constellations": [
+          {
+            "tag": "C1",
+            "name": "Walking the Earth to Map the Heavens",
+            "bullets": [
+              "The max DMG increase granted by Cleansing is increased to 3,000.",
+              "Enigma manifestation will also increase ATK by 10% for 6s.",
+              "Max 3 stacks.",
+              "Each manifested scenery can grant 1 stack at most.",
+              "After unlocking the Ascension Talent The Grand View Shines Upon All, Preserved Panorama will also grant an additional 20% ATK."
+            ]
+          },
+          {
+            "tag": "C2",
+            "name": "In Deep Contemplation to Cross the Stars",
+            "bullets": [
+              "The DMG increase effect of Cleansing is now 150% of the original.",
+              "Accord: When gains Cleansing, she will also grant all team (not just Enlightened characters) the same number of Cleansing stacks."
+            ]
+          },
+          {
+            "tag": "C3",
+            "name": "Amidst the Flowers, Returning Clouds Know Me Not",
+            "bullets": [
+              "Increases the Level of Sanctifying Strains by 3."
+            ]
+          },
+          {
+            "tag": "C4",
+            "name": "Winds Rippling Through Lush Waters",
+            "bullets": [
+              "Enigmas will also decrease enemies' DEF by 30% for 6s when they manifest."
+            ]
+          },
+          {
+            "tag": "C5",
+            "name": "Through Shifting Eons Unbound I Remain",
+            "bullets": [
+              "Increases the Level of Threefold Heart-Strings by 3."
+            ]
+          },
+          {
+            "tag": "C6",
+            "name": "Sun and Moon Keeping Watch Over Past and Present",
+            "bullets": [
+              "Within 3s after a party member gains Cleansing, their CRIT DMG is increased by 100%.",
+              "Within 8s after using the Q Threefold Heart-Strings, gains a Hydro infusion while her NAs deal increased DMG to opponnets equal to 360% of her ATK.",
+              "This effect will be dispelled after NAs deal DMG to enemies 7 times."
+            ]
+          }
+        ]
+      },
+      "clusterId": 4,
+      "clusterProbs": [
+        0.089,
+        0.059,
+        0.131,
+        0.024,
+        0.547,
+        0.012,
+        0.062,
+        0.077
+      ],
+      "clusterDistance": 3.322,
+      "nearestPeers": [
+        {
+          "key": "Xianyun",
+          "name": "Xianyun",
+          "similarity": 0.888
+        },
+        {
+          "key": "KaedeharaKazuha",
+          "name": "Kaedehara Kazuha",
+          "similarity": 0.881
+        },
+        {
+          "key": "Qingping",
+          "name": "Qingping",
+          "similarity": 0.811
         }
       ],
       "needsReview": false
@@ -29602,11 +29905,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9994,
-        "off_field_sub_dps": 0.0193,
-        "support_buffer": 0.3097,
+        "on_field_carry": 0.9996,
+        "off_field_sub_dps": 0.0222,
+        "support_buffer": 0.2802,
         "sustain_utility": 0.0011,
-        "reaction_enabler": 0.9993
+        "reaction_enabler": 0.9992
       },
       "roles": [
         "on_field_carry",
@@ -29744,18 +30047,18 @@
           }
         ]
       },
-      "clusterId": 0,
+      "clusterId": 6,
       "clusterProbs": [
-        0.382,
-        0.181,
-        0.06,
-        0.018,
-        0.167,
-        0.068,
-        0.017,
-        0.108
+        0.142,
+        0.063,
+        0.184,
+        0.049,
+        0.077,
+        0.053,
+        0.32,
+        0.112
       ],
-      "clusterDistance": 4.968,
+      "clusterDistance": 5.296,
       "nearestPeers": [
         {
           "key": "Sandrone",
@@ -29771,6 +30074,299 @@
           "key": "Danica",
           "name": "Danica",
           "similarity": 0.775
+        }
+      ],
+      "needsReview": false
+    },
+    "Qingping": {
+      "name": "Qingping",
+      "element": "Cryo",
+      "weaponType": "Catalyst",
+      "dataSource": "lunaris",
+      "baseAtkOnlyBuffer": false,
+      "canSnapshot": false,
+      "baselineCritRate": 5.0,
+      "mvShares": {
+        "na": 0.1494,
+        "ca": 0.1404,
+        "plunge": 0.0546,
+        "skill": 0.4467,
+        "burst": 0.2089
+      },
+      "damageConversion": "none",
+      "preferDoubleHp": false,
+      "primaryScaler": "atk_",
+      "isGoldAnchor": false,
+      "factions": [],
+      "features": {
+        "hp_scaling_share": 0.0,
+        "atk_scaling_share": 0.6667,
+        "def_scaling_share": 0.0,
+        "em_scaling_share": 0.0,
+        "er_scaling_share": 0.3333,
+        "burst_dmg_share": 0.2089,
+        "skill_dmg_share": 0.4467,
+        "normal_charged_plunge_share": 0.3444,
+        "na_focus_score": 0.35,
+        "ca_focus_score": 0.2,
+        "plunge_focus_score": 0.1,
+        "has_lv2_charged_shot": false,
+        "has_skill_stance_na_combo": false,
+        "burst_energy_cost": 60,
+        "zero_energy": false,
+        "has_self_energy_refund": false,
+        "flat_energy_refund_est": 0,
+        "net_energy_demand": "moderate",
+        "has_party_buff": true,
+        "has_res_shred": false,
+        "has_stat_threshold_cap": false,
+        "threshold_stat": null,
+        "threshold_cap_value": null,
+        "has_heal": false,
+        "has_shield": false,
+        "has_off_field": true,
+        "has_infusion": false,
+        "reaction_converter_type": "none",
+        "enables_reaction_crit": false,
+        "is_hexerei": false,
+        "is_nightsoul": false,
+        "is_stellar_swirl": false,
+        "is_stellar_conduct": false,
+        "has_bond_of_life": false,
+        "has_burning_focus": false,
+        "has_burst_hp_drain": false,
+        "is_physical_carry": false,
+        "has_dual_stance_or_mode": false,
+        "has_constellation_role_shift": false,
+        "quadratic_aoe": false
+      },
+      "channelShares": {
+        "direct": 0.45,
+        "amp": 0.0,
+        "additive": 0.55,
+        "transformative": 0.0,
+        "lunar_crit": 0.0,
+        "stellar_crit": 0.0
+      },
+      "supply": {
+        "resShred": 0.0,
+        "teamHeal": 0.0,
+        "shield": 0.0,
+        "teamAtk": 0.75,
+        "teamEm": 0.0,
+        "teamDmgPct": 0.75,
+        "teamBaseDmg": 0.0,
+        "offFieldAura": 0.8,
+        "battery": 0.35,
+        "hpFluctuation": 0.0,
+        "crowdControl": 0.0
+      },
+      "demand": {
+        "resShred": 0.65,
+        "teamHeal": 0.0,
+        "shield": 0.0,
+        "teamAtk": 0.0,
+        "teamEm": 0.0,
+        "teamDmgPct": 0.6,
+        "teamBaseDmg": 0.0,
+        "offFieldAura": 0.0,
+        "battery": 0.45,
+        "hpFluctuation": 0.0,
+        "crowdControl": 0.0
+      },
+      "talentVector": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "passiveVector": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "divergenceScore": 1.414,
+      "hasTradeoff": true,
+      "teamElementLock": null,
+      "elementCountRule": null,
+      "explicitModes": null,
+      "statThresholdCurve": null,
+      "constellationShifts": null,
+      "roleProbabilities": {
+        "on_field_carry": 0.2857,
+        "off_field_sub_dps": 0.9983,
+        "support_buffer": 0.8247,
+        "sustain_utility": 0.0298,
+        "reaction_enabler": 0.0195
+      },
+      "roles": [
+        "off_field_sub_dps",
+        "support_buffer"
+      ],
+      "playstyleLenses": [
+        {
+          "id": "Off-Field Sub-DPS",
+          "label": "Off-Field Sub-DPS",
+          "condition": "Personal off-field Skill/Burst damage"
+        },
+        {
+          "id": "Quickswap Support",
+          "label": "Support / Utility",
+          "condition": "Team buffing, shred, or sustain focus"
+        }
+      ],
+      "statWeights": {
+        "hp": 0.0,
+        "hp_": 0.0,
+        "atk": 0.25,
+        "atk_": 1.0,
+        "def": 0.0,
+        "def_": 0.0,
+        "eleMas": 0.0,
+        "enerRech_": 0.65,
+        "critRate_": 1.0,
+        "critDMG_": 1.0
+      },
+      "recommendedSets": [
+        {
+          "set": "4pc Noblesse Oblige",
+          "lens": "Support / Utility",
+          "note": "Team +20% ATK after Burst"
+        },
+        {
+          "set": "4pc Golden Troupe",
+          "lens": "Off-Field Sub-DPS",
+          "note": "Off-field Skill DMG (+70%)"
+        }
+      ],
+      "razorSummary": {
+        "statsRule": "Scales off ATK%",
+        "na": [
+          "Performs up to 3 attacks using Cryo-forged weiqi pieces that deal Cryo DMG to enemies in front.",
+          "Consumes a certain amount of Stamina to deal AoE Cryo DMG to enemies in front after a short charge-up.",
+          "Deals AoE Cryo DMG upon impact with the ground."
+        ],
+        "skill": [
+          "Carves a pattern of nineteen rows and columns along the ground, dealing AoE Cryo DMG, designating the nearby area as a Game Board."
+        ],
+        "burst": [
+          "Makes a play akin to a phoenix spreading its wings, culling the black stones and dealing AoE Cryo DMG."
+        ],
+        "passives": [
+          {
+            "name": "Subtle Foresight",
+            "bullets": [
+              "\u00b7 DMG dealt increased by 4%.",
+              "\u00b7 CRIT Rate increased by 4%.",
+              "\u00b7 ER increased by 4%.",
+              "Each of the 3 types have a maximum of 4 stacks.",
+              "A buff that has already reached 4 stacks cannot be gained on White Stone drop.",
+              "White Stone: When nearby active party members hit enemies who are inside the Game Board, or when off-field party members' attacks hit enemies in the aforementioned state, will drop a White Stone into the Game Board.",
+              "When t least 4 White Stones have been dropped inside the Game Board, will consume 4White Stones and trigger 1 Capture attack, dealing AoE Cryo DMG.",
+              "After she has dropped at least 4 White Stones in, she will trigger the Capture attack, dealing AoE Cryo DMG.",
+              "If the opponent is affected by Black Stone, this attack will deal increased DMG."
+            ]
+          },
+          {
+            "name": "Wake-Up Call",
+            "bullets": [
+              "After using the Q Phoenix-Wing Formation, the next time the Capture effect of the White Stones is used, this attack will deal increased DMG equal to 444% of ATK.",
+              "White Stone: When nearby active party members hit enemies who are inside the Game Board, or when off-field party members' attacks hit enemies in the aforementioned state, will drop a White Stone into the Game Board.",
+              "When t least 4 White Stones have been dropped inside the Game Board, will consume 4White Stones and trigger 1 Capture attack, dealing AoE Cryo DMG."
+            ]
+          },
+          {
+            "name": "The Way of Weiqi",
+            "bullets": [
+              "When crafts Character Talent Materials, she has a 10% chance to receive double the product."
+            ]
+          },
+          {
+            "name": "Enlightenment: Counsel",
+            "bullets": [
+              "Accord: The Ascension Talent Subtle Foresight's various buffs now have a maximum of 6 stacks each.",
+              "Grand Accord: While Subtle Foresight buffs are active, all other Enlightened party members will obtain 75% of their effects."
+            ]
+          }
+        ],
+        "constellations": [
+          {
+            "tag": "C1",
+            "name": "Precise Perception",
+            "bullets": [
+              "When using the E Battle for the Throne, Game Board's duration is extended by 6s."
+            ]
+          },
+          {
+            "tag": "C2",
+            "name": "Strategic Superiority",
+            "bullets": [
+              "When triggering the Capture effect of White Stones, the DMG dealt is increased by 25% until the Game Board expires.",
+              "This effect can gain a maximum of 3 stacks after a Game Board is created."
+            ]
+          },
+          {
+            "tag": "C3",
+            "name": "Circumstantial Calculus",
+            "bullets": [
+              "Increases the Level of Battle for the Throne by 3."
+            ]
+          },
+          {
+            "tag": "C4",
+            "name": "Solid Self-Knowledge",
+            "bullets": [
+              "Dropping a White Stone will also restore 5 Energy for ."
+            ]
+          },
+          {
+            "tag": "C5",
+            "name": "All-Angle Approach",
+            "bullets": [
+              "Increases the Level of Phoenix-Wing Formation by 3."
+            ]
+          },
+          {
+            "tag": "C6",
+            "name": "Facts and Fabrications",
+            "bullets": [
+              "The Ascension Talent Subtle Foresight is enhanced: All buffs now perform at 150% of their original effect."
+            ]
+          }
+        ]
+      },
+      "clusterId": 2,
+      "clusterProbs": [
+        0.157,
+        0.148,
+        0.259,
+        0.026,
+        0.098,
+        0.017,
+        0.134,
+        0.161
+      ],
+      "clusterDistance": 4.812,
+      "nearestPeers": [
+        {
+          "key": "Xianyun",
+          "name": "Xianyun",
+          "similarity": 0.915
+        },
+        {
+          "key": "Ororon",
+          "name": "Ororon",
+          "similarity": 0.853
+        },
+        {
+          "key": "Kinich",
+          "name": "Kinich",
+          "similarity": 0.816
         }
       ],
       "needsReview": false
@@ -29898,10 +30494,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.9999,
-        "off_field_sub_dps": 0.4126,
-        "support_buffer": 0.9442,
+        "off_field_sub_dps": 0.4081,
+        "support_buffer": 0.9447,
         "sustain_utility": 0.0001,
-        "reaction_enabler": 0.9962
+        "reaction_enabler": 0.9956
       },
       "roles": [
         "on_field_carry",
@@ -30007,7 +30603,7 @@
           {
             "name": "Unbothered by Frost and Snow",
             "bullets": [
-              "Your party members gain the Swift Stride effect in Sheer Cold environments: Movement SPD is increased by 10% while Stamina Consumption - 10%.",
+              "Your own party members gain the Swift Stride effect in Sheer Cold environments: Movement SPD is increased by 10% while Stamina Consumption - 10%.",
               "Swift Stride does not stack with itself."
             ]
           }
@@ -30059,25 +30655,25 @@
             "name": "The Star That Wakes Ere Dawn Breaks",
             "bullets": [
               "Team' Stellar-Conduct reaction DMG is elevated by 15% while the Storm Anchor is present.",
-              "Maid: Royal Guard form: Increases the Stellar-Conduct reaction DMG dealt by your on-field unit by 10% for every 1000 ATK has, up to a maximum increase of 40%",
+              "Maid: Royal Guard form: Increases the Stellar-Conduct reaction DMG dealt by the active party member by 10% for every 1000 ATK has, up to a maximum increase of 40%",
               "Maid: Cleaner form: special E Will to Purge gains 2.5% CRIT Rate and 25% CRIT DMG for every 500 ATK she has.",
               "These bonuses are capped at 10% CRIT Rate and 100% CRIT DMG."
             ]
           }
         ]
       },
-      "clusterId": 0,
+      "clusterId": 6,
       "clusterProbs": [
-        0.461,
-        0.115,
-        0.05,
-        0.018,
-        0.116,
-        0.05,
-        0.014,
-        0.175
+        0.111,
+        0.07,
+        0.158,
+        0.082,
+        0.07,
+        0.113,
+        0.279,
+        0.117
       ],
-      "clusterDistance": 4.583,
+      "clusterDistance": 6.136,
       "nearestPeers": [
         {
           "key": "Odette",
@@ -30095,7 +30691,7 @@
           "similarity": 0.775
         }
       ],
-      "needsReview": false
+      "needsReview": true
     },
     "Alyosha": {
       "name": "Alyosha",
@@ -30219,11 +30815,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.7761,
-        "off_field_sub_dps": 0.8016,
-        "support_buffer": 0.7936,
-        "sustain_utility": 0.6492,
-        "reaction_enabler": 0.9481
+        "on_field_carry": 0.7632,
+        "off_field_sub_dps": 0.7813,
+        "support_buffer": 0.8115,
+        "sustain_utility": 0.645,
+        "reaction_enabler": 0.9536
       },
       "roles": [
         "on_field_carry",
@@ -30358,18 +30954,18 @@
           }
         ]
       },
-      "clusterId": 0,
+      "clusterId": 6,
       "clusterProbs": [
-        0.269,
-        0.18,
-        0.175,
-        0.022,
-        0.129,
-        0.082,
-        0.012,
-        0.132
+        0.154,
+        0.1,
+        0.184,
+        0.04,
+        0.092,
+        0.043,
+        0.235,
+        0.15
       ],
-      "clusterDistance": 6.143,
+      "clusterDistance": 6.351,
       "nearestPeers": [
         {
           "key": "Lynette",
@@ -30395,7 +30991,7 @@
       "weaponType": "Bow",
       "dataSource": "lunaris",
       "baseAtkOnlyBuffer": false,
-      "canSnapshot": false,
+      "canSnapshot": true,
       "baselineCritRate": 5.0,
       "mvShares": {
         "na": 0.0593,
@@ -30559,11 +31155,11 @@
       },
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9987,
-        "off_field_sub_dps": 0.9621,
+        "on_field_carry": 0.9989,
+        "off_field_sub_dps": 0.9635,
         "support_buffer": 0.9998,
-        "sustain_utility": 0.0024,
-        "reaction_enabler": 0.9842
+        "sustain_utility": 0.0025,
+        "reaction_enabler": 0.9826
       },
       "roles": [
         "on_field_carry",
@@ -30691,8 +31287,8 @@
             "tag": "C2",
             "name": "To Winter, All Who Taste Its Bite",
             "bullets": [
-              "\u00b7 Love: The CRIT DMG of Stellar Glimmer Reaction DMG dealt by team is increased by 50% for 30s",
-              "\u00b7 Honor: NAs, Q The Evernight Yields to Dawn, and special Unsealing E Palestar Edict: Doom deal 125% of their original DMG for 15s.",
+              "\u00b7Love: The CRIT DMG of Stellar Glimmer Reaction DMG dealt by team is increased by 50% for 30s",
+              "\u00b7Honor: DMG dealt by NAs, Q The Evernight Yields to Dawn, and special Unsealing E Palestar Edict: Doom is increased to 130% of the original for 15s.",
               "Stellar Glimmer Reaction DMG dealt by team is Elevated by 5%."
             ]
           },
@@ -30721,26 +31317,26 @@
             "tag": "C6",
             "name": "Look Up, a Dawn Unstained Shall Rise",
             "bullets": [
-              "\u00b7 Love: The next time another character is switched onto the field, an effect equivalent to Palestar Edict: Triumph is triggered, dealing 200% of its original DMG.",
+              "\u00b7Love: The next time another character is switched onto the field, an effect equivalent to Palestar Edict: Triumph will be triggered, dealing 200% of its original DMG.",
               "Stellar Glimmer Reaction DMG dealt by team is Elevated by 10%",
-              "\u00b7 Honor: The next time the E is tapped, an effect equivalent to the third attack of Palestar Edict: Doom is triggered, dealing 250% of its original DMG.",
+              "\u00b7Honor: The next time the E is tapped, an effect equivalent to the third attack of Palestar Edict: Doom will be triggered, dealing 250% of its original DMG.",
               "Stellar Glimmer Reaction DMG dealt by is Elevated by 20%."
             ]
           }
         ]
       },
-      "clusterId": 0,
+      "clusterId": 5,
       "clusterProbs": [
-        0.581,
-        0.074,
-        0.044,
-        0.038,
-        0.083,
-        0.038,
-        0.02,
-        0.123
+        0.007,
+        0.008,
+        0.01,
+        0.012,
+        0.005,
+        0.93,
+        0.017,
+        0.01
       ],
-      "clusterDistance": 5.586,
+      "clusterDistance": 0.0,
       "nearestPeers": [
         {
           "key": "Danica",
@@ -30887,11 +31483,11 @@
       },
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.5388,
-        "off_field_sub_dps": 0.9986,
-        "support_buffer": 0.6353,
-        "sustain_utility": 0.0059,
-        "reaction_enabler": 0.9992
+        "on_field_carry": 0.5223,
+        "off_field_sub_dps": 0.9987,
+        "support_buffer": 0.6437,
+        "sustain_utility": 0.0058,
+        "reaction_enabler": 0.9991
       },
       "roles": [
         "off_field_sub_dps",
@@ -31041,18 +31637,18 @@
           }
         ]
       },
-      "clusterId": 0,
+      "clusterId": 6,
       "clusterProbs": [
-        0.55,
-        0.105,
-        0.047,
-        0.017,
-        0.126,
-        0.05,
-        0.007,
-        0.097
+        0.098,
+        0.068,
+        0.149,
+        0.04,
+        0.075,
+        0.069,
+        0.387,
+        0.114
       ],
-      "clusterDistance": 3.142,
+      "clusterDistance": 4.484,
       "nearestPeers": [
         {
           "key": "Danica",
