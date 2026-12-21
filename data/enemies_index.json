@@ -2,8 +2,8 @@
   "meta": {
     "source": "dimbreath+lunaris",
     "dimbreath": 413,
-    "lunaris": 155,
-    "count": 568
+    "lunaris": 163,
+    "count": 576
   },
   "enemies": [
     {
@@ -6866,6 +6866,44 @@
       "dataSource": "lunaris"
     },
     {
+      "id": 25502501,
+      "name": "Battle-Hardened Tepect",
+      "icon": "https://api.lunaris.moe/data/assets/monstericon/UI_MonsterIcon_Human_Monitor.webp",
+      "category": "normal",
+      "hpBase": 25.0,
+      "hpLv90": 68279,
+      "res": {
+        "pyro": 0.1,
+        "hydro": 0.1,
+        "electro": 0.1,
+        "cryo": 0.1,
+        "anemo": 0.1,
+        "geo": 0.1,
+        "dendro": 0.1,
+        "physical": 0.1
+      },
+      "dataSource": "lunaris"
+    },
+    {
+      "id": 25100501,
+      "name": "Battle-Hardened Toyohisa the Drifting Ronin",
+      "icon": "https://api.lunaris.moe/data/assets/monstericon/UI_MonsterIcon_Ronin_Legend.webp",
+      "category": "normal",
+      "hpBase": 25.0,
+      "hpLv90": 68279,
+      "res": {
+        "pyro": 0.1,
+        "hydro": 0.1,
+        "electro": 0.1,
+        "cryo": 0.1,
+        "anemo": 0.1,
+        "geo": 0.1,
+        "dendro": 0.1,
+        "physical": 0.1
+      },
+      "dataSource": "lunaris"
+    },
+    {
       "id": 25515201,
       "name": "Battle-Hardened Waveshuttler",
       "icon": "https://api.lunaris.moe/data/assets/monstericon/UI_MonsterIcon_Tribalwarrior_Slingshot_Mosasaurus.webp",
@@ -6888,6 +6926,44 @@
       "id": 28040101,
       "name": "Black-Back Bass",
       "icon": "https://api.lunaris.moe/data/assets/monstericon/UI_AnimalIcon_Fish_01.webp",
+      "category": "normal",
+      "hpBase": 25.0,
+      "hpLv90": 68279,
+      "res": {
+        "pyro": 0.1,
+        "hydro": 0.1,
+        "electro": 0.1,
+        "cryo": 0.1,
+        "anemo": 0.1,
+        "geo": 0.1,
+        "dendro": 0.1,
+        "physical": 0.1
+      },
+      "dataSource": "lunaris"
+    },
+    {
+      "id": 22160101,
+      "name": "Blightmaw Glutton",
+      "icon": "https://api.lunaris.moe/data/assets/monstericon/UI_MonsterIcon_HaemalBeast_Glutton.webp",
+      "category": "normal",
+      "hpBase": 25.0,
+      "hpLv90": 68279,
+      "res": {
+        "pyro": 0.1,
+        "hydro": 0.1,
+        "electro": 0.1,
+        "cryo": 0.1,
+        "anemo": 0.1,
+        "geo": 0.1,
+        "dendro": 0.1,
+        "physical": 0.1
+      },
+      "dataSource": "lunaris"
+    },
+    {
+      "id": 22170101,
+      "name": "Blightmaw Ravager",
+      "icon": "https://api.lunaris.moe/data/assets/monstericon/UI_MonsterIcon_HaemalBeast_Gourmand.webp",
       "category": "normal",
       "hpBase": 25.0,
       "hpLv90": 68279,
@@ -7626,7 +7702,7 @@
       "dataSource": "lunaris"
     },
     {
-      "id": 28020301,
+      "id": 28220301,
       "name": "Forest Boar",
       "icon": "https://api.lunaris.moe/data/assets/monstericon/UI_AnimalIcon_Boar_01.webp",
       "category": "normal",
@@ -7743,6 +7819,25 @@
       "id": 28040401,
       "name": "Golden Koi",
       "icon": "https://api.lunaris.moe/data/assets/monstericon/UI_ItemIcon_131011.webp",
+      "category": "normal",
+      "hpBase": 25.0,
+      "hpLv90": 68279,
+      "res": {
+        "pyro": 0.1,
+        "hydro": 0.1,
+        "electro": 0.1,
+        "cryo": 0.1,
+        "anemo": 0.1,
+        "geo": 0.1,
+        "dendro": 0.1,
+        "physical": 0.1
+      },
+      "dataSource": "lunaris"
+    },
+    {
+      "id": 28020304,
+      "name": "Great Snowboar King",
+      "icon": "https://api.lunaris.moe/data/assets/monstericon/UI_AnimalIcon_Boar_03.webp",
       "category": "normal",
       "hpBase": 25.0,
       "hpLv90": 68279,
@@ -8085,6 +8180,25 @@
       "id": 28041101,
       "name": "Maintenance Mek: Initial Configuration",
       "icon": "https://api.lunaris.moe/data/assets/monstericon/UI_ItemIcon_131032.webp",
+      "category": "normal",
+      "hpBase": 25.0,
+      "hpLv90": 68279,
+      "res": {
+        "pyro": 0.1,
+        "hydro": 0.1,
+        "electro": 0.1,
+        "cryo": 0.1,
+        "anemo": 0.1,
+        "geo": 0.1,
+        "dendro": 0.1,
+        "physical": 0.1
+      },
+      "dataSource": "lunaris"
+    },
+    {
+      "id": 29170101,
+      "name": "Matrix of Eternally Transcendent Algorithms",
+      "icon": "https://api.lunaris.moe/data/assets/monstericon/UI_MonsterIcon_Metatron.webp",
       "category": "normal",
       "hpBase": 25.0,
       "hpLv90": 68279,
@@ -8598,6 +8712,44 @@
       "id": 25137001,
       "name": "Rugged Elder Leshy",
       "icon": "https://api.lunaris.moe/data/assets/monstericon/UI_MonsterIcon_Leshy_Mature_01.webp",
+      "category": "normal",
+      "hpBase": 25.0,
+      "hpLv90": 68279,
+      "res": {
+        "pyro": 0.1,
+        "hydro": 0.1,
+        "electro": 0.1,
+        "cryo": 0.1,
+        "anemo": 0.1,
+        "geo": 0.1,
+        "dendro": 0.1,
+        "physical": 0.1
+      },
+      "dataSource": "lunaris"
+    },
+    {
+      "id": 25502601,
+      "name": "Rusaqa Warrior: Spearbreaker",
+      "icon": "https://api.lunaris.moe/data/assets/monstericon/UI_MonsterIcon_Human_Male_Sword_Bisonsaurus.webp",
+      "category": "normal",
+      "hpBase": 25.0,
+      "hpLv90": 68279,
+      "res": {
+        "pyro": 0.1,
+        "hydro": 0.1,
+        "electro": 0.1,
+        "cryo": 0.1,
+        "anemo": 0.1,
+        "geo": 0.1,
+        "dendro": 0.1,
+        "physical": 0.1
+      },
+      "dataSource": "lunaris"
+    },
+    {
+      "id": 25502701,
+      "name": "Rusaqa Warrior: The Shaven One",
+      "icon": "https://api.lunaris.moe/data/assets/monstericon/UI_MonsterIcon_Human_Male_Sword_Bisonsaurus.webp",
       "category": "normal",
       "hpBase": 25.0,
       "hpLv90": 68279,

@@ -1,5 +1,5 @@
 {
-  "version": "7.3.50",
+  "version": "7.3.51",
   "engine": "python-sklearn-pandas-dimbreath",
   "count": 129,
   "reviewCount": 12,
@@ -30179,7 +30179,7 @@
         0,
         0,
         0,
-        0,
+        1,
         0
       ],
       "passiveVector": [
@@ -30190,8 +30190,8 @@
         1,
         0
       ],
-      "divergenceScore": 1.414,
-      "hasTradeoff": true,
+      "divergenceScore": 1.0,
+      "hasTradeoff": false,
       "teamElementLock": null,
       "elementCountRule": null,
       "explicitModes": null,
@@ -30265,10 +30265,10 @@
               "\u00b7 CRIT Rate increased by 4%.",
               "\u00b7 ER increased by 4%.",
               "Each of the 3 types have a maximum of 4 stacks.",
-              "A buff that has already reached 4 stacks cannot be gained on White Stone drop.",
+              "A buff that has already reached the maximum stacks cannot be gained on White Stone drop.",
               "White Stone: When nearby active party members hit enemies who are inside the Game Board, or when off-field party members' attacks hit enemies in the aforementioned state, will drop a White Stone into the Game Board.",
               "When t least 4 White Stones have been dropped inside the Game Board, will consume 4White Stones and trigger 1 Capture attack, dealing AoE Cryo DMG.",
-              "After she has dropped at least 4 White Stones in, she will trigger the Capture attack, dealing AoE Cryo DMG.",
+              "After she has dropped at least 4 White Stones in, she will consume 4 White Stones to trigger the Capture attack, dealing AoE Cryo DMG.",
               "If the opponent is affected by Black Stone, this attack will deal increased DMG."
             ]
           },
@@ -31252,7 +31252,7 @@
             "bullets": [
               "While is in the party, Stellar Glimmer reactions triggered by any party member gain the following effects:",
               "\u00b7Stellar-Conduct: The Polestar Field will be further enhanced each time it grants a buff, and creating a Starlight Prism will cause the Field to generate a buff instantly",
-              "\u00b7Stellar Swirl: Newly created Stellar Vortices and Drifting Vortices are also immediately raised to Level 2.",
+              "\u00b7Stellar Swirl: Newly created Stellar Vortices and Wandering Vortices are also immediately raised to Level 2.",
               "This level increase can trigger once every 1s.",
               "Stellar Swirl's base reaction multiplier is increased by 10%."
             ]
