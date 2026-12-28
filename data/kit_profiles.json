@@ -1,5 +1,5 @@
 {
-  "version": "7.3.51",
+  "version": "7.3.52",
   "engine": "python-sklearn-pandas-dimbreath",
   "count": 129,
   "reviewCount": 12,
@@ -124,11 +124,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.3326,
-        "off_field_sub_dps": 0.6307,
+        "on_field_carry": 0.3327,
+        "off_field_sub_dps": 0.6332,
         "support_buffer": 0.012,
         "sustain_utility": 0.1238,
-        "reaction_enabler": 0.4123
+        "reaction_enabler": 0.4127
       },
       "roles": [
         "off_field_sub_dps"
@@ -345,11 +345,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0178,
-        "off_field_sub_dps": 0.2124,
-        "support_buffer": 0.9735,
-        "sustain_utility": 0.9884,
-        "reaction_enabler": 0.1727
+        "on_field_carry": 0.0175,
+        "off_field_sub_dps": 0.265,
+        "support_buffer": 0.9734,
+        "sustain_utility": 0.9883,
+        "reaction_enabler": 0.157
       },
       "roles": [
         "support_buffer",
@@ -434,14 +434,14 @@
       "clusterProbs": [
         0.218,
         0.091,
-        0.289,
+        0.288,
         0.02,
-        0.08,
+        0.082,
         0.019,
         0.094,
         0.189
       ],
-      "clusterDistance": 3.46,
+      "clusterDistance": 3.453,
       "nearestPeers": [
         {
           "key": "Lynette",
@@ -581,11 +581,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.2417,
-        "off_field_sub_dps": 0.8571,
+        "on_field_carry": 0.2429,
+        "off_field_sub_dps": 0.8388,
         "support_buffer": 0.0055,
-        "sustain_utility": 0.8447,
-        "reaction_enabler": 0.0383
+        "sustain_utility": 0.8445,
+        "reaction_enabler": 0.0362
       },
       "roles": [
         "off_field_sub_dps",
@@ -593,14 +593,14 @@
       ],
       "playstyleLenses": [
         {
-          "id": "Off-Field Sub-DPS",
-          "label": "Off-Field Sub-DPS",
-          "condition": "Personal off-field Skill/Burst damage"
-        },
-        {
           "id": "Quickswap Support",
           "label": "Sustain / Support",
           "condition": "Team buffing, shred, or sustain focus"
+        },
+        {
+          "id": "Off-Field Sub-DPS",
+          "label": "Off-Field Sub-DPS",
+          "condition": "Personal off-field Skill/Burst damage"
         }
       ],
       "statWeights": {
@@ -618,7 +618,7 @@
       "recommendedSets": [
         {
           "set": "2pc Electro DMG% + 2pc ATK%",
-          "lens": "Off-Field Sub-DPS",
+          "lens": "Sustain / Support",
           "note": "Flexible high-substat setup"
         }
       ],
@@ -667,7 +667,7 @@
         0.265,
         0.02,
         0.086,
-        0.012,
+        0.013,
         0.146,
         0.163
       ],
@@ -811,11 +811,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.8935,
-        "off_field_sub_dps": 0.1887,
-        "support_buffer": 0.0138,
+        "on_field_carry": 0.8938,
+        "off_field_sub_dps": 0.1965,
+        "support_buffer": 0.0139,
         "sustain_utility": 0.0003,
-        "reaction_enabler": 0.2153
+        "reaction_enabler": 0.224
       },
       "roles": [
         "on_field_carry"
@@ -1012,10 +1012,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.0008,
-        "off_field_sub_dps": 0.354,
-        "support_buffer": 0.8821,
+        "off_field_sub_dps": 0.3523,
+        "support_buffer": 0.8822,
         "sustain_utility": 0.9963,
-        "reaction_enabler": 0.4198
+        "reaction_enabler": 0.4131
       },
       "roles": [
         "support_buffer",
@@ -1241,11 +1241,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.4176,
-        "off_field_sub_dps": 0.4718,
+        "on_field_carry": 0.4171,
+        "off_field_sub_dps": 0.4761,
         "support_buffer": 0.0288,
         "sustain_utility": 0.4729,
-        "reaction_enabler": 0.1342
+        "reaction_enabler": 0.1379
       },
       "roles": [
         "off_field_sub_dps",
@@ -1312,12 +1312,12 @@
       },
       "clusterId": 0,
       "clusterProbs": [
-        0.368,
+        0.367,
         0.055,
         0.257,
         0.018,
         0.069,
-        0.008,
+        0.009,
         0.076,
         0.149
       ],
@@ -1462,10 +1462,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.9989,
-        "off_field_sub_dps": 0.2938,
+        "off_field_sub_dps": 0.2703,
         "support_buffer": 0.002,
         "sustain_utility": 0.0002,
-        "reaction_enabler": 0.0447
+        "reaction_enabler": 0.0477
       },
       "roles": [
         "on_field_carry"
@@ -1685,11 +1685,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.7499,
-        "off_field_sub_dps": 0.5489,
-        "support_buffer": 0.161,
-        "sustain_utility": 0.154,
-        "reaction_enabler": 0.0213
+        "on_field_carry": 0.7492,
+        "off_field_sub_dps": 0.557,
+        "support_buffer": 0.1604,
+        "sustain_utility": 0.1542,
+        "reaction_enabler": 0.0189
       },
       "roles": [
         "on_field_carry",
@@ -1792,7 +1792,7 @@
         0.118,
         0.157
       ],
-      "clusterDistance": 6.239,
+      "clusterDistance": 6.238,
       "nearestPeers": [
         {
           "key": "Keqing",
@@ -1932,11 +1932,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.2209,
-        "off_field_sub_dps": 0.9081,
-        "support_buffer": 0.0339,
+        "on_field_carry": 0.221,
+        "off_field_sub_dps": 0.9067,
+        "support_buffer": 0.0338,
         "sustain_utility": 0.0008,
-        "reaction_enabler": 0.1122
+        "reaction_enabler": 0.1177
       },
       "roles": [
         "off_field_sub_dps"
@@ -2156,11 +2156,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.1055,
-        "off_field_sub_dps": 0.3725,
-        "support_buffer": 0.8641,
+        "on_field_carry": 0.1057,
+        "off_field_sub_dps": 0.3489,
+        "support_buffer": 0.8644,
         "sustain_utility": 0.0157,
-        "reaction_enabler": 0.8445
+        "reaction_enabler": 0.8502
       },
       "roles": [
         "support_buffer",
@@ -2401,10 +2401,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.211,
-        "off_field_sub_dps": 0.6075,
+        "off_field_sub_dps": 0.61,
         "support_buffer": 0.0238,
         "sustain_utility": 0.0791,
-        "reaction_enabler": 0.6687
+        "reaction_enabler": 0.6712
       },
       "roles": [
         "off_field_sub_dps",
@@ -2475,12 +2475,12 @@
         0.088,
         0.299,
         0.019,
-        0.07,
-        0.008,
+        0.069,
+        0.009,
         0.088,
         0.141
       ],
-      "clusterDistance": 2.984,
+      "clusterDistance": 2.983,
       "nearestPeers": [
         {
           "key": "Collei",
@@ -2620,11 +2620,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.2322,
-        "off_field_sub_dps": 0.5842,
+        "on_field_carry": 0.2323,
+        "off_field_sub_dps": 0.5895,
         "support_buffer": 0.0072,
         "sustain_utility": 0.1992,
-        "reaction_enabler": 0.2553
+        "reaction_enabler": 0.2517
       },
       "roles": [
         "off_field_sub_dps",
@@ -2857,11 +2857,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0759,
-        "off_field_sub_dps": 0.4255,
+        "on_field_carry": 0.076,
+        "off_field_sub_dps": 0.4191,
         "support_buffer": 0.012,
         "sustain_utility": 0.9882,
-        "reaction_enabler": 0.3231
+        "reaction_enabler": 0.3153
       },
       "roles": [
         "off_field_sub_dps",
@@ -3089,10 +3089,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.9988,
-        "off_field_sub_dps": 0.0366,
+        "off_field_sub_dps": 0.0322,
         "support_buffer": 0.0007,
         "sustain_utility": 0.0058,
-        "reaction_enabler": 0.2974
+        "reaction_enabler": 0.3
       },
       "roles": [
         "on_field_carry"
@@ -3171,7 +3171,7 @@
         0.277,
         0.016,
         0.064,
-        0.008,
+        0.009,
         0.084,
         0.12
       ],
@@ -3315,11 +3315,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.4938,
-        "off_field_sub_dps": 0.9022,
+        "on_field_carry": 0.4947,
+        "off_field_sub_dps": 0.8979,
         "support_buffer": 0.0071,
         "sustain_utility": 0.002,
-        "reaction_enabler": 0.0224
+        "reaction_enabler": 0.023
       },
       "roles": [
         "on_field_carry",
@@ -3548,11 +3548,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.1375,
-        "off_field_sub_dps": 0.5023,
-        "support_buffer": 0.6191,
+        "on_field_carry": 0.1377,
+        "off_field_sub_dps": 0.5054,
+        "support_buffer": 0.6194,
         "sustain_utility": 0.017,
-        "reaction_enabler": 0.0369
+        "reaction_enabler": 0.0379
       },
       "roles": [
         "off_field_sub_dps",
@@ -3843,8 +3843,8 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0045,
-        "off_field_sub_dps": 0.0259,
+        "on_field_carry": 0.0046,
+        "off_field_sub_dps": 0.0237,
         "support_buffer": 0.9999,
         "sustain_utility": 0.9671,
         "reaction_enabler": 0.0004
@@ -4090,10 +4090,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.0159,
-        "off_field_sub_dps": 0.6169,
-        "support_buffer": 0.757,
+        "off_field_sub_dps": 0.6103,
+        "support_buffer": 0.7574,
         "sustain_utility": 0.0119,
-        "reaction_enabler": 0.71
+        "reaction_enabler": 0.7045
       },
       "roles": [
         "off_field_sub_dps",
@@ -4343,10 +4343,10 @@
       ],
       "roleProbabilities": {
         "on_field_carry": 0.0,
-        "off_field_sub_dps": 0.1364,
+        "off_field_sub_dps": 0.1515,
         "support_buffer": 0.9982,
-        "sustain_utility": 0.9349,
-        "reaction_enabler": 0.3018
+        "sustain_utility": 0.935,
+        "reaction_enabler": 0.312
       },
       "roles": [
         "support_buffer",
@@ -4432,7 +4432,7 @@
         0.063,
         0.096
       ],
-      "clusterDistance": 2.8,
+      "clusterDistance": 2.802,
       "nearestPeers": [
         {
           "key": "Lynette",
@@ -4573,10 +4573,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.9993,
-        "off_field_sub_dps": 0.0935,
-        "support_buffer": 0.0221,
+        "off_field_sub_dps": 0.101,
+        "support_buffer": 0.022,
         "sustain_utility": 0.001,
-        "reaction_enabler": 0.6424
+        "reaction_enabler": 0.6375
       },
       "roles": [
         "on_field_carry",
@@ -4666,11 +4666,11 @@
         0.149,
         0.019,
         0.051,
-        0.017,
+        0.018,
         0.078,
         0.088
       ],
-      "clusterDistance": 3.914,
+      "clusterDistance": 3.911,
       "nearestPeers": [
         {
           "key": "KamisatoAyato",
@@ -4810,9 +4810,9 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.6917,
+        "on_field_carry": 0.6932,
         "off_field_sub_dps": 0.0002,
-        "support_buffer": 0.9695,
+        "support_buffer": 0.9693,
         "sustain_utility": 1.0,
         "reaction_enabler": 0.0001
       },
@@ -5045,11 +5045,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.1042,
-        "off_field_sub_dps": 0.6131,
-        "support_buffer": 0.0363,
+        "on_field_carry": 0.1037,
+        "off_field_sub_dps": 0.6213,
+        "support_buffer": 0.0362,
         "sustain_utility": 0.9824,
-        "reaction_enabler": 0.3461
+        "reaction_enabler": 0.3465
       },
       "roles": [
         "off_field_sub_dps",
@@ -5276,10 +5276,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.9995,
-        "off_field_sub_dps": 0.1154,
+        "off_field_sub_dps": 0.1032,
         "support_buffer": 0.0016,
         "sustain_utility": 0.0001,
-        "reaction_enabler": 0.0634
+        "reaction_enabler": 0.0676
       },
       "roles": [
         "on_field_carry"
@@ -5496,10 +5496,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.999,
-        "off_field_sub_dps": 0.1144,
+        "off_field_sub_dps": 0.1102,
         "support_buffer": 0.0005,
         "sustain_utility": 0.0068,
-        "reaction_enabler": 0.0149
+        "reaction_enabler": 0.0152
       },
       "roles": [
         "on_field_carry",
@@ -5724,11 +5724,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0406,
-        "off_field_sub_dps": 0.331,
+        "on_field_carry": 0.04,
+        "off_field_sub_dps": 0.3612,
         "support_buffer": 0.9997,
-        "sustain_utility": 0.0066,
-        "reaction_enabler": 0.0015
+        "sustain_utility": 0.0067,
+        "reaction_enabler": 0.0018
       },
       "roles": [
         "support_buffer"
@@ -5820,7 +5820,7 @@
         0.31,
         0.037,
         0.101,
-        0.011,
+        0.012,
         0.103,
         0.158
       ],
@@ -5965,15 +5965,14 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.0006,
-        "off_field_sub_dps": 0.1921,
-        "support_buffer": 0.8819,
+        "off_field_sub_dps": 0.1943,
+        "support_buffer": 0.8821,
         "sustain_utility": 0.9931,
-        "reaction_enabler": 0.4534
+        "reaction_enabler": 0.4454
       },
       "roles": [
         "support_buffer",
-        "sustain_utility",
-        "reaction_enabler"
+        "sustain_utility"
       ],
       "playstyleLenses": [
         {
@@ -6194,11 +6193,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0573,
-        "off_field_sub_dps": 0.8447,
+        "on_field_carry": 0.0568,
+        "off_field_sub_dps": 0.8516,
         "support_buffer": 0.9773,
-        "sustain_utility": 0.0781,
-        "reaction_enabler": 0.0074
+        "sustain_utility": 0.0782,
+        "reaction_enabler": 0.0071
       },
       "roles": [
         "off_field_sub_dps",
@@ -6305,12 +6304,12 @@
         0.151,
         0.262,
         0.027,
-        0.083,
+        0.082,
         0.013,
         0.103,
         0.158
       ],
-      "clusterDistance": 4.554,
+      "clusterDistance": 4.553,
       "nearestPeers": [
         {
           "key": "Iansan",
@@ -6450,11 +6449,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.7868,
-        "off_field_sub_dps": 0.9089,
-        "support_buffer": 0.1576,
+        "on_field_carry": 0.7862,
+        "off_field_sub_dps": 0.9097,
+        "support_buffer": 0.157,
         "sustain_utility": 0.0008,
-        "reaction_enabler": 0.0064
+        "reaction_enabler": 0.0063
       },
       "roles": [
         "on_field_carry",
@@ -6678,11 +6677,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0032,
-        "off_field_sub_dps": 0.1434,
+        "on_field_carry": 0.0031,
+        "off_field_sub_dps": 0.1699,
         "support_buffer": 0.9961,
-        "sustain_utility": 0.2192,
-        "reaction_enabler": 0.9608
+        "sustain_utility": 0.2195,
+        "reaction_enabler": 0.9612
       },
       "roles": [
         "support_buffer",
@@ -6922,10 +6921,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.9967,
-        "off_field_sub_dps": 0.0488,
-        "support_buffer": 0.0315,
+        "off_field_sub_dps": 0.0411,
+        "support_buffer": 0.0317,
         "sustain_utility": 0.0048,
-        "reaction_enabler": 0.0127
+        "reaction_enabler": 0.013
       },
       "roles": [
         "on_field_carry"
@@ -7005,11 +7004,11 @@
         0.292,
         0.027,
         0.073,
-        0.012,
+        0.013,
         0.104,
         0.162
       ],
-      "clusterDistance": 4.391,
+      "clusterDistance": 4.39,
       "nearestPeers": [
         {
           "key": "AratakiItto",
@@ -7150,10 +7149,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.0272,
-        "off_field_sub_dps": 0.6605,
-        "support_buffer": 0.8154,
+        "off_field_sub_dps": 0.6543,
+        "support_buffer": 0.8156,
         "sustain_utility": 0.0235,
-        "reaction_enabler": 0.1865
+        "reaction_enabler": 0.1914
       },
       "roles": [
         "off_field_sub_dps",
@@ -7379,11 +7378,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9291,
-        "off_field_sub_dps": 0.151,
+        "on_field_carry": 0.9293,
+        "off_field_sub_dps": 0.1397,
         "support_buffer": 0.0105,
-        "sustain_utility": 0.642,
-        "reaction_enabler": 0.3473
+        "sustain_utility": 0.6419,
+        "reaction_enabler": 0.3543
       },
       "roles": [
         "on_field_carry"
@@ -7616,10 +7615,10 @@
       ],
       "roleProbabilities": {
         "on_field_carry": 0.0001,
-        "off_field_sub_dps": 0.0128,
+        "off_field_sub_dps": 0.0176,
         "support_buffer": 1.0,
-        "sustain_utility": 0.0106,
-        "reaction_enabler": 0.7844
+        "sustain_utility": 0.0107,
+        "reaction_enabler": 0.808
       },
       "roles": [
         "support_buffer",
@@ -7710,9 +7709,9 @@
         0.58,
         0.008,
         0.056,
-        0.074
+        0.075
       ],
-      "clusterDistance": 2.638,
+      "clusterDistance": 2.642,
       "nearestPeers": [
         {
           "key": "Pingmo",
@@ -7853,10 +7852,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.9988,
-        "off_field_sub_dps": 0.0802,
+        "off_field_sub_dps": 0.079,
         "support_buffer": 0.0008,
         "sustain_utility": 0.0645,
-        "reaction_enabler": 0.0803
+        "reaction_enabler": 0.0811
       },
       "roles": [
         "on_field_carry"
@@ -8083,10 +8082,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.9998,
-        "off_field_sub_dps": 0.0006,
-        "support_buffer": 0.9139,
+        "off_field_sub_dps": 0.0012,
+        "support_buffer": 0.9136,
         "sustain_utility": 0.0002,
-        "reaction_enabler": 0.0139
+        "reaction_enabler": 0.0109
       },
       "roles": [
         "on_field_carry",
@@ -8164,15 +8163,15 @@
       "clusterId": 2,
       "clusterProbs": [
         0.218,
-        0.103,
+        0.102,
         0.264,
         0.028,
-        0.089,
-        0.049,
-        0.105,
+        0.093,
+        0.048,
+        0.104,
         0.143
       ],
-      "clusterDistance": 5.803,
+      "clusterDistance": 5.766,
       "nearestPeers": [
         {
           "key": "Aloy",
@@ -8313,10 +8312,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.002,
-        "off_field_sub_dps": 0.291,
-        "support_buffer": 0.5905,
-        "sustain_utility": 0.4994,
-        "reaction_enabler": 0.4361
+        "off_field_sub_dps": 0.2817,
+        "support_buffer": 0.5904,
+        "sustain_utility": 0.4991,
+        "reaction_enabler": 0.4238
       },
       "roles": [
         "support_buffer",
@@ -8542,11 +8541,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.1772,
-        "off_field_sub_dps": 0.6187,
-        "support_buffer": 0.0477,
+        "on_field_carry": 0.1775,
+        "off_field_sub_dps": 0.6082,
+        "support_buffer": 0.0476,
         "sustain_utility": 0.2134,
-        "reaction_enabler": 0.2581
+        "reaction_enabler": 0.2564
       },
       "roles": [
         "off_field_sub_dps"
@@ -8771,11 +8770,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.8498,
-        "off_field_sub_dps": 0.9895,
-        "support_buffer": 0.9142,
-        "sustain_utility": 0.1047,
-        "reaction_enabler": 0.7787
+        "on_field_carry": 0.8499,
+        "off_field_sub_dps": 0.9888,
+        "support_buffer": 0.914,
+        "sustain_utility": 0.1046,
+        "reaction_enabler": 0.7882
       },
       "roles": [
         "on_field_carry",
@@ -9021,11 +9020,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0509,
-        "off_field_sub_dps": 0.5821,
+        "on_field_carry": 0.0508,
+        "off_field_sub_dps": 0.5791,
         "support_buffer": 0.0192,
-        "sustain_utility": 0.9756,
-        "reaction_enabler": 0.8862
+        "sustain_utility": 0.9755,
+        "reaction_enabler": 0.8791
       },
       "roles": [
         "off_field_sub_dps",
@@ -9259,10 +9258,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.0003,
-        "off_field_sub_dps": 0.6033,
-        "support_buffer": 0.8879,
+        "off_field_sub_dps": 0.6028,
+        "support_buffer": 0.8878,
         "sustain_utility": 0.9959,
-        "reaction_enabler": 0.1891
+        "reaction_enabler": 0.1845
       },
       "roles": [
         "sustain_utility",
@@ -9502,11 +9501,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0129,
-        "off_field_sub_dps": 0.2082,
-        "support_buffer": 0.9857,
-        "sustain_utility": 0.4247,
-        "reaction_enabler": 0.021
+        "on_field_carry": 0.013,
+        "off_field_sub_dps": 0.1951,
+        "support_buffer": 0.9858,
+        "sustain_utility": 0.4245,
+        "reaction_enabler": 0.0206
       },
       "roles": [
         "support_buffer"
@@ -9586,7 +9585,7 @@
         0.088,
         0.273,
         0.028,
-        0.091,
+        0.09,
         0.011,
         0.106,
         0.193
@@ -9731,11 +9730,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0626,
-        "off_field_sub_dps": 0.6185,
-        "support_buffer": 0.9886,
+        "on_field_carry": 0.0627,
+        "off_field_sub_dps": 0.6197,
+        "support_buffer": 0.9885,
         "sustain_utility": 0.0264,
-        "reaction_enabler": 0.1904
+        "reaction_enabler": 0.1842
       },
       "roles": [
         "support_buffer",
@@ -9827,7 +9826,7 @@
         0.087,
         0.129
       ],
-      "clusterDistance": 4.293,
+      "clusterDistance": 4.292,
       "nearestPeers": [
         {
           "key": "Venti",
@@ -9968,8 +9967,8 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.9987,
-        "off_field_sub_dps": 0.0262,
-        "support_buffer": 0.0057,
+        "off_field_sub_dps": 0.0234,
+        "support_buffer": 0.0058,
         "sustain_utility": 0.0226,
         "reaction_enabler": 0.0048
       },
@@ -10206,10 +10205,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.005,
-        "off_field_sub_dps": 0.852,
-        "support_buffer": 0.0215,
+        "off_field_sub_dps": 0.8501,
+        "support_buffer": 0.0214,
         "sustain_utility": 0.3689,
-        "reaction_enabler": 0.9996
+        "reaction_enabler": 0.9995
       },
       "roles": [
         "off_field_sub_dps",
@@ -10431,10 +10430,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.0135,
-        "off_field_sub_dps": 0.9179,
-        "support_buffer": 0.7775,
+        "off_field_sub_dps": 0.9124,
+        "support_buffer": 0.7776,
         "sustain_utility": 0.0034,
-        "reaction_enabler": 0.3466
+        "reaction_enabler": 0.345
       },
       "roles": [
         "off_field_sub_dps",
@@ -10677,10 +10676,10 @@
       ],
       "roleProbabilities": {
         "on_field_carry": 0.0,
-        "off_field_sub_dps": 0.9054,
+        "off_field_sub_dps": 0.9191,
         "support_buffer": 0.9841,
-        "sustain_utility": 0.0573,
-        "reaction_enabler": 0.8108
+        "sustain_utility": 0.0575,
+        "reaction_enabler": 0.8258
       },
       "roles": [
         "off_field_sub_dps",
@@ -10770,12 +10769,12 @@
         0.051,
         0.106,
         0.026,
-        0.499,
+        0.498,
         0.01,
         0.067,
         0.15
       ],
-      "clusterDistance": 3.334,
+      "clusterDistance": 3.337,
       "nearestPeers": [
         {
           "key": "Pingmo",
@@ -10915,11 +10914,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0182,
-        "off_field_sub_dps": 0.8469,
-        "support_buffer": 0.0173,
-        "sustain_utility": 0.0553,
-        "reaction_enabler": 0.3358
+        "on_field_carry": 0.0183,
+        "off_field_sub_dps": 0.8414,
+        "support_buffer": 0.0172,
+        "sustain_utility": 0.0554,
+        "reaction_enabler": 0.3323
       },
       "roles": [
         "off_field_sub_dps"
@@ -11008,7 +11007,7 @@
         0.091,
         0.335
       ],
-      "clusterDistance": 3.0,
+      "clusterDistance": 2.999,
       "nearestPeers": [
         {
           "key": "Candace",
@@ -11149,10 +11148,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.9985,
-        "off_field_sub_dps": 0.0211,
-        "support_buffer": 0.8141,
+        "off_field_sub_dps": 0.0297,
+        "support_buffer": 0.8138,
         "sustain_utility": 0.0002,
-        "reaction_enabler": 0.008
+        "reaction_enabler": 0.007
       },
       "roles": [
         "on_field_carry",
@@ -11231,14 +11230,14 @@
       "clusterProbs": [
         0.18,
         0.097,
-        0.326,
+        0.325,
         0.023,
-        0.082,
-        0.04,
-        0.113,
+        0.084,
+        0.039,
+        0.112,
         0.139
       ],
-      "clusterDistance": 4.163,
+      "clusterDistance": 4.14,
       "nearestPeers": [
         {
           "key": "Yoimiya",
@@ -11378,11 +11377,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0378,
-        "off_field_sub_dps": 0.0188,
+        "on_field_carry": 0.0377,
+        "off_field_sub_dps": 0.0212,
         "support_buffer": 0.9997,
-        "sustain_utility": 0.2997,
-        "reaction_enabler": 0.0668
+        "sustain_utility": 0.2998,
+        "reaction_enabler": 0.0712
       },
       "roles": [
         "support_buffer"
@@ -11462,11 +11461,11 @@
         0.293,
         0.052,
         0.105,
-        0.011,
+        0.012,
         0.101,
         0.156
       ],
-      "clusterDistance": 4.825,
+      "clusterDistance": 4.824,
       "nearestPeers": [
         {
           "key": "Faruzan",
@@ -11606,13 +11605,14 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0688,
-        "off_field_sub_dps": 0.4257,
-        "support_buffer": 0.9723,
+        "on_field_carry": 0.0684,
+        "off_field_sub_dps": 0.4563,
+        "support_buffer": 0.9722,
         "sustain_utility": 0.2119,
-        "reaction_enabler": 0.0014
+        "reaction_enabler": 0.0012
       },
       "roles": [
+        "off_field_sub_dps",
         "support_buffer"
       ],
       "playstyleLenses": [
@@ -11682,16 +11682,16 @@
       },
       "clusterId": 2,
       "clusterProbs": [
-        0.166,
+        0.165,
         0.075,
         0.289,
         0.024,
-        0.089,
+        0.091,
         0.019,
-        0.135,
+        0.134,
         0.202
       ],
-      "clusterDistance": 4.509,
+      "clusterDistance": 4.504,
       "nearestPeers": [
         {
           "key": "Kachina",
@@ -11832,10 +11832,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.0001,
-        "off_field_sub_dps": 0.8306,
+        "off_field_sub_dps": 0.8315,
         "support_buffer": 0.9684,
         "sustain_utility": 0.9547,
-        "reaction_enabler": 0.8855
+        "reaction_enabler": 0.881
       },
       "roles": [
         "off_field_sub_dps",
@@ -11918,7 +11918,7 @@
         0.23,
         0.034,
         0.079,
-        0.013,
+        0.014,
         0.094,
         0.316
       ],
@@ -12063,10 +12063,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.9999,
-        "off_field_sub_dps": 0.0026,
-        "support_buffer": 0.0132,
+        "off_field_sub_dps": 0.0038,
+        "support_buffer": 0.0131,
         "sustain_utility": 0.0004,
-        "reaction_enabler": 0.2844
+        "reaction_enabler": 0.247
       },
       "roles": [
         "on_field_carry"
@@ -12137,16 +12137,16 @@
       },
       "clusterId": 0,
       "clusterProbs": [
-        0.25,
-        0.168,
-        0.204,
+        0.251,
+        0.167,
+        0.203,
         0.024,
-        0.073,
+        0.075,
         0.024,
         0.101,
-        0.156
+        0.155
       ],
-      "clusterDistance": 5.441,
+      "clusterDistance": 5.42,
       "nearestPeers": [
         {
           "key": "Tartaglia",
@@ -12286,11 +12286,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.4702,
-        "off_field_sub_dps": 0.7236,
+        "on_field_carry": 0.4705,
+        "off_field_sub_dps": 0.7226,
         "support_buffer": 0.0196,
         "sustain_utility": 0.0049,
-        "reaction_enabler": 0.2598
+        "reaction_enabler": 0.2669
       },
       "roles": [
         "on_field_carry",
@@ -12379,7 +12379,7 @@
         0.083,
         0.128
       ],
-      "clusterDistance": 2.373,
+      "clusterDistance": 2.372,
       "nearestPeers": [
         {
           "key": "Chasca",
@@ -12519,11 +12519,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.7818,
-        "off_field_sub_dps": 0.2166,
-        "support_buffer": 0.309,
-        "sustain_utility": 0.4915,
-        "reaction_enabler": 0.1991
+        "on_field_carry": 0.7815,
+        "off_field_sub_dps": 0.2248,
+        "support_buffer": 0.3084,
+        "sustain_utility": 0.4914,
+        "reaction_enabler": 0.1922
       },
       "roles": [
         "on_field_carry",
@@ -12744,10 +12744,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.9962,
-        "off_field_sub_dps": 0.4023,
+        "off_field_sub_dps": 0.398,
         "support_buffer": 0.0012,
         "sustain_utility": 0.0001,
-        "reaction_enabler": 0.7767
+        "reaction_enabler": 0.7659
       },
       "roles": [
         "on_field_carry",
@@ -12985,11 +12985,11 @@
       },
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.3662,
-        "off_field_sub_dps": 0.073,
+        "on_field_carry": 0.3667,
+        "off_field_sub_dps": 0.066,
         "support_buffer": 0.0194,
-        "sustain_utility": 0.5413,
-        "reaction_enabler": 0.8597
+        "sustain_utility": 0.5411,
+        "reaction_enabler": 0.8577
       },
       "roles": [
         "reaction_enabler",
@@ -13081,7 +13081,7 @@
         0.203,
         0.032,
         0.063,
-        0.016,
+        0.017,
         0.158,
         0.291
       ],
@@ -13225,11 +13225,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.969,
-        "off_field_sub_dps": 0.0531,
+        "on_field_carry": 0.9687,
+        "off_field_sub_dps": 0.0638,
         "support_buffer": 0.0121,
-        "sustain_utility": 0.0088,
-        "reaction_enabler": 0.9979
+        "sustain_utility": 0.0089,
+        "reaction_enabler": 0.9974
       },
       "roles": [
         "on_field_carry",
@@ -13306,12 +13306,12 @@
         0.101,
         0.277,
         0.026,
-        0.074,
+        0.075,
         0.02,
         0.127,
-        0.168
+        0.167
       ],
-      "clusterDistance": 4.644,
+      "clusterDistance": 4.639,
       "nearestPeers": [
         {
           "key": "Alhaitham",
@@ -13451,11 +13451,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.3121,
-        "off_field_sub_dps": 0.441,
-        "support_buffer": 0.0203,
-        "sustain_utility": 0.0202,
-        "reaction_enabler": 0.0618
+        "on_field_carry": 0.3104,
+        "off_field_sub_dps": 0.4976,
+        "support_buffer": 0.0201,
+        "sustain_utility": 0.0203,
+        "reaction_enabler": 0.054
       },
       "roles": [
         "off_field_sub_dps"
@@ -13530,12 +13530,12 @@
         0.058,
         0.223,
         0.027,
-        0.072,
+        0.073,
         0.012,
         0.1,
-        0.3
+        0.299
       ],
-      "clusterDistance": 3.442,
+      "clusterDistance": 3.433,
       "nearestPeers": [
         {
           "key": "Kirara",
@@ -13681,10 +13681,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.0005,
-        "off_field_sub_dps": 0.6544,
-        "support_buffer": 0.9466,
-        "sustain_utility": 0.0715,
-        "reaction_enabler": 0.9857
+        "off_field_sub_dps": 0.6477,
+        "support_buffer": 0.9468,
+        "sustain_utility": 0.0716,
+        "reaction_enabler": 0.9844
       },
       "roles": [
         "off_field_sub_dps",
@@ -13919,11 +13919,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.3312,
-        "off_field_sub_dps": 0.528,
+        "on_field_carry": 0.3325,
+        "off_field_sub_dps": 0.5294,
         "support_buffer": 0.0143,
         "sustain_utility": 0.0002,
-        "reaction_enabler": 0.0791
+        "reaction_enabler": 0.0815
       },
       "roles": [
         "off_field_sub_dps"
@@ -14001,7 +14001,7 @@
         0.055,
         0.215,
         0.037,
-        0.079,
+        0.078,
         0.008,
         0.081,
         0.255
@@ -14147,10 +14147,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.9998,
-        "off_field_sub_dps": 0.0163,
-        "support_buffer": 0.0293,
+        "off_field_sub_dps": 0.0242,
+        "support_buffer": 0.0292,
         "sustain_utility": 0.0005,
-        "reaction_enabler": 0.0712
+        "reaction_enabler": 0.0614
       },
       "roles": [
         "on_field_carry"
@@ -14232,12 +14232,12 @@
         0.106,
         0.302,
         0.023,
-        0.072,
-        0.034,
+        0.074,
+        0.033,
         0.107,
         0.135
       ],
-      "clusterDistance": 4.227,
+      "clusterDistance": 4.205,
       "nearestPeers": [
         {
           "key": "Diluc",
@@ -14377,11 +14377,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0173,
-        "off_field_sub_dps": 0.1971,
-        "support_buffer": 0.9835,
-        "sustain_utility": 0.2287,
-        "reaction_enabler": 0.2946
+        "on_field_carry": 0.0175,
+        "off_field_sub_dps": 0.1912,
+        "support_buffer": 0.9833,
+        "sustain_utility": 0.2284,
+        "reaction_enabler": 0.2832
       },
       "roles": [
         "support_buffer"
@@ -14609,10 +14609,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.0024,
-        "off_field_sub_dps": 0.9762,
-        "support_buffer": 0.7274,
-        "sustain_utility": 0.9761,
-        "reaction_enabler": 0.652
+        "off_field_sub_dps": 0.9778,
+        "support_buffer": 0.7275,
+        "sustain_utility": 0.976,
+        "reaction_enabler": 0.6674
       },
       "roles": [
         "off_field_sub_dps",
@@ -14856,10 +14856,10 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9619,
-        "off_field_sub_dps": 0.0252,
+        "on_field_carry": 0.9618,
+        "off_field_sub_dps": 0.0253,
         "support_buffer": 0.0701,
-        "sustain_utility": 0.0169,
+        "sustain_utility": 0.017,
         "reaction_enabler": 0.9835
       },
       "roles": [
@@ -15083,9 +15083,9 @@
       "roleProbabilities": {
         "on_field_carry": 0.0004,
         "off_field_sub_dps": 0.9988,
-        "support_buffer": 0.6858,
-        "sustain_utility": 0.9971,
-        "reaction_enabler": 0.4165
+        "support_buffer": 0.6851,
+        "sustain_utility": 0.997,
+        "reaction_enabler": 0.4298
       },
       "roles": [
         "off_field_sub_dps",
@@ -15332,10 +15332,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.0028,
-        "off_field_sub_dps": 0.1803,
-        "support_buffer": 0.6923,
-        "sustain_utility": 0.9787,
-        "reaction_enabler": 0.1341
+        "off_field_sub_dps": 0.1759,
+        "support_buffer": 0.6928,
+        "sustain_utility": 0.9786,
+        "reaction_enabler": 0.1296
       },
       "roles": [
         "sustain_utility",
@@ -15562,11 +15562,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9904,
-        "off_field_sub_dps": 0.0034,
-        "support_buffer": 0.1245,
+        "on_field_carry": 0.9903,
+        "off_field_sub_dps": 0.0037,
+        "support_buffer": 0.1247,
         "sustain_utility": 0.0102,
-        "reaction_enabler": 0.9528
+        "reaction_enabler": 0.9556
       },
       "roles": [
         "on_field_carry",
@@ -15787,10 +15787,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.0007,
-        "off_field_sub_dps": 0.1665,
-        "support_buffer": 0.808,
+        "off_field_sub_dps": 0.1657,
+        "support_buffer": 0.8082,
         "sustain_utility": 0.995,
-        "reaction_enabler": 0.3661
+        "reaction_enabler": 0.3551
       },
       "roles": [
         "support_buffer",
@@ -15875,8 +15875,8 @@
         0.051,
         0.162,
         0.026,
-        0.072,
-        0.007,
+        0.071,
+        0.008,
         0.067,
         0.411
       ],
@@ -16021,10 +16021,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.0062,
-        "off_field_sub_dps": 0.6436,
-        "support_buffer": 0.7779,
+        "off_field_sub_dps": 0.6287,
+        "support_buffer": 0.7782,
         "sustain_utility": 0.993,
-        "reaction_enabler": 0.1243
+        "reaction_enabler": 0.1229
       },
       "roles": [
         "off_field_sub_dps",
@@ -16114,7 +16114,7 @@
         0.304,
         0.017,
         0.083,
-        0.011,
+        0.012,
         0.101,
         0.187
       ],
@@ -16268,10 +16268,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.9883,
-        "off_field_sub_dps": 0.2481,
-        "support_buffer": 0.0075,
+        "off_field_sub_dps": 0.2388,
+        "support_buffer": 0.0074,
         "sustain_utility": 0.25,
-        "reaction_enabler": 0.0829
+        "reaction_enabler": 0.0864
       },
       "roles": [
         "on_field_carry"
@@ -16502,11 +16502,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.4191,
-        "off_field_sub_dps": 0.8682,
+        "on_field_carry": 0.4201,
+        "off_field_sub_dps": 0.8591,
         "support_buffer": 0.0067,
         "sustain_utility": 0.0312,
-        "reaction_enabler": 0.1358
+        "reaction_enabler": 0.1365
       },
       "roles": [
         "off_field_sub_dps"
@@ -16731,11 +16731,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.1078,
-        "off_field_sub_dps": 0.8229,
-        "support_buffer": 0.1029,
+        "on_field_carry": 0.1069,
+        "off_field_sub_dps": 0.8312,
+        "support_buffer": 0.1026,
         "sustain_utility": 0.7336,
-        "reaction_enabler": 0.1933
+        "reaction_enabler": 0.201
       },
       "roles": [
         "off_field_sub_dps",
@@ -16964,11 +16964,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9679,
-        "off_field_sub_dps": 0.2006,
+        "on_field_carry": 0.9681,
+        "off_field_sub_dps": 0.1927,
         "support_buffer": 0.0008,
-        "sustain_utility": 0.1394,
-        "reaction_enabler": 0.059
+        "sustain_utility": 0.1395,
+        "reaction_enabler": 0.0579
       },
       "roles": [
         "on_field_carry"
@@ -17049,7 +17049,7 @@
         0.069,
         0.175,
         0.036,
-        0.066,
+        0.065,
         0.01,
         0.088,
         0.233
@@ -17195,10 +17195,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.0092,
-        "off_field_sub_dps": 0.6249,
+        "off_field_sub_dps": 0.6272,
         "support_buffer": 0.7157,
         "sustain_utility": 0.9987,
-        "reaction_enabler": 0.0518
+        "reaction_enabler": 0.0507
       },
       "roles": [
         "sustain_utility",
@@ -17464,10 +17464,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.0004,
-        "off_field_sub_dps": 0.9999,
+        "off_field_sub_dps": 0.9998,
         "support_buffer": 0.981,
-        "sustain_utility": 0.931,
-        "reaction_enabler": 0.0264
+        "sustain_utility": 0.9309,
+        "reaction_enabler": 0.0268
       },
       "roles": [
         "off_field_sub_dps",
@@ -17561,7 +17561,7 @@
         0.13,
         0.155,
         0.078,
-        0.046,
+        0.047,
         0.09,
         0.28
       ],
@@ -17719,10 +17719,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.0,
-        "off_field_sub_dps": 0.1878,
+        "off_field_sub_dps": 0.1844,
         "support_buffer": 0.9992,
         "sustain_utility": 0.9991,
-        "reaction_enabler": 0.1031
+        "reaction_enabler": 0.098
       },
       "roles": [
         "support_buffer",
@@ -17951,10 +17951,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.9994,
-        "off_field_sub_dps": 0.0116,
-        "support_buffer": 0.0787,
+        "off_field_sub_dps": 0.0125,
+        "support_buffer": 0.0786,
         "sustain_utility": 0.0041,
-        "reaction_enabler": 0.0185
+        "reaction_enabler": 0.0217
       },
       "roles": [
         "on_field_carry"
@@ -18180,11 +18180,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9866,
-        "off_field_sub_dps": 0.0055,
-        "support_buffer": 0.3227,
-        "sustain_utility": 0.491,
-        "reaction_enabler": 0.0703
+        "on_field_carry": 0.9865,
+        "off_field_sub_dps": 0.006,
+        "support_buffer": 0.3228,
+        "sustain_utility": 0.4914,
+        "reaction_enabler": 0.0813
       },
       "roles": [
         "on_field_carry",
@@ -18407,11 +18407,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.1375,
-        "off_field_sub_dps": 0.9693,
-        "support_buffer": 0.9794,
-        "sustain_utility": 0.0979,
-        "reaction_enabler": 0.1057
+        "on_field_carry": 0.1358,
+        "off_field_sub_dps": 0.9734,
+        "support_buffer": 0.9793,
+        "sustain_utility": 0.098,
+        "reaction_enabler": 0.1292
       },
       "roles": [
         "off_field_sub_dps",
@@ -18514,11 +18514,11 @@
         0.3,
         0.027,
         0.12,
-        0.014,
+        0.015,
         0.122,
         0.145
       ],
-      "clusterDistance": 4.1,
+      "clusterDistance": 4.099,
       "nearestPeers": [
         {
           "key": "Qingping",
@@ -18533,7 +18533,7 @@
         {
           "key": "Pingmo",
           "name": "Pingmo",
-          "similarity": 0.888
+          "similarity": 0.887
         }
       ],
       "needsReview": false
@@ -18658,11 +18658,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.6969,
-        "off_field_sub_dps": 0.9991,
-        "support_buffer": 0.0988,
+        "on_field_carry": 0.6966,
+        "off_field_sub_dps": 0.999,
+        "support_buffer": 0.0985,
         "sustain_utility": 0.0048,
-        "reaction_enabler": 0.0049
+        "reaction_enabler": 0.0055
       },
       "roles": [
         "on_field_carry",
@@ -18745,7 +18745,7 @@
         0.271,
         0.034,
         0.087,
-        0.016,
+        0.017,
         0.135,
         0.174
       ],
@@ -18890,10 +18890,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.0008,
-        "off_field_sub_dps": 0.8836,
+        "off_field_sub_dps": 0.8927,
         "support_buffer": 0.9994,
-        "sustain_utility": 0.8346,
-        "reaction_enabler": 0.6744
+        "sustain_utility": 0.8341,
+        "reaction_enabler": 0.6936
       },
       "roles": [
         "off_field_sub_dps",
@@ -19139,11 +19139,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9816,
-        "off_field_sub_dps": 0.0873,
+        "on_field_carry": 0.9817,
+        "off_field_sub_dps": 0.0803,
         "support_buffer": 0.0066,
         "sustain_utility": 0.4589,
-        "reaction_enabler": 0.2569
+        "reaction_enabler": 0.2636
       },
       "roles": [
         "on_field_carry",
@@ -19376,11 +19376,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.5148,
-        "off_field_sub_dps": 0.7667,
-        "support_buffer": 0.0466,
+        "on_field_carry": 0.5144,
+        "off_field_sub_dps": 0.7764,
+        "support_buffer": 0.0464,
         "sustain_utility": 0.0003,
-        "reaction_enabler": 0.9641
+        "reaction_enabler": 0.964
       },
       "roles": [
         "on_field_carry",
@@ -19612,11 +19612,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9927,
-        "off_field_sub_dps": 0.1109,
-        "support_buffer": 0.038,
-        "sustain_utility": 0.5792,
-        "reaction_enabler": 0.1203
+        "on_field_carry": 0.9926,
+        "off_field_sub_dps": 0.1303,
+        "support_buffer": 0.0379,
+        "sustain_utility": 0.5793,
+        "reaction_enabler": 0.1129
       },
       "roles": [
         "on_field_carry",
@@ -19703,15 +19703,15 @@
       "clusterId": 2,
       "clusterProbs": [
         0.213,
-        0.106,
+        0.105,
         0.293,
         0.024,
-        0.068,
+        0.07,
         0.03,
         0.105,
         0.161
       ],
-      "clusterDistance": 4.027,
+      "clusterDistance": 4.021,
       "nearestPeers": [
         {
           "key": "Arlecchino",
@@ -19851,11 +19851,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0053,
-        "off_field_sub_dps": 0.4814,
+        "on_field_carry": 0.0052,
+        "off_field_sub_dps": 0.4838,
         "support_buffer": 0.9792,
         "sustain_utility": 0.0869,
-        "reaction_enabler": 0.1425
+        "reaction_enabler": 0.1515
       },
       "roles": [
         "off_field_sub_dps",
@@ -19940,11 +19940,11 @@
         0.299,
         0.024,
         0.08,
-        0.015,
+        0.016,
         0.157,
         0.17
       ],
-      "clusterDistance": 3.453,
+      "clusterDistance": 3.452,
       "nearestPeers": [
         {
           "key": "Rosaria",
@@ -20086,10 +20086,10 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0073,
-        "off_field_sub_dps": 0.4948,
+        "on_field_carry": 0.0074,
+        "off_field_sub_dps": 0.4713,
         "support_buffer": 0.9904,
-        "sustain_utility": 0.3083,
+        "sustain_utility": 0.3082,
         "reaction_enabler": 0.0142
       },
       "roles": [
@@ -20193,7 +20193,7 @@
         0.111,
         0.193
       ],
-      "clusterDistance": 4.479,
+      "clusterDistance": 4.478,
       "nearestPeers": [
         {
           "key": "Gorou",
@@ -20335,11 +20335,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0257,
-        "off_field_sub_dps": 0.6494,
-        "support_buffer": 0.5546,
-        "sustain_utility": 0.241,
-        "reaction_enabler": 0.1681
+        "on_field_carry": 0.0258,
+        "off_field_sub_dps": 0.6303,
+        "support_buffer": 0.5547,
+        "sustain_utility": 0.2409,
+        "reaction_enabler": 0.1666
       },
       "roles": [
         "off_field_sub_dps",
@@ -20594,11 +20594,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.884,
-        "off_field_sub_dps": 0.0203,
-        "support_buffer": 0.7575,
-        "sustain_utility": 0.0308,
-        "reaction_enabler": 0.0466
+        "on_field_carry": 0.8826,
+        "off_field_sub_dps": 0.0278,
+        "support_buffer": 0.7565,
+        "sustain_utility": 0.0309,
+        "reaction_enabler": 0.0375
       },
       "roles": [
         "on_field_carry",
@@ -20703,16 +20703,16 @@
       },
       "clusterId": 7,
       "clusterProbs": [
-        0.143,
-        0.094,
+        0.142,
+        0.093,
         0.232,
         0.033,
-        0.079,
+        0.081,
         0.036,
         0.114,
         0.268
       ],
-      "clusterDistance": 4.88,
+      "clusterDistance": 4.858,
       "nearestPeers": [
         {
           "key": "Aloy",
@@ -20866,11 +20866,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9442,
-        "off_field_sub_dps": 0.1207,
+        "on_field_carry": 0.944,
+        "off_field_sub_dps": 0.1252,
         "support_buffer": 1.0,
-        "sustain_utility": 0.6789,
-        "reaction_enabler": 0.0012
+        "sustain_utility": 0.6791,
+        "reaction_enabler": 0.0015
       },
       "roles": [
         "support_buffer",
@@ -20991,7 +20991,7 @@
         0.248,
         0.086,
         0.099,
-        0.024,
+        0.025,
         0.109,
         0.185
       ],
@@ -21137,11 +21137,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.5096,
-        "off_field_sub_dps": 0.788,
-        "support_buffer": 0.0158,
+        "on_field_carry": 0.5095,
+        "off_field_sub_dps": 0.7893,
+        "support_buffer": 0.0157,
         "sustain_utility": 0.0082,
-        "reaction_enabler": 0.147
+        "reaction_enabler": 0.1513
       },
       "roles": [
         "on_field_carry",
@@ -21396,11 +21396,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.8104,
-        "off_field_sub_dps": 0.9824,
-        "support_buffer": 0.9026,
+        "on_field_carry": 0.8085,
+        "off_field_sub_dps": 0.9869,
+        "support_buffer": 0.902,
         "sustain_utility": 0.0001,
-        "reaction_enabler": 0.3098
+        "reaction_enabler": 0.3211
       },
       "roles": [
         "on_field_carry",
@@ -21511,12 +21511,12 @@
         0.264,
         0.205,
         0.023,
-        0.082,
+        0.084,
         0.02,
         0.099,
         0.126
       ],
-      "clusterDistance": 4.575,
+      "clusterDistance": 4.57,
       "nearestPeers": [
         {
           "key": "Durin",
@@ -21659,10 +21659,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.9988,
-        "off_field_sub_dps": 0.9623,
-        "support_buffer": 0.9217,
+        "off_field_sub_dps": 0.9629,
+        "support_buffer": 0.9218,
         "sustain_utility": 0.0,
-        "reaction_enabler": 0.0009
+        "reaction_enabler": 0.0013
       },
       "roles": [
         "on_field_carry",
@@ -21773,11 +21773,11 @@
       "clusterProbs": [
         0.165,
         0.087,
-        0.299,
+        0.298,
         0.041,
         0.119,
         0.029,
-        0.13,
+        0.129,
         0.131
       ],
       "clusterDistance": 5.793,
@@ -21923,10 +21923,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.0007,
-        "off_field_sub_dps": 0.9457,
-        "support_buffer": 0.9206,
-        "sustain_utility": 0.0366,
-        "reaction_enabler": 0.9831
+        "off_field_sub_dps": 0.9473,
+        "support_buffer": 0.9205,
+        "sustain_utility": 0.0367,
+        "reaction_enabler": 0.9818
       },
       "roles": [
         "off_field_sub_dps",
@@ -22176,11 +22176,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0566,
-        "off_field_sub_dps": 0.9145,
-        "support_buffer": 0.0591,
+        "on_field_carry": 0.0564,
+        "off_field_sub_dps": 0.9153,
+        "support_buffer": 0.0589,
         "sustain_utility": 0.007,
-        "reaction_enabler": 0.9172
+        "reaction_enabler": 0.9168
       },
       "roles": [
         "off_field_sub_dps",
@@ -22404,10 +22404,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.0006,
-        "off_field_sub_dps": 0.7195,
-        "support_buffer": 0.9478,
+        "off_field_sub_dps": 0.7231,
+        "support_buffer": 0.948,
         "sustain_utility": 0.7282,
-        "reaction_enabler": 0.9873
+        "reaction_enabler": 0.9862
       },
       "roles": [
         "off_field_sub_dps",
@@ -22505,7 +22505,7 @@
         0.105,
         0.218
       ],
-      "clusterDistance": 3.827,
+      "clusterDistance": 3.826,
       "nearestPeers": [
         {
           "key": "Ifa",
@@ -22648,10 +22648,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.0114,
-        "off_field_sub_dps": 0.7124,
+        "off_field_sub_dps": 0.7031,
         "support_buffer": 0.7885,
-        "sustain_utility": 0.1836,
-        "reaction_enabler": 0.3104
+        "sustain_utility": 0.1835,
+        "reaction_enabler": 0.3124
       },
       "roles": [
         "support_buffer",
@@ -22907,11 +22907,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0162,
-        "off_field_sub_dps": 0.129,
+        "on_field_carry": 0.016,
+        "off_field_sub_dps": 0.1498,
         "support_buffer": 0.9987,
-        "sustain_utility": 0.0919,
-        "reaction_enabler": 0.1641
+        "sustain_utility": 0.0921,
+        "reaction_enabler": 0.1874
       },
       "roles": [
         "support_buffer"
@@ -23180,10 +23180,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.0033,
-        "off_field_sub_dps": 0.536,
+        "off_field_sub_dps": 0.5303,
         "support_buffer": 0.9973,
-        "sustain_utility": 0.9376,
-        "reaction_enabler": 0.0954
+        "sustain_utility": 0.9374,
+        "reaction_enabler": 0.0936
       },
       "roles": [
         "off_field_sub_dps",
@@ -23263,7 +23263,7 @@
         0.29,
         0.051,
         0.083,
-        0.016,
+        0.017,
         0.1,
         0.197
       ],
@@ -23410,10 +23410,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.002,
-        "off_field_sub_dps": 0.6671,
-        "support_buffer": 0.9533,
-        "sustain_utility": 0.8092,
-        "reaction_enabler": 0.7614
+        "off_field_sub_dps": 0.6713,
+        "support_buffer": 0.9535,
+        "sustain_utility": 0.8091,
+        "reaction_enabler": 0.759
       },
       "roles": [
         "off_field_sub_dps",
@@ -23521,7 +23521,7 @@
         0.088,
         0.2
       ],
-      "clusterDistance": 2.92,
+      "clusterDistance": 2.919,
       "nearestPeers": [
         {
           "key": "Jean",
@@ -23670,7 +23670,7 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.9999,
-        "off_field_sub_dps": 0.7261,
+        "off_field_sub_dps": 0.735,
         "support_buffer": 0.0046,
         "sustain_utility": 0.0,
         "reaction_enabler": 0.0006
@@ -23752,12 +23752,12 @@
         0.085,
         0.303,
         0.03,
-        0.083,
+        0.084,
         0.033,
         0.133,
         0.132
       ],
-      "clusterDistance": 5.322,
+      "clusterDistance": 5.32,
       "nearestPeers": [
         {
           "key": "Diluc",
@@ -23898,10 +23898,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.0028,
-        "off_field_sub_dps": 0.5355,
-        "support_buffer": 0.203,
+        "off_field_sub_dps": 0.5425,
+        "support_buffer": 0.2022,
         "sustain_utility": 0.2922,
-        "reaction_enabler": 0.507
+        "reaction_enabler": 0.5122
       },
       "roles": [
         "off_field_sub_dps",
@@ -23978,7 +23978,7 @@
         0.184,
         0.038,
         0.066,
-        0.012,
+        0.013,
         0.133,
         0.345
       ],
@@ -24124,9 +24124,9 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0361,
-        "off_field_sub_dps": 0.7684,
-        "support_buffer": 0.7136,
+        "on_field_carry": 0.0357,
+        "off_field_sub_dps": 0.7801,
+        "support_buffer": 0.7139,
         "sustain_utility": 0.0119,
         "reaction_enabler": 0.9995
       },
@@ -24370,11 +24370,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.8935,
-        "off_field_sub_dps": 0.1887,
-        "support_buffer": 0.0138,
+        "on_field_carry": 0.8938,
+        "off_field_sub_dps": 0.1965,
+        "support_buffer": 0.0139,
         "sustain_utility": 0.0003,
-        "reaction_enabler": 0.2153
+        "reaction_enabler": 0.224
       },
       "roles": [
         "on_field_carry"
@@ -24589,11 +24589,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.8935,
-        "off_field_sub_dps": 0.1887,
-        "support_buffer": 0.0138,
+        "on_field_carry": 0.8938,
+        "off_field_sub_dps": 0.1965,
+        "support_buffer": 0.0139,
         "sustain_utility": 0.0003,
-        "reaction_enabler": 0.2153
+        "reaction_enabler": 0.224
       },
       "roles": [
         "on_field_carry"
@@ -24812,7 +24812,7 @@
       "roleProbabilities": {
         "on_field_carry": 0.0114,
         "off_field_sub_dps": 0.9992,
-        "support_buffer": 0.9797,
+        "support_buffer": 0.9796,
         "sustain_utility": 0.003,
         "reaction_enabler": 1.0
       },
@@ -25077,10 +25077,10 @@
       },
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9928,
-        "off_field_sub_dps": 0.0165,
-        "support_buffer": 0.1291,
-        "sustain_utility": 0.0517,
+        "on_field_carry": 0.9927,
+        "off_field_sub_dps": 0.0197,
+        "support_buffer": 0.1297,
+        "sustain_utility": 0.0518,
         "reaction_enabler": 0.9987
       },
       "roles": [
@@ -25165,12 +25165,12 @@
         0.062,
         0.145,
         0.024,
-        0.051,
+        0.052,
         0.029,
         0.445,
         0.104
       ],
-      "clusterDistance": 3.791,
+      "clusterDistance": 3.788,
       "nearestPeers": [
         {
           "key": "Ineffa",
@@ -25312,9 +25312,9 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.8024,
-        "off_field_sub_dps": 0.7351,
-        "support_buffer": 0.0261,
+        "on_field_carry": 0.8032,
+        "off_field_sub_dps": 0.7309,
+        "support_buffer": 0.0263,
         "sustain_utility": 0.0001,
         "reaction_enabler": 0.9976
       },
@@ -25405,7 +25405,7 @@
         0.327,
         0.116
       ],
-      "clusterDistance": 4.402,
+      "clusterDistance": 4.401,
       "nearestPeers": [
         {
           "key": "Nefer",
@@ -25547,9 +25547,9 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.021,
+        "on_field_carry": 0.0209,
         "off_field_sub_dps": 0.9825,
-        "support_buffer": 0.1178,
+        "support_buffer": 0.1179,
         "sustain_utility": 0.0022,
         "reaction_enabler": 1.0
       },
@@ -25823,11 +25823,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0039,
-        "off_field_sub_dps": 0.9997,
+        "on_field_carry": 0.004,
+        "off_field_sub_dps": 0.9995,
         "support_buffer": 0.9992,
         "sustain_utility": 0.0053,
-        "reaction_enabler": 0.9923
+        "reaction_enabler": 0.9931
       },
       "roles": [
         "off_field_sub_dps",
@@ -25938,7 +25938,7 @@
         0.092,
         0.064,
         0.054,
-        0.047,
+        0.048,
         0.065,
         0.084
       ],
@@ -26084,10 +26084,10 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.2032,
-        "off_field_sub_dps": 0.9112,
+        "on_field_carry": 0.2039,
+        "off_field_sub_dps": 0.9049,
         "support_buffer": 0.1068,
-        "sustain_utility": 0.2299,
+        "sustain_utility": 0.23,
         "reaction_enabler": 0.9997
       },
       "roles": [
@@ -26321,11 +26321,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0017,
+        "on_field_carry": 0.0016,
         "off_field_sub_dps": 0.9965,
         "support_buffer": 0.9641,
         "sustain_utility": 0.1487,
-        "reaction_enabler": 0.9963
+        "reaction_enabler": 0.9968
       },
       "roles": [
         "support_buffer",
@@ -26581,11 +26581,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9359,
-        "off_field_sub_dps": 0.0398,
+        "on_field_carry": 0.9357,
+        "off_field_sub_dps": 0.0413,
         "support_buffer": 0.9969,
         "sustain_utility": 0.0057,
-        "reaction_enabler": 0.9396
+        "reaction_enabler": 0.9376
       },
       "roles": [
         "on_field_carry",
@@ -26683,7 +26683,7 @@
         0.389,
         0.119
       ],
-      "clusterDistance": 5.443,
+      "clusterDistance": 5.44,
       "nearestPeers": [
         {
           "key": "Flins",
@@ -26826,9 +26826,9 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.0018,
-        "off_field_sub_dps": 0.9534,
-        "support_buffer": 0.9089,
-        "sustain_utility": 0.0107,
+        "off_field_sub_dps": 0.9497,
+        "support_buffer": 0.9093,
+        "sustain_utility": 0.0108,
         "reaction_enabler": 1.0
       },
       "roles": [
@@ -26939,7 +26939,7 @@
         0.396,
         0.128
       ],
-      "clusterDistance": 4.38,
+      "clusterDistance": 4.379,
       "nearestPeers": [
         {
           "key": "Nefer",
@@ -27082,10 +27082,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.987,
-        "off_field_sub_dps": 0.0698,
-        "support_buffer": 0.246,
+        "off_field_sub_dps": 0.0729,
+        "support_buffer": 0.2464,
         "sustain_utility": 0.0311,
-        "reaction_enabler": 0.0214
+        "reaction_enabler": 0.0197
       },
       "roles": [
         "on_field_carry"
@@ -27186,12 +27186,12 @@
         0.078,
         0.337,
         0.016,
-        0.073,
+        0.074,
         0.017,
         0.111,
         0.138
       ],
-      "clusterDistance": 3.025,
+      "clusterDistance": 3.021,
       "nearestPeers": [
         {
           "key": "Aloy",
@@ -27333,11 +27333,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9216,
-        "off_field_sub_dps": 0.0993,
-        "support_buffer": 0.5118,
-        "sustain_utility": 0.9567,
-        "reaction_enabler": 0.0166
+        "on_field_carry": 0.9211,
+        "off_field_sub_dps": 0.1047,
+        "support_buffer": 0.5124,
+        "sustain_utility": 0.9566,
+        "reaction_enabler": 0.0152
       },
       "roles": [
         "on_field_carry",
@@ -27432,12 +27432,12 @@
         0.081,
         0.301,
         0.018,
-        0.076,
+        0.077,
         0.024,
         0.114,
         0.17
       ],
-      "clusterDistance": 3.673,
+      "clusterDistance": 3.67,
       "nearestPeers": [
         {
           "key": "Varka",
@@ -27579,11 +27579,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0224,
-        "off_field_sub_dps": 0.563,
-        "support_buffer": 0.7344,
+        "on_field_carry": 0.0222,
+        "off_field_sub_dps": 0.5518,
+        "support_buffer": 0.7355,
         "sustain_utility": 0.9522,
-        "reaction_enabler": 0.993
+        "reaction_enabler": 0.9929
       },
       "roles": [
         "off_field_sub_dps",
@@ -27836,11 +27836,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.3035,
-        "off_field_sub_dps": 0.9486,
-        "support_buffer": 0.0221,
+        "on_field_carry": 0.3019,
+        "off_field_sub_dps": 0.9579,
+        "support_buffer": 0.0217,
         "sustain_utility": 0.9984,
-        "reaction_enabler": 0.0311
+        "reaction_enabler": 0.0328
       },
       "roles": [
         "off_field_sub_dps",
@@ -28080,11 +28080,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0393,
-        "off_field_sub_dps": 0.1052,
+        "on_field_carry": 0.0388,
+        "off_field_sub_dps": 0.1175,
         "support_buffer": 0.9951,
-        "sustain_utility": 0.1535,
-        "reaction_enabler": 0.0684
+        "sustain_utility": 0.1537,
+        "reaction_enabler": 0.0775
       },
       "roles": [
         "support_buffer"
@@ -28182,7 +28182,7 @@
         0.337,
         0.022,
         0.104,
-        0.009,
+        0.01,
         0.094,
         0.138
       ],
@@ -28328,9 +28328,9 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.5804,
-        "off_field_sub_dps": 0.8165,
-        "support_buffer": 0.1801,
+        "on_field_carry": 0.5796,
+        "off_field_sub_dps": 0.8073,
+        "support_buffer": 0.18,
         "sustain_utility": 0.0004,
         "reaction_enabler": 1.0
       },
@@ -28493,7 +28493,7 @@
         0.172,
         0.055,
         0.069,
-        0.049,
+        0.05,
         0.314,
         0.128
       ],
@@ -28639,9 +28639,9 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.3582,
+        "on_field_carry": 0.3589,
         "off_field_sub_dps": 0.9998,
-        "support_buffer": 0.2759,
+        "support_buffer": 0.2761,
         "sustain_utility": 0.0001,
         "reaction_enabler": 1.0
       },
@@ -28804,8 +28804,8 @@
         0.083,
         0.177,
         0.055,
-        0.09,
-        0.043,
+        0.089,
+        0.044,
         0.281,
         0.139
       ],
@@ -28951,11 +28951,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0927,
-        "off_field_sub_dps": 0.1056,
+        "on_field_carry": 0.0903,
+        "off_field_sub_dps": 0.1114,
         "support_buffer": 0.9819,
         "sustain_utility": 0.0001,
-        "reaction_enabler": 0.9983
+        "reaction_enabler": 0.9985
       },
       "roles": [
         "support_buffer",
@@ -29115,7 +29115,7 @@
         0.135,
         0.093
       ],
-      "clusterDistance": 5.56,
+      "clusterDistance": 5.562,
       "nearestPeers": [
         {
           "key": "Alyosha",
@@ -29297,11 +29297,11 @@
       },
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0034,
-        "off_field_sub_dps": 0.999,
+        "on_field_carry": 0.0035,
+        "off_field_sub_dps": 0.9984,
         "support_buffer": 1.0,
         "sustain_utility": 0.1028,
-        "reaction_enabler": 0.9986
+        "reaction_enabler": 0.9987
       },
       "roles": [
         "support_buffer",
@@ -29460,9 +29460,9 @@
         0.054,
         0.044,
         0.064,
-        0.46,
+        0.459,
         0.039,
-        0.121,
+        0.123,
         0.101,
         0.116
       ],
@@ -29495,11 +29495,11 @@
       "canSnapshot": false,
       "baselineCritRate": 5.0,
       "mvShares": {
-        "na": 0.1834,
-        "ca": 0.0705,
-        "plunge": 0.2384,
-        "skill": 0.1259,
-        "burst": 0.3818
+        "na": 0.1816,
+        "ca": 0.0698,
+        "plunge": 0.2361,
+        "skill": 0.1346,
+        "burst": 0.378
       },
       "damageConversion": "none",
       "preferDoubleHp": false,
@@ -29512,10 +29512,10 @@
         "def_scaling_share": 0.0,
         "em_scaling_share": 0.0,
         "er_scaling_share": 0.0,
-        "burst_dmg_share": 0.3818,
-        "skill_dmg_share": 0.1259,
-        "normal_charged_plunge_share": 0.4923,
-        "na_focus_score": 0.35,
+        "burst_dmg_share": 0.378,
+        "skill_dmg_share": 0.1346,
+        "normal_charged_plunge_share": 0.4875,
+        "na_focus_score": 0.6,
         "ca_focus_score": 0.2,
         "plunge_focus_score": 0.85,
         "has_lv2_charged_shot": false,
@@ -29606,11 +29606,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.0008,
-        "off_field_sub_dps": 0.7305,
+        "on_field_carry": 0.0052,
+        "off_field_sub_dps": 0.5887,
         "support_buffer": 1.0,
-        "sustain_utility": 0.0019,
-        "reaction_enabler": 0.381
+        "sustain_utility": 0.0008,
+        "reaction_enabler": 0.1841
       },
       "roles": [
         "off_field_sub_dps",
@@ -29671,7 +29671,7 @@
             "bullets": [
               "For each party member from Liyue apart from , all Enigma has its creation interval decreased by 0.4s and its manifestation trigger CD decreased by 0.4s.",
               "This effect can have a maximum of 2 stacks.",
-              "When Enigmasmanifest, they will apply Hydro to enemies while granting 1 Cleansing stack, increasing on-field Normal, Charged, and Plunge DMG, or off-field E and Burst DMG."
+              "When Enigmas manifest, they will apply Hydro to enemies while granting 1 Cleansing stack, increasing on-field Normal, Charged, and Plunge DMG, or off-field E and Burst DMG."
             ]
           },
           {
@@ -29679,7 +29679,7 @@
             "bullets": [
               "When an Enigma manifests, if all 3 different manifestation types have been triggered within the last 6s (including this manifestation), will gain Preserved Panorama for 10s: team gain 1.6% All Elemental DMG Bonus for every 100 ATK points has, up to a maximum of 40% Elemental DMG Bonus to be gained this way.",
               "Using the Q Threefold Heart-Strings will be viewed as having manifested 3 different sceneries, which will grant Preserved Panorama for 10s.",
-              "When Enigmasmanifest, they will apply Hydro to enemies while granting 1 Cleansing stack, increasing on-field Normal, Charged, and Plunge DMG, or off-field E and Burst DMG."
+              "When Enigmas manifest, they will apply Hydro to enemies while granting 1 Cleansing stack, increasing on-field Normal, Charged, and Plunge DMG, or off-field E and Burst DMG."
             ]
           },
           {
@@ -29693,10 +29693,8 @@
             "bullets": [
               "Accord: When gains Cleansing, she will also grant other Enlightened party members an identical number of Cleansing stacks.",
               "Grand Accord: Pingo and all Enlightened party members gain 30% ATK.",
-              "Cleansing: When an on-field unit possessing Cleansing stacks hits an opponent with Normal, Charged, or Plunges, or when an off-field character hits an opponent with their E or Q, they will consume 1 Cleansing stack and increase their DMG dealt based on current ATK.",
-              "Max 5 stacks.",
-              "When 1 DMG instance hits multiple enemies, it will consume stacks based on the number of enemies hit.",
-              "The number of times the effect is triggered is calculated independently for each party member with Cleansing stacks."
+              "Cleansing: The NAs of active characters with DustWhen a Charged or Plunge hits an opponent1 stack will be consumed when the E or Q of characters in the party but not on the field hits an opponentPurge deals increased DMG based on Pinmen's current ATK.Cleansing Down lasts for 20s and can stack up to 5 timesHitting multiple enemies with DMG consumes stacks based on the number of enemies hit.",
+              "Petrichor's DMG Bonus can be increased using a maximum of 2500 of Penny's ATK."
             ]
           }
         ],
@@ -29705,7 +29703,7 @@
             "tag": "C1",
             "name": "Walking the Earth to Map the Heavens",
             "bullets": [
-              "The max DMG increase granted by Cleansing is increased to 3,000.",
+              "The maximum amount of ATK used to calculate the DMG increase from Cleansing is raised to 3,000.",
               "Enigma manifestation will also increase ATK by 10% for 6s.",
               "Max 3 stacks.",
               "Each manifested scenery can grant 1 stack at most.",
@@ -29716,8 +29714,7 @@
             "tag": "C2",
             "name": "In Deep Contemplation to Cross the Stars",
             "bullets": [
-              "The DMG increase effect of Cleansing is now 150% of the original.",
-              "Accord: When gains Cleansing, she will also grant all team (not just Enlightened characters) the same number of Cleansing stacks."
+              "The DMG increase effect of Dust Cleansing is changed to 160% of its original value."
             ]
           },
           {
@@ -29754,21 +29751,21 @@
       },
       "clusterId": 4,
       "clusterProbs": [
-        0.089,
-        0.059,
-        0.131,
-        0.024,
-        0.547,
-        0.012,
-        0.062,
-        0.077
+        0.092,
+        0.064,
+        0.14,
+        0.025,
+        0.513,
+        0.019,
+        0.067,
+        0.08
       ],
-      "clusterDistance": 3.322,
+      "clusterDistance": 3.771,
       "nearestPeers": [
         {
           "key": "Xianyun",
           "name": "Xianyun",
-          "similarity": 0.888
+          "similarity": 0.887
         },
         {
           "key": "KaedeharaKazuha",
@@ -29778,7 +29775,7 @@
         {
           "key": "Qingping",
           "name": "Qingping",
-          "similarity": 0.811
+          "similarity": 0.814
         }
       ],
       "needsReview": false
@@ -29906,10 +29903,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.9996,
-        "off_field_sub_dps": 0.0222,
-        "support_buffer": 0.2802,
+        "off_field_sub_dps": 0.0205,
+        "support_buffer": 0.2803,
         "sustain_utility": 0.0011,
-        "reaction_enabler": 0.9992
+        "reaction_enabler": 0.9994
       },
       "roles": [
         "on_field_carry",
@@ -30054,11 +30051,11 @@
         0.184,
         0.049,
         0.077,
-        0.053,
+        0.054,
         0.32,
-        0.112
+        0.111
       ],
-      "clusterDistance": 5.296,
+      "clusterDistance": 5.295,
       "nearestPeers": [
         {
           "key": "Sandrone",
@@ -30198,11 +30195,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.2857,
+        "on_field_carry": 0.2849,
         "off_field_sub_dps": 0.9983,
-        "support_buffer": 0.8247,
-        "sustain_utility": 0.0298,
-        "reaction_enabler": 0.0195
+        "support_buffer": 0.8245,
+        "sustain_utility": 0.0299,
+        "reaction_enabler": 0.0202
       },
       "roles": [
         "off_field_sub_dps",
@@ -30267,7 +30264,7 @@
               "Each of the 3 types have a maximum of 4 stacks.",
               "A buff that has already reached the maximum stacks cannot be gained on White Stone drop.",
               "White Stone: When nearby active party members hit enemies who are inside the Game Board, or when off-field party members' attacks hit enemies in the aforementioned state, will drop a White Stone into the Game Board.",
-              "When t least 4 White Stones have been dropped inside the Game Board, will consume 4White Stones and trigger 1 Capture attack, dealing AoE Cryo DMG.",
+              "When at least 4 White Stones have been dropped inside the Game Board, will consume 4 White Stones and trigger 1 Capture attack, dealing AoE Cryo DMG.",
               "After she has dropped at least 4 White Stones in, she will consume 4 White Stones to trigger the Capture attack, dealing AoE Cryo DMG.",
               "If the opponent is affected by Black Stone, this attack will deal increased DMG."
             ]
@@ -30277,7 +30274,7 @@
             "bullets": [
               "After using the Q Phoenix-Wing Formation, the next time the Capture effect of the White Stones is used, this attack will deal increased DMG equal to 444% of ATK.",
               "White Stone: When nearby active party members hit enemies who are inside the Game Board, or when off-field party members' attacks hit enemies in the aforementioned state, will drop a White Stone into the Game Board.",
-              "When t least 4 White Stones have been dropped inside the Game Board, will consume 4White Stones and trigger 1 Capture attack, dealing AoE Cryo DMG."
+              "When at least 4 White Stones have been dropped inside the Game Board, will consume 4 White Stones and trigger 1 Capture attack, dealing AoE Cryo DMG."
             ]
           },
           {
@@ -30494,10 +30491,10 @@
       "constellationShifts": null,
       "roleProbabilities": {
         "on_field_carry": 0.9999,
-        "off_field_sub_dps": 0.4081,
-        "support_buffer": 0.9447,
+        "off_field_sub_dps": 0.4289,
+        "support_buffer": 0.9444,
         "sustain_utility": 0.0001,
-        "reaction_enabler": 0.9956
+        "reaction_enabler": 0.996
       },
       "roles": [
         "on_field_carry",
@@ -30664,16 +30661,16 @@
       },
       "clusterId": 6,
       "clusterProbs": [
-        0.111,
+        0.11,
         0.07,
         0.158,
         0.082,
-        0.07,
+        0.071,
         0.113,
         0.279,
         0.117
       ],
-      "clusterDistance": 6.136,
+      "clusterDistance": 6.132,
       "nearestPeers": [
         {
           "key": "Odette",
@@ -30815,11 +30812,11 @@
       "statThresholdCurve": null,
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.7632,
-        "off_field_sub_dps": 0.7813,
-        "support_buffer": 0.8115,
-        "sustain_utility": 0.645,
-        "reaction_enabler": 0.9536
+        "on_field_carry": 0.7643,
+        "off_field_sub_dps": 0.7485,
+        "support_buffer": 0.8118,
+        "sustain_utility": 0.6451,
+        "reaction_enabler": 0.9537
       },
       "roles": [
         "on_field_carry",
@@ -30961,11 +30958,11 @@
         0.184,
         0.04,
         0.092,
-        0.043,
+        0.044,
         0.235,
         0.15
       ],
-      "clusterDistance": 6.351,
+      "clusterDistance": 6.35,
       "nearestPeers": [
         {
           "key": "Lynette",
@@ -31155,11 +31152,11 @@
       },
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.9989,
-        "off_field_sub_dps": 0.9635,
+        "on_field_carry": 0.9988,
+        "off_field_sub_dps": 0.9686,
         "support_buffer": 0.9998,
         "sustain_utility": 0.0025,
-        "reaction_enabler": 0.9826
+        "reaction_enabler": 0.9815
       },
       "roles": [
         "on_field_carry",
@@ -31331,8 +31328,8 @@
         0.008,
         0.01,
         0.012,
-        0.005,
-        0.93,
+        0.006,
+        0.929,
         0.017,
         0.01
       ],
@@ -31483,11 +31480,11 @@
       },
       "constellationShifts": null,
       "roleProbabilities": {
-        "on_field_carry": 0.5223,
-        "off_field_sub_dps": 0.9987,
-        "support_buffer": 0.6437,
-        "sustain_utility": 0.0058,
-        "reaction_enabler": 0.9991
+        "on_field_carry": 0.5224,
+        "off_field_sub_dps": 0.9985,
+        "support_buffer": 0.6439,
+        "sustain_utility": 0.0059,
+        "reaction_enabler": 0.9993
       },
       "roles": [
         "off_field_sub_dps",
@@ -31642,13 +31639,13 @@
         0.098,
         0.068,
         0.149,
-        0.04,
+        0.039,
         0.075,
-        0.069,
+        0.07,
         0.387,
         0.114
       ],
-      "clusterDistance": 4.484,
+      "clusterDistance": 4.483,
       "nearestPeers": [
         {
           "key": "Danica",
